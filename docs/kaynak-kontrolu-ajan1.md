@@ -12,3 +12,16 @@ Yayın tarihi arşiv kaydından, 14.15 Frankfurt saati arşivde belirtilen yayı
 - Komut `python src/ajan1_topla.py --tarayici msedge`.
 - 30 Kasım 2026 saat 14.42 UTC’de tarayıcı, dinamik 2026 listesini yükledi ve 29 Ekim kararını okudu.
 - [Canlı JSON çıktısı](../data/canli-ajan1.json) bir olay içeriyor. Olayın tarihi ve duyuru bağlantısı [ECB karar kaydına](https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261029~9a493adf17.en.html) karşılık geliyor.
+- Hiranur’un ChatGPT hesabıyla yapılan Codex CLI çalıştırmasının başarı satırı [Ajan 1 teslim kaydında](https://github.com/MAKU-VBA-GBT-II/group-c/issues/36#issuecomment-7282827156) yer alıyor.
+
+## Ajan 2 tarihsel demo teslimi
+
+ECB olayının yayın tarihi 29 Ekim 2026’dır. 30 Kasım’daki tarihsel demoda kayıt 32 günlük olduğu için Ajan 2’nin varsayılan 7 günlük eşiğini aşar. Bu örneği doğrulamak için yalnızca demo komutunda 45 günlük üst sınır kullanılır. Kaynak yayın zamanı ve Ajan 2’nin varsayılanı korunur. Düzenli çalışmalar için kabul edilecek güncellik sınırı ekipçe kararlaştırılır.
+
+Ajan 2 betiği [PR #38’den](https://github.com/MAKU-VBA-GBT-II/group-c/pull/38) erişilebilir. Betiğin bulunduğu depo kökünde çalıştırılacak komut:
+
+```powershell
+python src/ajan2_analiz.py analiz --piyasa data/canli-ajan1.json --banka data/banka-islemleri.csv --azami-yas-gun 45 --cikti (Join-Path ([IO.Path]::GetTempPath()) 'ajan2-ecb-demo.json')
+```
+
+Komut 30 Kasım 2026’da Ajan 2’nin `ed18761` sürümüyle doğrulandı. 500 işlem analiz edildi, 8 işlem için ECB olayı eşleşti.
