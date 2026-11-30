@@ -33,7 +33,13 @@ Rolüne uygun `skills/<rol>-<iş>/SKILL.md` dosyasını çalışmaya başlamadan
 - **Sorumlu:** DQ (Kalite/Test)
 - **Açıklama:** Veri ve kod kalitesi için test senaryolarını hazırlar.
 
-### 6. Ajan 2 Skill'leri
+### 6. Ajan 1 Skill'leri
+
+- [Alma](skills/ajan1-alma/SKILL.md) ECB karar listesini tarayıcıyla okur.
+- [İşleme](skills/ajan1-isleme/SKILL.md) piyasa olayını mesaj biçimine dönüştürür.
+- [Teslim](skills/ajan1-teslim/SKILL.md) canlı JSON çıktısını ve oturum kanıtını kontrol eder.
+
+### 7. Ajan 2 Skill'leri
 - **Sorumlu:** Ajan 2 (Rüveyda Başboğa)
 - **Alma:** `skills/ajan2-alma/SKILL.md` piyasa girdisini doğrular ve gerekçeli red üretir.
 - **İşleme:** `skills/ajan2-isleme/SKILL.md` piyasa verisini banka işlemleriyle eşleştirir ve analiz eder.
