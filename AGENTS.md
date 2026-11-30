@@ -32,3 +32,9 @@ Rolüne uygun `skills/<rol>-<iş>/SKILL.md` dosyasını çalışmaya başlamadan
 - **Konum:** `skills/dq-test/SKILL.md`
 - **Sorumlu:** DQ (Kalite/Test)
 - **Açıklama:** Veri ve kod kalitesi için test senaryolarını hazırlar.
+
+### 6. Ajan 1 Skill'leri
+
+- [Alma](skills/ajan1-alma/SKILL.md) ECB karar listesini tarayıcıyla okur.
+- [İşleme](skills/ajan1-isleme/SKILL.md) piyasa olayını mesaj biçimine dönüştürür.
+- [Teslim](skills/ajan1-teslim/SKILL.md) canlı JSON çıktısını ve oturum kanıtını kontrol eder.
