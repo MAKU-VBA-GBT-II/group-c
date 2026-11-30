@@ -84,10 +84,12 @@ def load_market(path, max_age_days):
         events.append((moment, event))
         published.append((moment, f"{location}.yayin_zamani"))
 
-    if kind == "canli" and published:
-        latest, location = max(published)
-        if datetime.now(ISTANBUL).date() - latest.astimezone(ISTANBUL).date() > timedelta(days=max_age_days):
-            raise InvalidInput(location, f"En yeni piyasa kaydı {max_age_days} günden eski.")
+    if kind == "canli":
+        today = datetime.now(ISTANBUL).date()
+        max_age = timedelta(days=max_age_days)
+        for moment, location in published:
+            if today - moment.astimezone(ISTANBUL).date() > max_age:
+                raise InvalidInput(location, f"Piyasa kaydı {max_age_days} günden eski.")
     return kind, rates, events
 
 
