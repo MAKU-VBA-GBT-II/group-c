@@ -29,8 +29,10 @@ Bankacılık simülasyonumuzda müşterilerin para transferi, döviz alım-satı
 
 | Kaynak Adı | Web Adresi (URL) | Alınacak Veri | Tarayıcı Gerekli mi? | robots.txt ve Kullanım Şartları Kontrolü |
 | :--- | :--- | :--- | :--- | :--- |
-| **TCMB Günlük Kurlar** | `https://www.tcmb.gov.tr/kurlar/today.xml` | Gösterge niteliğindeki döviz kurları (USD/TRY, EUR/TRY alış/satış ve efektif kurlar) | Hayır (Doğrudan XML/HTTP isteği) | Kamuya açık finansal veri bültenidir. robots.txt kontrol edildi, veri çekilmesinde engel bulunmamaktadır. |
-| **KAP (Kamuyu Aydınlatma Platformu)** | `https://www.kap.org.tr` | Kamuyu aydınlatma bildirimleri, şirket ve banka haberleri, sermaye artırımı/temettü olayları | **Evet (Zorunlu)** (Sayfa dinamik JavaScript ile render edilmektedir; Playwright/headless Chrome kullanılacaktır) | Kamuya açık duyurulardır. robots.txt kurallarına uygun olarak istekler arasına bekleme (rate-limit / sleep) konularak taranacaktır. |
+| **TCMB Günlük Kurlar** | `https://www.tcmb.gov.tr/kurlar/today.xml` | Gösterge niteliğindeki döviz kurları (USD/TRY, EUR/TRY alış/satış ve efektif kurlar) | Hayır (doğrudan XML/HTTP isteği) | `robots.txt` HTTP 404 döndürdü. Kullanım şartlarına göre kaynak gösterilerek yayımlanabilir. Ticari kullanım yazılı izne tabidir. |
+| **KAP (Kamuyu Aydınlatma Platformu)** | `https://kap.org.tr/tr/bildirim-sorgu` | Kamuyu aydınlatma bildirimleri, şirket ve banka haberleri, sermaye artırımı/temettü olayları | **Evet** (dinamik sayfa için Playwright planlanıyor) | `robots.txt` yönlendirme sonrası HTTP 404 döndürdü. Kopyalama, dağıtım ve saklama için MKK’nın önceden yazılı izni gerekir. |
+
+Kaynak bağlantıları ve HTTP sonuçları [kaynak kontrol kaydında](kaynak-kontrolu-duyuru10.md) yer alır.
 
 > **Kural Uyumu:** Kişisel veri (isim, profil vb.) toplanmayacaktır. Yalnızca herkese açık piyasa kurları ve şirket bildirimleri çekilecektir.
 

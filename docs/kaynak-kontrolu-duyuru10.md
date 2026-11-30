@@ -19,3 +19,12 @@
 ## Uygulama notu
 
 robots.txt iceriklerinin dogrulanmadigi acikca isaretlendi; izin verildigi varsayilmadi. Otomatik tarama baslamadan once her iki robots.txt dosyasi kontrol edilmeli, istek araligi belirlenmeli ve kontrol zamani ile arac komutlari oturum kaydina eklenmelidir. KAP kosullari saklama/kopyalama kisitlari getirdiginden, bu kisim ogretim elemani veya KAP yetkilisiyle netlestirilmelidir.
+
+## 30 Kasım 2026 yeniden kontrolü
+
+| Kaynak | İstenen adres | HTTP sonucu |
+| --- | --- | --- |
+| TCMB | `https://www.tcmb.gov.tr/robots.txt` | 404 |
+| KAP | `https://kap.org.tr/robots.txt` | 307 ile `/en/robots.txt` adresine yönlendi, ardından 404 |
+
+Kontrol, her adres için `curl.exe -sSL -i --max-time 10 <adres>` komutuyla yapıldı. Her iki yanıt da HTML hata sayfası döndürdü. İlk incelemede bağlantısı verilen resmî kullanım şartları yeniden okundu ve yukarıdaki koşullar doğrulandı. KAP verisinin kopyalanması, dağıtılması veya saklanması yazılı izne bağlıdır.

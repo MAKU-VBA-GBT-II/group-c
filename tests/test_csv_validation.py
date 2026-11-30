@@ -1,5 +1,6 @@
 """Issue #25: bozuk CSV rapor üretilmeden reddedilmeli."""
 import csv
+from decimal import Decimal
 from pathlib import Path
 import subprocess
 import sys
@@ -34,11 +35,17 @@ class CsvValidationTests(unittest.TestCase):
             return result, report.read_text(encoding='utf-8')
 
     def test_real_csv_succeeds(self):
+        with (ROOT / 'data/banka-islemleri.csv').open(encoding='utf-8-sig', newline='') as source:
+            rows = list(csv.DictReader(source))
+        amounts = [Decimal(row['tutar']) for row in rows]
+        average = sum(amounts) / len(amounts)
+        successful_total = sum(Decimal(row['tutar']) for row in rows if row['durum'] == 'Başarılı')
+
         result, report = self.run_analysis()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('500', report)
-        self.assertIn('17,837.13', report)
-        self.assertIn('8,157,510.37', report)
+        self.assertIn(f'- Toplam kayıt: **{len(rows)}**', report)
+        self.assertIn(f'- Sonuç: **{average:,.2f} TL**', report)
+        self.assertIn(f'- Başarılı işlemlerin toplam tutarı: **{successful_total:,.2f} TL**', report)
 
     def test_invalid_values_preserve_report(self):
         cases = [('tarih', '2026-02-30'), ('tarih', '2026-1-1'),
