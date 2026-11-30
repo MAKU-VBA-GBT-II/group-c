@@ -32,3 +32,9 @@ Rolüne uygun `skills/<rol>-<iş>/SKILL.md` dosyasını çalışmaya başlamadan
 - **Konum:** `skills/dq-test/SKILL.md`
 - **Sorumlu:** DQ (Kalite/Test)
 - **Açıklama:** Veri ve kod kalitesi için test senaryolarını hazırlar.
+
+### 6. Ajan 2 Skill'leri
+- **Sorumlu:** Ajan 2 (Rüveyda Başboğa)
+- **Alma:** `skills/ajan2-alma/SKILL.md` piyasa girdisini doğrular ve gerekçeli red üretir.
+- **İşleme:** `skills/ajan2-isleme/SKILL.md` piyasa verisini banka işlemleriyle eşleştirir ve analiz eder.
+- **Teslim:** `skills/ajan2-teslim/SKILL.md` analiz ile red kanıtını kontrol edip teslim eder.

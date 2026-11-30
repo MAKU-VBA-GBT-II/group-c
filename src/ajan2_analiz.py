@@ -1,0 +1,207 @@
+"""Duyuru 11 Ajan 2 veri doğrulama ve piyasa eşleştirmesi."""
+
+import argparse
+import csv
+import json
+import math
+import sys
+from collections import defaultdict
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from statistics import median
+
+
+ISTANBUL = timezone(timedelta(hours=3))
+
+
+class InvalidInput(ValueError):
+    def __init__(self, path, reason):
+        super().__init__(reason)
+        self.path = path
+
+
+def field(record, key, expected, path):
+    location = f"{path}.{key}"
+    if not isinstance(record, dict) or key not in record:
+        raise InvalidInput(location, "Zorunlu alan eksik.")
+    value = record[key]
+    if type(value) not in expected or isinstance(value, str) and not value.strip():
+        raise InvalidInput(location, "Alan türü veya değeri geçersiz.")
+    return value
+
+
+def timestamp(record, key, path):
+    value = field(record, key, (str,), path)
+    try:
+        parsed = datetime.fromisoformat(value)
+    except ValueError as error:
+        raise InvalidInput(f"{path}.{key}", "ISO 8601 zaman damgası geçersiz.") from error
+    if parsed.utcoffset() is None:
+        raise InvalidInput(f"{path}.{key}", "Zaman damgasında saat dilimi zorunlu.")
+    return parsed
+
+
+def load_market(path, max_age_days):
+    try:
+        market = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeError, ValueError) as error:
+        raise InvalidInput("$", f"JSON girdi okunamadı: {error}") from error
+
+    kind = field(market, "veri_turu", (str,), "$")
+    if kind not in {"ornek", "canli"}:
+        raise InvalidInput("$.veri_turu", "Değer ornek veya canli olmalı.")
+    rates = {}
+    events = []
+    published = []
+    for index, row in enumerate(field(market, "kurlar", (list,), "$")):
+        location = f"$.kurlar[{index}]"
+        raw_date = field(row, "tarih", (str,), location)
+        try:
+            day = date.fromisoformat(raw_date)
+            if day.isoformat() != raw_date:
+                raise ValueError(raw_date)
+        except ValueError as error:
+            raise InvalidInput(f"{location}.tarih", "Tarih YYYY-MM-DD olmalı.") from error
+        currency = field(row, "doviz_cinsi", (str,), location)
+        rate = field(row, "alis_kuru_try", (dict,), location)
+        rate_path = f"{location}.alis_kuru_try"
+        amount = field(rate, "deger", (int, float), rate_path)
+        if not 0 < amount or isinstance(amount, float) and not math.isfinite(amount):
+            raise InvalidInput(f"{rate_path}.deger", "Kur sonlu ve pozitif olmalı.")
+        field(rate, "kaynak", (str,), rate_path)
+        moment = timestamp(rate, "uretim_zamani", rate_path)
+        key = (day, currency)
+        if key in rates:
+            raise InvalidInput(location, "Tarih ve döviz cinsi çifti yinelenmiş.")
+        rates[key] = (moment, rate)
+        published.append((moment, f"{rate_path}.uretim_zamani"))
+
+    for index, event in enumerate(field(market, "piyasa_olaylari", (list,), "$")):
+        location = f"$.piyasa_olaylari[{index}]"
+        for key in ("olay_turu", "aciklama", "kaynak"):
+            field(event, key, (str,), location)
+        moment = timestamp(event, "yayin_zamani", location)
+        events.append((moment, event))
+        published.append((moment, f"{location}.yayin_zamani"))
+
+    if kind == "canli" and published:
+        latest, location = max(published)
+        if datetime.now(ISTANBUL).date() - latest.astimezone(ISTANBUL).date() > timedelta(days=max_age_days):
+            raise InvalidInput(location, f"En yeni piyasa kaydı {max_age_days} günden eski.")
+    return kind, rates, events
+
+
+def load_transactions(path):
+    transactions = []
+    ids = set()
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        for index, row in enumerate(csv.DictReader(stream), start=2):
+            try:
+                moment = datetime.fromisoformat(f"{row['tarih']}T{row['islem_saati']}")
+                amount = float(row["islem_tutari_try"])
+                transaction_id = row["islem_id"]
+                if not math.isfinite(amount) or amount <= 0 or not transaction_id or transaction_id in ids:
+                    raise ValueError("Geçersiz tutar veya işlem kimliği.")
+                ids.add(transaction_id)
+                transactions.append((moment.replace(tzinfo=ISTANBUL), amount, row))
+            except (KeyError, TypeError, ValueError) as error:
+                raise ValueError(f"Banka CSV satırı {index}: {error}") from error
+    return sorted(transactions, key=lambda entry: entry[0])
+
+
+def classify(anomaly, basis, currency, reference, market_move, events):
+    if anomaly:
+        signals = []
+        if market_move:
+            signals.append("kur değişimi")
+        if events:
+            signals.append("işlem öncesi piyasa olayı")
+        detail = (
+            f"Aday sinyal: {', '.join(signals)}. İşlemle bağı doğrulanmadı."
+            if signals else "Eşleşen piyasa sinyali bulunamadı."
+        )
+        return "inceleme_gerekli", f"Tutar {basis} ulaştı. {detail}"
+    if currency != "TRY" and reference is None:
+        return "yetersiz_veri", "İşlem anında yayımlanmış aynı gün ve döviz cinsine ait kur yok."
+    return "piyasa_ile_uyumlu", f"İşlem tutarı {basis} ulaşmadı."
+
+
+def analyse(bank_path, market, threshold, multiplier, rate_threshold):
+    kind, rates, events = market
+    history = defaultdict(list)
+    results = []
+    for moment, amount, row in load_transactions(bank_path):
+        currency = row["doviz_cinsi"]
+        customer_history = history[row["musteri_id"]]
+        earlier = [value for time, value in customer_history if time < moment]
+        limit = max(threshold, median(earlier) * multiplier) if len(earlier) >= 3 else threshold
+        basis = "müşteri geçmişine dayalı eşiğe" if limit > threshold else "sabit eşiğe"
+        publication, rate = rates.get((moment.date(), currency), (None, None))
+        reference = rate if publication is not None and publication <= moment else None
+        previous = [
+            (day, value["deger"])
+            for (day, code), (time, value) in rates.items()
+            if code == currency and day < moment.date() and time <= moment
+        ]
+        market_move = bool(
+            reference and previous
+            and abs(reference["deger"] / max(previous)[1] - 1) >= rate_threshold
+        )
+        candidates = [event for time, event in events if moment - timedelta(hours=24) <= time < moment]
+        outcome, reason = classify(amount >= limit, basis, currency, reference, market_move, candidates)
+        results.append({
+            "islem_id": row["islem_id"],
+            "islem_zamani": moment.isoformat(),
+            "doviz_cinsi": currency,
+            "tutar_try": {
+                "deger": amount,
+                "kaynak": bank_path.as_posix(),
+                "uretim_zamani": moment.isoformat(),
+            },
+            "referans_kur": reference,
+            "eslesen_olaylar": candidates,
+            "analiz_sonucu": outcome,
+            "gerekce": reason,
+        })
+        customer_history.append((moment, amount))
+    return {"veri_turu": kind, "islemler": results}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("dogrula", "analiz"))
+    parser.add_argument("--piyasa", type=Path, required=True)
+    parser.add_argument("--banka", type=Path, default=Path("data/banka-islemleri.csv"))
+    parser.add_argument("--cikti", type=Path, required=True)
+    parser.add_argument("--azami-yas-gun", type=int, default=7)
+    parser.add_argument("--tutar-esigi", type=float, default=500_000)
+    parser.add_argument("--medyan-carpani", type=float, default=3)
+    parser.add_argument("--kur-degisim-orani", type=float, default=0.02)
+    args = parser.parse_args()
+    limits = (args.tutar_esigi, args.medyan_carpani, args.kur_degisim_orani)
+    if args.azami_yas_gun < 0 or any(not math.isfinite(value) or value <= 0 for value in limits):
+        parser.error("Azami yaş negatif olamaz ve eşikler sonlu, pozitif olmalı.")
+    code = 0
+    try:
+        market = load_market(args.piyasa, args.azami_yas_gun)
+    except InvalidInput as error:
+        result = {
+            "durum": "red", "hedef_ajan": "ajan1",
+            "gerekce": str(error), "sorunlu_alanlar": [error.path],
+        }
+        code = 2
+    else:
+        if args.mode == "dogrula":
+            result = {"durum": "onay", "hedef_ajan": "ajan1", "gerekce": "Girdi doğrulandı.", "sorunlu_alanlar": []}
+        else:
+            try:
+                result = analyse(args.banka, market, *limits)
+            except (OSError, UnicodeError, ValueError, csv.Error) as error:
+                print(error, file=sys.stderr)
+                return 1
+    args.cikti.write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())
