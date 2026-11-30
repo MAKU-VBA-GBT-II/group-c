@@ -1,0 +1,8 @@
+{
+  "durum": "red",
+  "hedef_ajan": "ajan1",
+  "gerekce": "Zorunlu alan eksik.",
+  "sorunlu_alanlar": [
+    "$.kurlar[0].alis_kuru_try.uretim_zamani"
+  ]
+}

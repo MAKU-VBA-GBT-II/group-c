@@ -1,0 +1,14 @@
+{
+  "veri_turu": "ornek",
+  "kurlar": [
+    {
+      "tarih": "2026-10-16",
+      "doviz_cinsi": "USD",
+      "alis_kuru_try": {
+        "deger": 34.85,
+        "kaynak": "https://example.invalid/kur/2026-10-16"
+      }
+    }
+  ],
+  "piyasa_olaylari": []
+}
