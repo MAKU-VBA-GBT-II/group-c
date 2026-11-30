@@ -34,6 +34,8 @@ Bankacılık simülasyonumuzda müşterilerin para transferi, döviz alım-satı
 
 Kaynak bağlantıları ve HTTP sonuçları [kaynak kontrol kaydında](kaynak-kontrolu-duyuru10.md) yer alır.
 
+İnşa Haftası 1’de Ajan 1, tarayıcıyla canlı veri toplamak için JavaScript ile yüklenen ECB para politikası karar arşivini kullanır. Kaynak bilgileri ve istek aralığı [Ajan 1 kaynak kontrolünde](kaynak-kontrolu-ajan1.md) yer alır.
+
 > **Kural Uyumu:** Kişisel veri (isim, profil vb.) toplanmayacaktır. Yalnızca herkese açık piyasa kurları ve şirket bildirimleri çekilecektir.
 
 ---
