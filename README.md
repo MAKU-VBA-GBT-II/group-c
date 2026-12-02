@@ -23,6 +23,8 @@ Kendi satırınızı başlangıç rolünüzle ekleyin. Lider `PM`'dir; diğer ü
 
 ## Klasör Yapısı
 
+Çekirdek ve Arayüz demosu için [ACP kurulum ve kullanım belgesine](docs/cekirdek-acp.md) bak.
+
 | Yol | Amaç |
 |---|---|
 | `src/` | Kod: simülasyon, analiz ve görselleştirme betikleri |

@@ -44,3 +44,8 @@ Rolüne uygun `skills/<rol>-<iş>/SKILL.md` dosyasını çalışmaya başlamadan
 - **Alma:** `skills/ajan2-alma/SKILL.md` piyasa girdisini doğrular ve gerekçeli red üretir.
 - **İşleme:** `skills/ajan2-isleme/SKILL.md` piyasa verisini banka işlemleriyle eşleştirir ve analiz eder.
 - **Teslim:** `skills/ajan2-teslim/SKILL.md` analiz ile red kanıtını kontrol edip teslim eder.
+
+## Çekirdek ve Arayüz
+
+Tek ajanlı ACP demosu, terminalde izin yönetimi ve oturum kaydı için
+[Çekirdek kullanım belgesini](docs/cekirdek-acp.md) izle.
