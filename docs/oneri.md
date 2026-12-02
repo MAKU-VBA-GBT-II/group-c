@@ -57,5 +57,5 @@ Kaynak bağlantıları ve HTTP sonuçları [kaynak kontrol kaydında](kaynak-kon
 | :--- | :--- | :--- |
 | **Hiranur Doğan** | Ajan 1 | Codex CLI (ChatGPT oturumuyla canlı çalışma doğrulandı), Claude, Gemini |
 | **Rüveyda Başboğa** | Ajan 2 | ChatGPT, Gemini |
-| **Gürol Pekmezci** | Ajan 3 | Gemini |
+| **Gürol Pekmezci** | Ajan 3 | Gemini (bildirilen), Codex CLI (yerel ChatGPT oturumuyla [Ajan 3 çalıştırması doğrulandı](../reports/ajan3-test-kaydi.md)) |
 | **Melih Yavuk** | Çekirdek ve Arayüz | Gemini |

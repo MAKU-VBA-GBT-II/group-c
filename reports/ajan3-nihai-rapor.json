@@ -1,0 +1,33 @@
+{
+  "veri_turu": "ornek",
+  "yorum": "İnceleme etiketi takip gerektirir. Piyasa olayının zamansal yakınlığı nedensellik kanıtı oluşturmaz.",
+  "islemler": [
+    {
+      "islem_id": "1237",
+      "islem_zamani": "2026-10-16T16:38:38+03:00",
+      "doviz_cinsi": "EUR",
+      "tutar_try": {
+        "deger": 1111319.26,
+        "kaynak": "data/banka-islemleri.csv",
+        "uretim_zamani": "2026-10-16T16:38:38+03:00"
+      },
+      "referans_kur": {
+        "deger": 38.12,
+        "kaynak": "https://example.invalid/kur/2026-10-16",
+        "uretim_zamani": "2026-10-16T15:30:00+03:00"
+      },
+      "eslesen_olaylar": [
+        {
+          "olay_turu": "faiz_karari",
+          "yayin_zamani": "2026-10-16T12:00:00+03:00",
+          "aciklama": "Eşleştirme testi için oluşturulan sentetik faiz duyurusu.",
+          "kaynak": "https://example.invalid/piyasa/2026-10-16/faiz-karari"
+        }
+      ],
+      "analiz_sonucu": "inceleme_gerekli",
+      "denetim_etiketi": "aciklanamayan_islem",
+      "denetim_gerekcesi": "Banka kaydı doğrulandı. Ajan 2'nin inceleme bulgusu için işlemle bağı doğrulanmış bir piyasa açıklaması sunulmadı.",
+      "gerekce": "Örnek faiz duyurusu işlemden önce yayımlandı. Duyuru ile işlemin dış ticaret amacını ilişkilendirecek bilgi bulunamadı."
+    }
+  ]
+}
