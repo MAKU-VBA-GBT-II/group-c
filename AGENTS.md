@@ -45,6 +45,12 @@ Rolüne uygun `skills/<rol>-<iş>/SKILL.md` dosyasını çalışmaya başlamadan
 - **İşleme:** `skills/ajan2-isleme/SKILL.md` piyasa verisini banka işlemleriyle eşleştirir ve analiz eder.
 - **Teslim:** `skills/ajan2-teslim/SKILL.md` analiz ile red kanıtını kontrol edip teslim eder.
 
+### 8. Ajan 3 Skill'leri
+- **Sorumlu:** Ajan 3 (Gürol Pekmezci)
+- **Alma:** [ajan3-alma](skills/ajan3-alma/SKILL.md) Ajan 2 çıktısını ve banka CSV'sini alır, tutarlılığı ve kaynakları doğrular.
+- **İşleme:** [ajan3-isleme](skills/ajan3-isleme/SKILL.md) açıklanamayan işlemleri etiketler ve kararları gerekçeleriyle raporlar.
+- **Teslim:** [ajan3-teslim](skills/ajan3-teslim/SKILL.md) onay ve red zarflarıyla nihai raporu kontrol eder.
+
 ## Çekirdek ve Arayüz
 
 Tek ajanlı ACP demosu, terminalde izin yönetimi ve oturum kaydı için

@@ -1,0 +1,235 @@
+"""Ajan 2 çıktısını denetler ve onaylanan işlemlerin raporunu üretir."""
+
+import argparse
+import csv
+import json
+import math
+import re
+import sys
+import tempfile
+from datetime import datetime
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from ajan2_analiz import ISTANBUL, InvalidInput, field, load_transactions, timestamp
+
+
+LABELS = {
+    "piyasa_ile_uyumlu": "piyasa_ile_uyumlu",
+    "inceleme_gerekli": "aciklanamayan_islem",
+    "yetersiz_veri": "yetersiz_veri",
+}
+
+AUDIT_REASONS = {
+    "piyasa_ile_uyumlu": "Banka kaydı doğrulandı ve varsa referans kur işlem anında yayımlanmıştı.",
+    "aciklanamayan_islem": "Banka kaydı doğrulandı. Ajan 2'nin inceleme bulgusu için işlemle bağı doğrulanmış bir piyasa açıklaması sunulmadı.",
+    "yetersiz_veri": "Banka kaydı doğrulandı. Döviz işlemini değerlendirmek için işlem anına ait referans kur eksik.",
+}
+
+
+def amount(record, path):
+    value = field(record, "deger", (int, float), path)
+    if value <= 0 or isinstance(value, float) and not math.isfinite(value):
+        raise InvalidInput(f"{path}.deger", "Değer sonlu ve pozitif olmalı.")
+    return value
+
+
+def market_source(record, path, kind):
+    source = field(record, "kaynak", (str,), path)
+    try:
+        url = urlsplit(source)
+        host = url.hostname
+    except ValueError:
+        host = None
+    if not host or url.scheme not in {"http", "https"} or any(c.isspace() for c in source):
+        raise InvalidInput(f"{path}.kaynak", "Piyasa kaynağı HTTP(S) adresi olmalı.")
+    if kind == "canli" and host.rstrip(".").endswith(".invalid"):
+        raise InvalidInput(f"{path}.kaynak", "Canlı veri örnek kaynak adresi içeriyor.")
+
+
+def check_age(moment, path, kind, today, max_age):
+    if kind == "canli" and (today - moment.astimezone(ISTANBUL).date()).days > max_age:
+        raise InvalidInput(path, f"Canlı piyasa kaydı {max_age} günden eski.")
+
+
+def audit(payload, bank, bank_path, max_age):
+    kind = field(payload, "veri_turu", (str,), "$")
+    if kind not in {"ornek", "canli"}:
+        raise InvalidInput("$.veri_turu", "Değer ornek veya canli olmalı.")
+
+    rows = field(payload, "islemler", (list,), "$")
+    if not rows:
+        raise InvalidInput("$.islemler", "Nihai denetim raporu için en az bir işlem gerekli.")
+    today = datetime.now(ISTANBUL).date()
+    seen = set()
+    decisions = []
+    for index, row in enumerate(rows):
+        path = f"$.islemler[{index}]"
+        transaction_id = field(row, "islem_id", (str,), path)
+        if transaction_id in seen or transaction_id not in bank:
+            raise InvalidInput(f"{path}.islem_id", "İşlem kimliği yinelenmiş veya banka CSV'sinde bulunamadı.")
+        seen.add(transaction_id)
+        bank_time, bank_amount, bank_row = bank[transaction_id]
+        moment = timestamp(row, "islem_zamani", path)
+        if moment != bank_time:
+            raise InvalidInput(f"{path}.islem_zamani", "İşlem zamanı banka CSV'siyle uyuşmuyor.")
+        currency = field(row, "doviz_cinsi", (str,), path)
+        if not re.fullmatch(r"[A-Z]{3}", currency) or currency != bank_row["doviz_cinsi"]:
+            raise InvalidInput(f"{path}.doviz_cinsi", "Döviz kodu veya banka CSV'si ile eşleşmesi geçersiz.")
+
+        total_path = f"{path}.tutar_try"
+        total = field(row, "tutar_try", (dict,), path)
+        if amount(total, total_path) != bank_amount:
+            raise InvalidInput(f"{total_path}.deger", "TRY tutarı banka CSV'siyle uyuşmuyor.")
+        source = field(total, "kaynak", (str,), total_path)
+        try:
+            matches_bank = Path(source).resolve() == bank_path
+        except (OSError, ValueError):
+            matches_bank = False
+        if not matches_bank:
+            raise InvalidInput(f"{total_path}.kaynak", "Tutar kaynağı denetlenen banka CSV'si olmalı.")
+        if timestamp(total, "uretim_zamani", total_path) != moment:
+            raise InvalidInput(f"{total_path}.uretim_zamani", "Tutarın üretim zamanı işlem zamanıyla uyuşmuyor.")
+
+        rate = field(row, "referans_kur", (dict, type(None)), path)
+        if rate is not None:
+            rate_path = f"{path}.referans_kur"
+            amount(rate, rate_path)
+            market_source(rate, rate_path, kind)
+            published = timestamp(rate, "uretim_zamani", rate_path)
+            time_path = f"{rate_path}.uretim_zamani"
+            if published > moment:
+                raise InvalidInput(time_path, "Referans kur işlemden sonra yayımlanmış.")
+            check_age(published, time_path, kind, today, max_age)
+
+        events = field(row, "eslesen_olaylar", (list,), path)
+        for event_index, event in enumerate(events):
+            event_path = f"{path}.eslesen_olaylar[{event_index}]"
+            for key in ("olay_turu", "aciklama"):
+                field(event, key, (str,), event_path)
+            market_source(event, event_path, kind)
+            published = timestamp(event, "yayin_zamani", event_path)
+            time_path = f"{event_path}.yayin_zamani"
+            if published >= moment:
+                raise InvalidInput(time_path, "Piyasa olayı işlemden önce yayımlanmış olmalı.")
+            check_age(published, time_path, kind, today, max_age)
+
+        outcome = field(row, "analiz_sonucu", (str,), path)
+        if outcome not in LABELS:
+            raise InvalidInput(f"{path}.analiz_sonucu", "Analiz sonucu sözleşmedeki değerlerden biri olmalı.")
+        missing_rate = currency != "TRY" and rate is None
+        if outcome == "piyasa_ile_uyumlu" and missing_rate:
+            raise InvalidInput(f"{path}.analiz_sonucu", "Kur bilgisi eksik döviz işlemi piyasa ile uyumlu olarak işaretlenmiş.")
+        if outcome == "yetersiz_veri" and not missing_rate:
+            raise InvalidInput(f"{path}.analiz_sonucu", "Yetersiz veri sonucu, Ajan 2'nin eksik döviz kuru kuralıyla uyuşmuyor.")
+        reason = field(row, "gerekce", (str,), path)
+        label = LABELS[outcome]
+        decisions.append({
+            "islem_id": transaction_id,
+            "islem_zamani": row["islem_zamani"],
+            "doviz_cinsi": currency,
+            "tutar_try": total,
+            "referans_kur": rate,
+            "eslesen_olaylar": events,
+            "analiz_sonucu": outcome,
+            "denetim_etiketi": label,
+            "denetim_gerekcesi": AUDIT_REASONS[label],
+            "gerekce": reason,
+        })
+    return {
+        "veri_turu": kind,
+        "yorum": "İnceleme etiketi takip gerektirir. Piyasa olayının zamansal yakınlığı nedensellik kanıtı oluşturmaz.",
+        "islemler": decisions,
+    }
+
+
+def write_json(path, payload):
+    content = json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+    with tempfile.NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", newline="\n", delete=False) as stream:
+        temporary = Path(stream.name)
+        try:
+            stream.write(content)
+            stream.close()
+            path.hardlink_to(temporary)
+        finally:
+            stream.close()
+            temporary.unlink(missing_ok=True)
+
+
+def reject_constant(value):
+    raise ValueError(f"Geçersiz JSON sayısı: {value}")
+
+
+def finite_float(value):
+    parsed = float(value)
+    if not math.isfinite(parsed):
+        reject_constant(value)
+    return parsed
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Yinelenen JSON anahtarı: {key}")
+        result[key] = value
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--girdi", type=Path, required=True)
+    parser.add_argument("--banka", type=Path, default=Path("data/banka-islemleri.csv"))
+    parser.add_argument("--yanit", type=Path, required=True)
+    parser.add_argument("--rapor", type=Path, required=True)
+    parser.add_argument("--azami-yas-gun", type=int, default=7)
+    args = parser.parse_args()
+    if args.azami_yas_gun < 0:
+        parser.error("Azami yaş negatif olamaz.")
+    try:
+        paths = [path.resolve() for path in (args.girdi, args.banka, args.yanit, args.rapor)]
+    except (OSError, ValueError) as error:
+        print(f"Dosya yolu çözümlenemedi: {error}", file=sys.stderr)
+        return 1
+    if len(set(paths)) != len(paths):
+        print("Girdi ve çıktı yolları birbirinden farklı olmalı.", file=sys.stderr)
+        return 1
+    if any(path.exists() or path.is_symlink() for path in (args.yanit, args.rapor)):
+        print("Yeni yanıt ve rapor yolları seçin. Mevcut dosyalar korunur.", file=sys.stderr)
+        return 1
+
+    response = {"durum": "onay", "hedef_ajan": "ajan2", "gerekce": "Girdi denetlendi ve nihai rapor üretildi.", "sorunlu_alanlar": []}
+    try:
+        try:
+            bank = {row["islem_id"]: (moment, value, row) for moment, value, row in load_transactions(args.banka)}
+        except InvalidInput as error:
+            raise ValueError(f"Banka CSV'si geçersiz: {error}") from error
+        try:
+            payload = json.loads(
+                args.girdi.read_text(encoding="utf-8-sig"),
+                parse_constant=reject_constant,
+                parse_float=finite_float,
+                object_pairs_hook=unique_object,
+            )
+        except (FileNotFoundError, UnicodeError, ValueError, RecursionError) as error:
+            raise InvalidInput("$", f"Ajan 2 girdisi UTF-8 JSON olarak okunamadı. {error}") from error
+        report = audit(payload, bank, args.banka.resolve(), args.azami_yas_gun)
+        write_json(args.rapor, report)
+    except InvalidInput as error:
+        response.update(durum="red", gerekce=str(error), sorunlu_alanlar=[error.path])
+    except (OSError, ValueError, KeyError, csv.Error) as error:
+        print(f"Denetim çalıştırılamadı: {error}", file=sys.stderr)
+        return 1
+
+    try:
+        write_json(args.yanit, response)
+    except OSError as error:
+        if response["durum"] == "onay":
+            args.rapor.unlink(missing_ok=True)
+        print(f"Yanıt yazılamadı: {error}", file=sys.stderr)
+        return 1
+    return 0 if response["durum"] == "onay" else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
