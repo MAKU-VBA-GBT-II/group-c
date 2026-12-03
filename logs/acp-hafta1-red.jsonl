@@ -1,0 +1,8 @@
+{"zaman": "2026-12-02T22:16:43.037398+00:00", "olay": "initialize", "protokol": 1, "ajan": "@agentclientprotocol/codex-acp", "surum": "2.13.0"}
+{"zaman": "2026-12-02T22:16:44.630436+00:00", "olay": "session/new"}
+{"zaman": "2026-12-02T22:16:44.630534+00:00", "olay": "session/prompt"}
+{"zaman": "2026-12-02T22:16:49.755962+00:00", "olay": "tool_call", "arac_id": "exec-8103de5b-2f5e-4d7f-bc3d-ae9c9c631ed4", "baslik": "Read file '.\\data\\ornek-ajan1.json'", "tur": "read", "durum": "in_progress"}
+{"zaman": "2026-12-02T22:16:49.760252+00:00", "olay": "izin_istegi", "arac_id": "exec-8103de5b-2f5e-4d7f-bc3d-ae9c9c631ed4", "baslik": "Read file '.\\data\\ornek-ajan1.json'", "komut": "\"C:\\\\WINDOWS\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\" -Command 'Get-Content -Raw -LiteralPath data/ornek-ajan1.json'"}
+{"zaman": "2026-12-02T22:16:55.455708+00:00", "olay": "izin_karari", "arac_id": "exec-8103de5b-2f5e-4d7f-bc3d-ae9c9c631ed4", "karar": "red", "outcome": "selected", "optionId": "cancel"}
+{"zaman": "2026-12-02T22:16:55.464255+00:00", "olay": "tool_call_update", "arac_id": "exec-8103de5b-2f5e-4d7f-bc3d-ae9c9c631ed4", "durum": "failed"}
+{"zaman": "2026-12-02T22:16:55.488927+00:00", "olay": "oturum_bitti", "neden": "cancelled"}
