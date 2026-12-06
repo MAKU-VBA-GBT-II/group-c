@@ -36,4 +36,20 @@ python -m json.tool "$oturum/ajan2.json" > $null
 - `dogrula --canli-zorunlu` ve `analiz --canli-zorunlu` aynı `ajan1.json` dosyasını yedi günlük varsayılan sınırla kabul etti. Girdi SHA-256 değeri `e09bbeca033ef3207ba17f0600623159c5be0e330ba2e69761c8d951f36ac657`.
 - Analiz 500 benzersiz işlem ve 238 kur eşleşmesi üretti. Her işlem tutarında kaynak ve üretim zamanı vardı. Ajan 3, `--girdi` ile aynı `ajan2.json` dosyasını okuyup `onay` zarfını ve nihai raporu üretti. Analiz dosyasının SHA-256 değeri geçiş öncesi ve sonrası `6d40678ab496627a2ec14e91bf930d58a8de5bce06c671a5241064c391469a8b` olarak doğrulandı.
 
-Melih'in Zed ACP çalıştırma kaydı yayımlandığında oturum ve tur kimliğini, Ajan 1'in çıktı yolunu, Ajan 2'nin `--piyasa` ve `--cikti` yollarını ve Ajan 3'ün `--girdi` yoluyla onay zarfını karşılaştır. Yukarıdaki dosya geçişi doğrudan Python komutlarıyla doğrulandı.
+## Zed ACP oturum doğrulaması
+
+[Çekirdek PR #47'nin yayımladığı oturumda](https://github.com/MAKU-VBA-GBT-II/group-c/tree/fc336f62d832aa36cdf516020e553cbd76119c74/runs/20261206T205132739604Z-b8cbb6fb) tur 0'da Ajan 1'in yazdığı `ajan1-t0.json` dosyası Ajan 2'ye `--piyasa` ile verildi. Ajan 2'nin `--cikti` ile yazdığı `ajan2-t0.json` dosyasını Ajan 3 `--girdi` ile okudu. Oturum kaydında iki geçişin de dosya yolları ve SHA-256 değerleri eşleşiyor. Ajan 3, Ajan 2'ye yönelik `onay` zarfını ve nihai raporu üretti.
+
+Ajan 2 çıktısında 500 benzersiz işlem var. 256 işlem inceleme gerektiriyor, 51 işlem piyasa ile uyumlu ve 193 işlem yetersiz veri olarak işaretlendi. 500 işlem tutarının tamamı kaynak ve üretim zamanı taşıyor. Depo CSV'si 1 Ekim–20 Kasım 2026 tarihlerini, oturumun TCMB bülteni 4 Aralık 2026 tarihini kapsıyor. Aynı tarih ve para birimine göre çalışan eşleştirme bu girdilerle sıfır referans kur üretti. [Tarih uyumu takibi](https://github.com/MAKU-VBA-GBT-II/group-c/issues/49)
+
+Oturumda kaydedilen Ajan 2 komutu `--canli-zorunlu` seçeneğini içermiyor. PR #46'daki canlı girdi kontrollerinin birleşik koşuda da zorunlu olduğunu göstermek için bu seçenekle yeniden koşu alınmalı.
+
+Yayımlanan `ajan1-t0.json` dosyası, PR #46 sürümündeki Ajan 2'ye `--canli-zorunlu` ile doğrudan Python üzerinden yeniden verildi. Depo CSV'sinde 500 işlem ve sıfır kur eşleşmesi, işlem tarihleri bülten gününe alınmış geçici kopyada 500 işlem ve 238 kur eşleşmesi elde edildi. Ajan 3 her iki analiz dosyasını onayladı. [Ajan 1 PR incelemesi](https://github.com/MAKU-VBA-GBT-II/group-c/pull/45#pullrequestreview-6213356647) · [Çekirdek PR incelemesi](https://github.com/MAKU-VBA-GBT-II/group-c/pull/47#pullrequestreview-6213356818)
+
+## Tarih uyumu doğrulaması
+
+[21 Ekim](https://www.tcmb.gov.tr/kurlar/202610/21102026.xml) ve [19 Kasım](https://www.tcmb.gov.tr/kurlar/202611/19112026.xml) tarihli arşiv bültenleriyle depo CSV'sindeki 500 işlem yeniden analiz edildi. Varsayılan yedi günlük sınır arşiv girdisini reddetti. Bu tarihsel testte açıkça `--azami-yas-gun 90` verildiğinde 14 işlem referans kurla eşleşti. Eşleşen kimlikler, aynı tarihte ve döviz cinsinde, bültenin 15.30 yayım saati veya sonrasında gerçekleşen işlemlerle bire bir örtüştü.
+
+Bu test Ajan 2'nin mevcut tarih eşleştirmesini doğruluyor. #49'un kapatılması için zincirin kullanacağı tarih aralığında arşiv girdisini Ajan 1 sağlamalı ve tarihsel koşu ayrı bir ayarla tekrar çalıştırılmalı.
+
+Kanıt: skills/ajan2-teslim/SKILL.md becerisini kullanarak PowerShell ve Python ile ürettim.
