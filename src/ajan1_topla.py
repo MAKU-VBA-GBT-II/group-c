@@ -1,9 +1,10 @@
-"""ECB karar arşivinden Ajan 2 için canlı piyasa olayları toplar."""
+"""Ajan 2 için TCMB kurlarını veya ECB para politikası kararını toplar."""
 
 import argparse
 import asyncio
 from datetime import date, datetime, time, timezone
 import json
+from math import isfinite
 from pathlib import Path
 import sys
 from tempfile import NamedTemporaryFile
@@ -11,10 +12,77 @@ from time import monotonic
 from urllib.parse import urlsplit
 from urllib.robotparser import RobotFileParser
 from zoneinfo import ZoneInfo
+from xml.etree import ElementTree
 
 ORIGIN = "https://www.ecb.europa.eu"
 ARCHIVE = f"{ORIGIN}/press/govcdec/mopo/html/index.en.html"
 USER_AGENT = "VBA-Bankacilik-Ajan1"
+TCMB = "https://www.tcmb.gov.tr"
+TCMB_BULLETIN = f"{TCMB}/kurlar/today.xml"
+
+
+async def collect_tcmb(channel, timeout_ms):
+    from playwright.async_api import Error, async_playwright
+
+    try:
+        async with async_playwright() as playwright:
+            browser = await playwright.chromium.launch(channel=channel)
+            context = await browser.new_context(user_agent=USER_AGENT, service_workers="block")
+            robots_url = f"{TCMB}/robots.txt"
+            response = await context.request.get(robots_url, max_redirects=0, timeout=timeout_ms)
+            delay = 5
+            if response.ok:
+                robots = RobotFileParser(robots_url)
+                robots.parse((await response.text()).splitlines())
+                if not robots.can_fetch(USER_AGENT, TCMB_BULLETIN):
+                    raise RuntimeError("TCMB robots.txt bülten yoluna izin vermiyor.")
+                delay = max(delay, robots.crawl_delay(USER_AGENT) or 0)
+            elif response.status != 404:
+                raise RuntimeError(f"TCMB robots.txt okunamadı (HTTP {response.status}).")
+
+            async def route_bulletin(route):
+                if route.request.url == TCMB_BULLETIN and route.request.is_navigation_request():
+                    await route.continue_()
+                else:
+                    await route.abort()
+
+            await context.route("**/*", route_bulletin)
+            page = await context.new_page()
+            await asyncio.sleep(delay)
+            response = await page.goto(TCMB_BULLETIN, wait_until="commit", timeout=timeout_ms)
+            if response is None or not response.ok:
+                raise RuntimeError("TCMB gösterge kur bülteni açılamadı.")
+            xml = await asyncio.wait_for(response.body(), timeout=timeout_ms / 1000)
+            await browser.close()
+            return xml
+    except (Error, TimeoutError) as error:
+        raise RuntimeError(f"TCMB tarayıcı çalıştırması başarısız: {error}") from error
+
+
+def normalize_tcmb(xml):
+    bulletin = ElementTree.fromstring(xml)
+    day = datetime.strptime(bulletin.attrib["Tarih"], "%d.%m.%Y").date()
+    istanbul = ZoneInfo("Europe/Istanbul")
+    age = (datetime.now(istanbul).date() - day).days
+    if not 0 <= age <= 7:
+        raise ValueError(f"TCMB bülten tarihi 7 günlük güncellik aralığı dışında: {day}.")
+    produced = datetime.combine(day, time(15, 30), istanbul).isoformat()
+    source = f"{TCMB}/kurlar/{day:%Y%m}/{day:%d%m%Y}.xml"
+    rates = []
+    for code in ("USD", "EUR"):
+        currency = bulletin.find(f"./Currency[@CurrencyCode='{code}']")
+        if currency is None:
+            raise ValueError(f"TCMB bülteninde {code} kuru bulunamadı.")
+        unit = int(currency.findtext("Unit", "0"))
+        buying = float(currency.findtext("ForexBuying", "nan"))
+        if unit <= 0 or not isfinite(buying) or buying <= 0:
+            raise ValueError(f"TCMB {code} alış kuru veya birim değeri geçersiz.")
+        rates.append({
+            "tarih": day.isoformat(),
+            "doviz_cinsi": code,
+            "alis_kuru_try": {"deger": buying / unit, "kaynak": source, "uretim_zamani": produced},
+        })
+    return {"veri_turu": "canli", "kurlar": rates, "piyasa_olaylari": []}
 
 
 async def collect(channel, timeout_ms):
@@ -149,6 +217,7 @@ def main():
     parser.add_argument("--cikti", type=Path, default=Path("data/canli-ajan1.json"))
     parser.add_argument("--tarayici", choices=["msedge", "chrome"], help="Kurulu tarayıcı kanalı")
     parser.add_argument("--red", type=Path, help="Ajan 1'e yöneltilmiş red zarfı")
+    parser.add_argument("--kaynak", choices=["tcmb", "ecb"], default="tcmb")
     parser.add_argument("--bekleme-sn", type=int, default=120, help="Sayfa ve liste adımı için bekleme sınırı")
     args = parser.parse_args()
     if args.bekleme_sn <= 0:
@@ -160,12 +229,18 @@ def main():
             reason, fields = read_rejection(args.red)
             print(json.dumps({"yeniden_toplama": True, "gerekce": reason, "sorunlu_alanlar": fields},
                              ensure_ascii=False), flush=True)
-        payload = normalize(asyncio.run(collect(args.tarayici, args.bekleme_sn * 1000)))
+        timeout_ms = args.bekleme_sn * 1000
+        if args.kaynak == "tcmb":
+            payload = normalize_tcmb(asyncio.run(collect_tcmb(args.tarayici, timeout_ms)))
+            summary = "TCMB | 2 kur"
+        else:
+            payload = normalize(asyncio.run(collect(args.tarayici, timeout_ms)))
+            summary = "ECB | 1 olay"
         publish(args.cikti, payload)
-    except (ImportError, OSError, RuntimeError, ValueError, KeyError) as error:
+    except (ImportError, OSError, RuntimeError, ValueError, KeyError, ElementTree.ParseError) as error:
         print(f"Ajan 1 başarısız: {error}", file=sys.stderr)
         return 1
-    print(f"{datetime.now(timezone.utc).isoformat()} | ECB | 1 olay | {args.cikti}")
+    print(f"{datetime.now(timezone.utc).isoformat()} | {summary} | {args.cikti}")
     return 0
 
 
