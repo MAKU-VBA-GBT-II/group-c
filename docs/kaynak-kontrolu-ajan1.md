@@ -25,3 +25,9 @@ python src/ajan2_analiz.py analiz --piyasa data/canli-ajan1.json --banka data/ba
 ```
 
 Komut 30 Kasım 2026’da Ajan 2’nin `ed18761` sürümüyle doğrulandı. 500 işlem analiz edildi, 8 işlem için ECB olayı eşleşti.
+
+## İnşa Haftası 2 doğrulaması
+
+6 Aralık 2026 saat 13.19 UTC’de Ajan 1’e yöneltilmiş bir test red zarfıyla Python, Playwright ve Edge üzerinden ECB yeniden okundu. Betik gerekçe ile sorunlu alanı terminale yazdı ve yeni canlı JSON üretti. ECB listesindeki ilk karar yine 29 Ekim tarihliydi. Ajan 2’nin 45 günlük tarihsel demo ayarı güncel çalıştırmanın JSON’uyla 500 işlemi analiz etti ve 8 eşleşme üretti.
+
+Çekirdek çağırma komutu, red zarfı girişi ve oturuma özel dosya yolları [Ajan 1 teslim becerisinde](../skills/ajan1-teslim/SKILL.md) yer alır. Bu doğrulama terminalde doğrudan Python çalıştırmasıyla yapıldı. Çekirdek üzerinden Zed ACP oturum kaydı bütünleştirme sırasında alınır.
