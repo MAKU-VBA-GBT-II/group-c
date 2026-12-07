@@ -48,7 +48,7 @@ UTF-8 JSON dosyası `veri_turu` (`ornek` veya `canli`, Ajan 1 girdisinden aktar�
 | `analiz_sonucu` | string | `piyasa_ile_uyumlu`, `inceleme_gerekli` veya `yetersiz_veri`. |
 | `gerekce` | string | Analiz sonucunu destekleyen gözlem. |
 
-Tüm alanlar zorunludur. İşlemden sonra yayımlanan kur bülteni işlem anındaki referans olarak kullanılmaz. Olayın zamansal yakınlığı tek başına işlemle nedensel bağ kurmaz.
+Tüm alanlar zorunludur. Çekirdek, referans kur nesnesinin Ajan 1 çıktısında yer almasını, bülten tarihinin işlemin İstanbul takvimindeki günüyle ve döviz kodunun işlemin döviz koduyla eşleşmesini doğrular. Kur işlem anında veya daha önce yayımlanmış olmalıdır. Olayın zamansal yakınlığı tek başına işlemle nedensel bağ kurmaz.
 
 ## Ortak onay ve red yanıtı
 

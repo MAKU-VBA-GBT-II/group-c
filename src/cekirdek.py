@@ -1,4 +1,4 @@
-"""İnşa Haftası 1 için tek oturumluk Zed ACP terminal istemcisi."""
+"""Zed ACP terminal istemcisi ve üç ajanlı iş zinciri."""
 
 import argparse
 import json
@@ -6,6 +6,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -59,17 +60,54 @@ def izin_karari(secenekler, izin_ver):
     return {"outcome": "cancelled"}
 
 
+def olay_yaz(kayit, olay, **alanlar):
+    satir = dict(zaman=datetime.now(timezone.utc).isoformat(), olay=olay, **alanlar)
+    print(json.dumps(satir, ensure_ascii=False), file=kayit, flush=True)
+
+
+def arac_ayrintilari(arac):
+    alanlar = {}
+    girdi = arac.get("rawInput")
+    if isinstance(girdi, dict):
+        for anahtar, etiket in (("command", "komut"), ("url", "sayfa"), ("path", "yol"),
+                                ("script", "betik")):
+            deger = girdi.get(anahtar)
+            if isinstance(deger, str):
+                alanlar[etiket] = yerel_yollari_kisalt(deger)
+            elif anahtar == "command" and isinstance(deger, list):
+                alanlar[etiket] = [yerel_yollari_kisalt(parca) for parca in deger
+                                   if isinstance(parca, str)]
+    konumlar = [yerel_yollari_kisalt(konum["path"]) for konum in arac.get("locations") or []
+                if isinstance(konum.get("path"), str)]
+    if konumlar:
+        alanlar["konumlar"] = konumlar
+    meta = arac.get("_meta")
+    terminal = meta.get("terminal_exit") if isinstance(meta, dict) else None
+    for sonuc in (terminal, arac.get("rawOutput"), arac):
+        if not isinstance(sonuc, dict):
+            continue
+        for anahtar in ("exit_code", "exitCode"):
+            kod = sonuc.get(anahtar)
+            if type(kod) is int:
+                alanlar["arac_cikis_kodu"] = kod
+                return alanlar
+    return alanlar
+
+
 class AcpOturumu:
-    def __init__(self, surec, kayit, oku=input, ekran=sys.stdout):
+    def __init__(self, surec, kayit, oku=input, ekran=sys.stdout, baglam=None):
         self.surec = surec
         self.kayit = kayit
         self.oku = oku
         self.ekran = ekran
         self.son_id = 0
+        self.baglam = baglam or {}
+        self.izin_reddi = False
+        self.arac_izleri = {}
+        self.onaylanan_araclar = set()
 
     def yaz(self, olay, **alanlar):
-        satir = dict(zaman=datetime.now(timezone.utc).isoformat(), olay=olay, **alanlar)
-        print(json.dumps(satir, ensure_ascii=False), file=self.kayit, flush=True)
+        olay_yaz(self.kayit, olay, **{**self.baglam, **alanlar})
 
     def gonder(self, mesaj):
         print(json.dumps({"jsonrpc": "2.0", **mesaj}), file=self.surec.stdin, flush=True)
@@ -100,8 +138,9 @@ class AcpOturumu:
             if ham_girdi is not None:
                 print(json.dumps(ham_girdi, ensure_ascii=False), file=self.ekran, flush=True)
             iz = {"arac_id": arac_id, "baslik": yerel_yollari_kisalt(baslik)}
-            if isinstance(ham_girdi, dict) and isinstance(ham_girdi.get("command"), str):
-                iz["komut"] = yerel_yollari_kisalt(ham_girdi["command"])
+            iz.update(arac_ayrintilari(arac))
+            if self.baglam:
+                self.arac_izleri.setdefault(arac_id, {}).update(iz)
             self.yaz("izin_istegi", **iz)
             try:
                 izin_ver = self.oku("Bir kez izin ver? [e/H] ").strip().lower() == "e"
@@ -112,7 +151,12 @@ class AcpOturumu:
             sonuc = "iptal" if karar["outcome"] == "cancelled" else (
                 "izin" if izin_ver else "red"
             )
+            self.izin_reddi |= sonuc != "izin"
+            if sonuc == "izin":
+                self.onaylanan_araclar.add(arac_id)
             self.yaz("izin_karari", arac_id=arac_id, karar=sonuc, **karar)
+            if self.baglam:
+                print(f"İzin kararı: {sonuc}", file=self.ekran, flush=True)
         elif "id" in mesaj:
             self.gonder({"id": mesaj["id"], "error": {"code": -32601, "message": "Method not found"}})
         elif metot == "session/update":
@@ -125,24 +169,39 @@ class AcpOturumu:
             if icerik["type"] == "text":
                 print(icerik["text"], end="", file=self.ekran, flush=True)
         elif tur in {"tool_call", "tool_call_update"}:
-            alanlar = {"arac_id": guncelleme["toolCallId"]}
-            for anahtar, etiket in (("title", "baslik"), ("kind", "tur"), ("status", "durum")):
+            alanlar = {"arac_id": guncelleme["toolCallId"], **arac_ayrintilari(guncelleme)}
+            for anahtar, etiket in (("title", "baslik"), ("kind", "arac_turu"), ("status", "durum")):
                 if anahtar in guncelleme:
                     alanlar[etiket] = guncelleme[anahtar]
             if "baslik" in alanlar:
                 print(f"\n[Araç] {alanlar['baslik']}", file=self.ekran, flush=True)
                 alanlar["baslik"] = yerel_yollari_kisalt(alanlar["baslik"])
+            if self.baglam:
+                self.arac_izleri.setdefault(alanlar["arac_id"], {}).update(alanlar)
             self.yaz(tur, **alanlar)
+
+    def onaylanan_betik_komutlari(self, betik):
+        komutlar = {}
+        for arac_id in self.onaylanan_araclar:
+            komut = self.arac_izleri.get(arac_id, {}).get("komut", "")
+            metin = " ".join(komut) if isinstance(komut, list) else komut
+            metin = metin.replace(chr(92), "/")
+            if betik in metin:
+                komutlar[arac_id] = metin
+        return komutlar
 
     def calistir(self, gorev):
         tanitim = self.istek("initialize", {"protocolVersion": 1, "clientCapabilities": {}})
         if tanitim["protocolVersion"] != 1:
             raise RuntimeError("Adaptör ACP protokol sürümü 1'i kabul etmedi.")
         bilgi = tanitim.get("agentInfo") or {}
-        self.yaz("initialize", protokol=1, ajan=bilgi.get("name"), surum=bilgi.get("version"))
+        if "ajan" in self.baglam:
+            self.yaz("initialize", protokol=1, adaptor=bilgi.get("name"), surum=bilgi.get("version"))
+        else:
+            self.yaz("initialize", protokol=1, ajan=bilgi.get("name"), surum=bilgi.get("version"))
         oturum = self.istek("session/new", {"cwd": str(KOK), "mcpServers": []})
         oturum_id = oturum["sessionId"]
-        self.yaz("session/new")
+        self.yaz("session/new", **({"acp_oturum": oturum_id} if self.baglam else {}))
         self.yaz("session/prompt")
         sonuc = self.istek("session/prompt", {
             "sessionId": oturum_id,
@@ -150,16 +209,71 @@ class AcpOturumu:
         })
         self.yaz("oturum_bitti", neden=sonuc["stopReason"])
         print(f"\nOturum sonucu: {sonuc['stopReason']}", file=self.ekran, flush=True)
+        return sonuc["stopReason"]
+
+
+def acp_calistir(program, argumanlar, ortam, kayit, gorev, baglam=None, beklenen_betik=None):
+    # Bir dosya kullanmak, adaptör stderr'e çok yazdığında ACP stdout akışının kilitlenmesini önler.
+    with tempfile.TemporaryFile() as stderr, subprocess.Popen(
+        [program, *argumanlar], cwd=KOK, env=ortam,
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stderr,
+        encoding="utf-8", bufsize=1,
+    ) as surec:
+        oturum = AcpOturumu(surec, kayit, baglam=baglam)
+        sonuc = None
+        try:
+            sonuc = oturum.calistir(gorev)
+        except (OSError, ValueError, RuntimeError):
+            if not (baglam and oturum.izin_reddi):
+                raise
+            sonuc = "cancelled"
+        finally:
+            kapanis_baslangici = os.fstat(stderr.fileno()).st_size
+            try:
+                surec.stdin.close()
+            except BrokenPipeError:
+                pass
+            zaman_asimi = False
+            try:
+                surec.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                zaman_asimi = True
+                surec.kill()
+                surec.wait()
+
+            stderr.seek(0)
+            for asama, cikti in (("calisma", stderr.read(kapanis_baslangici)),
+                                 ("kapanis", stderr.read())):
+                if cikti:
+                    oturum.yaz("adaptor_stderr", asama=asama,
+                               metin=yerel_yollari_kisalt(cikti.decode("utf-8", errors="replace")))
+            oturum.yaz("adaptor_kapandi", surec_cikis_kodu=surec.returncode,
+                       acp_bitis_nedeni=sonuc, zaman_asimi=zaman_asimi,
+                       normal_kapanis=sonuc == "end_turn" and surec.returncode == 0
+                       and not zaman_asimi)
+
+        if sonuc == "end_turn" and (surec.returncode != 0 or zaman_asimi):
+            raise RuntimeError(f"ACP adaptörü kapanışta başarısız oldu (kod {surec.returncode}, "
+                               f"zaman aşımı: {zaman_asimi}).")
+        komutlar = oturum.onaylanan_betik_komutlari(beklenen_betik) if beklenen_betik else {}
+        return sonuc, oturum.izin_reddi, komutlar
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ayar", type=Path, default=KOK / "config.json")
     gorev = parser.add_mutually_exclusive_group()
-    gorev.add_argument("--gorev", default=DEMO_GOREVI)
+    gorev.add_argument("--gorev", help="Kullanıcının tek işi")
     gorev.add_argument("--izin-demosu", action="store_true", help="Windows'ta Codex izin demosu")
+    parser.add_argument("--zincir", action="store_true", help="Üç ACP ajanını sırayla çalıştır")
+    parser.add_argument("--denetim-red-demosu", action="store_true",
+                        help="Ajan 3'e bir defalık kontrollü red girdisi gönder")
     parser.add_argument("--kayit", type=Path, help="Yeni JSONL dosyasının yolu")
     args = parser.parse_args()
+    if args.denetim_red_demosu and not args.zincir:
+        parser.error("--denetim-red-demosu için --zincir gerekir.")
+    if args.zincir and (args.izin_demosu or args.kayit):
+        parser.error("--zincir kendi oturum kaydını açar ve izin demosuyla birlikte kullanılamaz.")
 
     zaman = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     kayit_yolu = args.kayit or KOK / "logs" / f"yerel-{zaman}.jsonl"
@@ -168,24 +282,33 @@ def main():
         program = shutil.which(komut[0], path=ortam.get("PATH"))
         if program is None:
             raise FileNotFoundError(f"ACP programı bulunamadı: {komut[0]}. Kurulum belgesine bak.")
+        if args.zincir:
+            if __package__:
+                from .cekirdek_zincir import BETIKLER, zinciri_calistir
+            else:
+                from cekirdek_zincir import BETIKLER, zinciri_calistir
+
+            is_metni = args.gorev if args.gorev is not None else input("İş: ")
+            if not is_metni.strip():
+                raise ValueError("İş metni boş olamaz.")
+            print(f"ACP aracı: {komut[0]} | Ayar: {args.ayar}", flush=True)
+
+            def ajan_calistir(istem, kayit, rol, tur):
+                return acp_calistir(program, komut[1:], ortam, kayit, istem,
+                                     {"ajan": rol, "tur": tur, "acp_araci": komut[0]},
+                                     beklenen_betik=BETIKLER[rol])
+
+            return zinciri_calistir(KOK, is_metni.strip(), ajan_calistir, olay_yaz,
+                                    denetim_red_demosu=args.denetim_red_demosu)
+
         kayit_yolu.parent.mkdir(parents=True, exist_ok=True)
         with kayit_yolu.open("x", encoding="utf-8") as kayit:
             print(f"Oturum kaydı: {kayit_yolu}", flush=True)
-            with subprocess.Popen(
-                [program, *komut[1:]], cwd=KOK, env=ortam,
-                stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                encoding="utf-8", bufsize=1,
-            ) as surec:
-                oturum = AcpOturumu(surec, kayit)
-                try:
-                    oturum.calistir(IZIN_DEMO_GOREVI if args.izin_demosu else args.gorev)
-                finally:
-                    surec.stdin.close()
-                    try:
-                        surec.wait(timeout=5)
-                    except subprocess.TimeoutExpired:
-                        surec.kill()
-    except (OSError, ValueError, RuntimeError, KeyError) as hata:
+            istem = IZIN_DEMO_GOREVI if args.izin_demosu else (
+                DEMO_GOREVI if args.gorev is None else args.gorev
+            )
+            acp_calistir(program, komut[1:], ortam, kayit, istem, {"acp_araci": komut[0]})
+    except (OSError, ValueError, RuntimeError, KeyError, EOFError) as hata:
         print(f"Hata: {hata}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:
