@@ -1,0 +1,26 @@
+{"utc": "2026-12-07T19:57:00.371832+00:00", "elapsed_s": 0.058588, "event": "version", "version": "codex-cli 0.173.0"}
+{"utc": "2026-12-07T19:57:00.577380+00:00", "elapsed_s": 0.264131, "event": "version", "version": "@agentclientprotocol/codex-acp 2.13.0"}
+{"utc": "2026-12-07T19:57:00.586569+00:00", "elapsed_s": 0.273319, "event": "process_started"}
+{"utc": "2026-12-07T19:57:00.587871+00:00", "elapsed_s": 0.274618, "event": "request", "method": "initialize", "id": 1}
+{"utc": "2026-12-07T19:57:01.145249+00:00", "elapsed_s": 0.832, "event": "stdout_message", "id": 1, "method": null, "update": null, "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:57:01.145575+00:00", "elapsed_s": 0.832322, "event": "negotiated", "protocol": 1, "agent": {"name": "@agentclientprotocol/codex-acp", "title": "Codex", "version": "2.13.0"}}
+{"utc": "2026-12-07T19:57:01.145649+00:00", "elapsed_s": 0.83239, "event": "request", "method": "session/new", "id": 2}
+{"utc": "2026-12-07T19:57:06.840088+00:00", "elapsed_s": 6.526853, "event": "stdout_message", "id": 2, "method": null, "update": null, "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:57:06.840320+00:00", "elapsed_s": 6.527073, "event": "request", "method": "session/prompt", "id": 3}
+{"utc": "2026-12-07T19:57:06.948820+00:00", "elapsed_s": 6.635587, "event": "stdout_message", "id": null, "method": "session/update", "update": "available_commands_update", "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:57:07.177461+00:00", "elapsed_s": 6.864226, "event": "stdout_message", "id": null, "method": "session/update", "update": "session_info_update", "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:57:08.002991+00:00", "elapsed_s": 7.689754, "event": "stdout_message", "id": null, "method": "session/update", "update": "session_info_update", "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:57:11.536465+00:00", "elapsed_s": 11.223278, "event": "stdout_message", "id": null, "method": "session/update", "update": "agent_message_chunk", "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:57:11.539652+00:00", "elapsed_s": 11.226438, "event": "stdout_message", "id": null, "method": "session/update", "update": "agent_message_chunk", "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:57:11.540910+00:00", "elapsed_s": 11.227708, "event": "stdout_message", "id": null, "method": "session/update", "update": "agent_message_chunk", "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:57:11.796301+00:00", "elapsed_s": 11.483063, "event": "stdout_message", "id": null, "method": "session/update", "update": "usage_update", "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:57:11.907403+00:00", "elapsed_s": 11.594166, "event": "stdout_message", "id": null, "method": "session/update", "update": "session_info_update", "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:57:11.916578+00:00", "elapsed_s": 11.603364, "event": "stdout_message", "id": 3, "method": null, "update": null, "error": false, "stop_reason": "end_turn"}
+{"utc": "2026-12-07T19:57:11.916829+00:00", "elapsed_s": 11.603581, "event": "prompt_result", "result": {"stopReason": "end_turn", "usage": {"totalTokens": 17427, "inputTokens": 3724, "cachedReadTokens": 13696, "cachedWriteTokens": 0, "outputTokens": 7, "thoughtTokens": 0}, "_meta": {"quota": {"token_count": {"totalTokens": 17427, "inputTokens": 3724, "cachedInputTokens": 13696, "cacheWriteInputTokens": 0, "outputTokens": 7, "reasoningOutputTokens": 0}, "model_usage": [{"model": "gpt-6.2-sol", "token_count": {"totalTokens": 17427, "inputTokens": 3724, "cachedInputTokens": 13696, "cacheWriteInputTokens": 0, "outputTokens": 7, "reasoningOutputTokens": 0}}]}}}}
+{"utc": "2026-12-07T19:57:11.926173+00:00", "elapsed_s": 11.612961, "event": "stdin_close_begin"}
+{"utc": "2026-12-07T19:57:11.926378+00:00", "elapsed_s": 11.613126, "event": "stdin_close_end"}
+{"utc": "2026-12-07T19:57:13.992288+00:00", "elapsed_s": 13.679081, "event": "stdout_eof"}
+{"utc": "2026-12-07T19:57:13.993499+00:00", "elapsed_s": 13.680302, "event": "stderr_eof"}
+{"utc": "2026-12-07T19:57:13.997544+00:00", "elapsed_s": 13.684331, "event": "process_wait_returned", "exit_code": 0, "stop_reason": "end_turn", "timed_out": false}
+{"utc": "2026-12-07T19:57:13.997981+00:00", "elapsed_s": 13.684744, "event": "readers_joined"}
+{"utc": "2026-12-07T19:57:13.998444+00:00", "elapsed_s": 13.68521, "event": "streams_closed"}
