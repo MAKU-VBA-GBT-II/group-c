@@ -1,11 +1,17 @@
 import io
+import csv
+import hashlib
 import json
 import re
+import shlex
+import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
+from zoneinfo import ZoneInfo
 
 from src.cekirdek import AcpOturumu, acp_calistir, olay_yaz
 from src.cekirdek_zincir import analiz_dogrula, dosya_arac_baglantisi, piyasa_dogrula, zinciri_calistir, zarf_dogrula
@@ -22,13 +28,16 @@ class ZincirTest(unittest.TestCase):
             "olay_turu": "faiz_karari", "yayin_zamani": "2026-12-03T10:00:00+03:00",
             "aciklama": "Çevrimdışı birim testi", "kaynak": "https://www.ecb.europa.eu/test",
         }
-        self.piyasa = {"veri_turu": "canli", "kurlar": [], "piyasa_olaylari": [self.olay]}
+        self.kur = {"deger": 40, "kaynak": "https://www.tcmb.gov.tr/kurlar/202612/03122026.xml",
+                    "uretim_zamani": "2026-12-03T14:30:00+03:00"}
+        self.bulten = {"tarih": "2026-12-03", "doviz_cinsi": "EUR", "alis_kuru_try": self.kur}
+        self.piyasa = {"veri_turu": "canli", "kurlar": [self.bulten], "piyasa_olaylari": [self.olay]}
         self.analiz = {"veri_turu": "canli", "islemler": [{
             "islem_id": "1", "islem_zamani": "2026-12-03T15:00:00+03:00", "doviz_cinsi": "EUR",
             "tutar_try": {"deger": 20, "kaynak": "data/banka-islemleri.csv",
                           "uretim_zamani": "2026-12-03T15:00:00+03:00"},
-            "referans_kur": None, "eslesen_olaylar": [self.olay],
-            "analiz_sonucu": "yetersiz_veri", "gerekce": "Çevrimdışı birim testi",
+            "referans_kur": self.kur, "eslesen_olaylar": [self.olay],
+            "analiz_sonucu": "piyasa_ile_uyumlu", "gerekce": "Çevrimdışı birim testi",
         }]}
         self.onay = {"durum": "onay", "hedef_ajan": "ajan2", "gerekce": "Onaylandı",
                      "sorunlu_alanlar": []}
@@ -37,7 +46,7 @@ class ZincirTest(unittest.TestCase):
         self.red2 = {"durum": "red", "hedef_ajan": "ajan2", "gerekce": "Analiz reddedildi",
                      "sorunlu_alanlar": ["$.islemler"]}
 
-    def calistir(self, yanitlar):
+    def calistir(self, yanitlar, *, red_demosu=False, banka_degistir=False):
         yanitlar = iter(yanitlar)
 
         def yapay_ajan(istem, kayit, rol, tur):
@@ -45,6 +54,12 @@ class ZincirTest(unittest.TestCase):
             yanit = next(yanitlar)
             if isinstance(yanit, tuple):
                 return yanit
+            if rol == "ajan2":
+                banka = re.search(r"--banka (runs/\S+)", istem)[1]
+                self.analiz["islemler"][0]["tutar_try"]["kaynak"] = banka
+                if banka_degistir:
+                    with (self.kok / banka).open("a", encoding="utf-8") as dosya:
+                        dosya.write("\n")
             if yanit is not None:
                 yol = re.search(r"--(?:cikti|yanit) (runs/\S+)", istem)[1]
                 (self.kok / yol).write_text(json.dumps(yanit), encoding="utf-8")
@@ -54,7 +69,8 @@ class ZincirTest(unittest.TestCase):
             komut = next(satir for satir in istem.splitlines() if satir.startswith("python "))
             return "end_turn", False, {f"{rol}-{tur}-arac": komut}
 
-        sonuc = zinciri_calistir(self.kok, "İş", yapay_ajan, olay_yaz, self.ekran.append)
+        sonuc = zinciri_calistir(self.kok, "İş", yapay_ajan, olay_yaz, self.ekran.append,
+                                 denetim_red_demosu=red_demosu)
         kayit = next(self.kok.glob("runs/*/oturum.jsonl"))
         olaylar = [json.loads(line) for line in kayit.read_text(encoding="utf-8").splitlines()]
         return sonuc, olaylar
@@ -69,15 +85,95 @@ class ZincirTest(unittest.TestCase):
         )
         self.assertIsNotNone(topla)
         self.assertIn(f"--piyasa {topla[1]}", self.cagrilar[1][2])
+        self.assertIn("--canli-zorunlu", self.cagrilar[1][2])
         self.assertIn("ajan2-t0.json", self.cagrilar[2][2])
         self.assertTrue(all(o["zaman"].endswith("+00:00") for o in olaylar))
         giris = [o for o in olaylar if o["olay"] == "ajan_basladi"]
         dosyalar = [o for o in olaylar if o["olay"] == "ara_dosya"]
         self.assertEqual(giris[1]["girdi_sha256"], dosyalar[0]["sha256"])
+        banka = giris[1]["banka"]
+        self.assertEqual(banka, giris[2]["banka"])
+        self.assertIn(f"--banka {banka}", self.cagrilar[1][2])
+        self.assertIn(f"--banka {banka}", self.cagrilar[2][2])
+        ozet = hashlib.sha256((self.kok / banka).read_bytes()).hexdigest()
+        self.assertEqual([giris[1]["banka_sha256"], giris[2]["banka_sha256"]], [ozet, ozet])
+        with (self.kok / banka).open(newline="", encoding="utf-8") as dosya:
+            satir, = csv.DictReader(dosya)
+        self.assertEqual(satir["tarih"], self.bulten["tarih"])
+        self.assertEqual(satir["doviz_cinsi"], self.bulten["doviz_cinsi"])
+        self.assertEqual(float(satir["islem_tutari_try"]), 100 * self.kur["deger"])
         self.assertEqual(len(dosyalar), 4)
         self.assertEqual([o["arac_id"] for o in dosyalar],
                          ["ajan1-0-arac", "ajan2-0-arac", "ajan3-0-arac", "ajan3-0-arac"])
         self.assertEqual(olaylar[-1]["durum"], "onay")
+
+    def test_onceki_gunun_kuru_reddedilir(self):
+        self.analiz["islemler"][0]["islem_zamani"] = "2026-12-04T15:00:00+03:00"
+        with self.assertRaisesRegex(ValueError, "referans_kur"):
+            analiz_dogrula(self.analiz, self.piyasa)
+
+    def test_farkli_dovizin_kuru_reddedilir(self):
+        self.bulten["doviz_cinsi"] = "USD"
+        with self.assertRaisesRegex(ValueError, "referans_kur"):
+            analiz_dogrula(self.analiz, self.piyasa)
+
+    def test_istanbul_gunu_ve_dovizi_eslesen_kur_kabul_edilir(self):
+        self.kur["uretim_zamani"] = "2026-12-03T00:00:00+03:00"
+        self.analiz["islemler"][0]["islem_zamani"] = "2026-12-02T22:00:00+00:00"
+        self.analiz["islemler"][0]["eslesen_olaylar"] = []
+        analiz_dogrula(self.analiz, self.piyasa)
+
+    def test_sifir_eslesmeli_demo_durur(self):
+        self.analiz["islemler"][0]["referans_kur"] = None
+        kod, olaylar = self.calistir([self.piyasa, self.analiz])
+        self.assertEqual(kod, 1)
+        self.assertIn("eşleşmesi (0)", olaylar[-1]["gerekce"])
+
+    def test_banka_csv_degistiginde_zincir_durur(self):
+        kod, olaylar = self.calistir([self.piyasa, self.analiz], banka_degistir=True)
+        self.assertEqual(kod, 1)
+        self.assertIn("sentetik-demo-banka", olaylar[-1]["gerekce"])
+
+    def test_kontrollu_red_tek_sefer_ve_asil_analiz_korunur(self):
+        kod, olaylar = self.calistir(
+            [self.piyasa, self.analiz, self.red2, self.analiz, self.onay], red_demosu=True)
+        self.assertEqual(kod, 0)
+        kontrollu, = [o for o in olaylar if o["olay"] == "kontrollu_denetim_girdisi"]
+        asil = json.loads((self.kok / kontrollu["kaynak"]).read_bytes())
+        degisen = json.loads((self.kok / kontrollu["yol"]).read_bytes())
+        self.assertEqual(asil["islemler"][0]["analiz_sonucu"], "piyasa_ile_uyumlu")
+        self.assertEqual(degisen["islemler"][0]["analiz_sonucu"], "yetersiz_veri")
+        self.assertIn(kontrollu["yol"], self.cagrilar[2][2])
+        self.assertIn(kontrollu["kaynak"], self.cagrilar[3][2])
+        self.assertIn("--girdi " + kontrollu["kaynak"].replace("-t0", "-t1"), self.cagrilar[4][2])
+
+    def test_kontrollu_red_gercek_analiz_ve_denetim_betikleriyle(self):
+        # Ağ erişimi olmayan testte yalnız Ajan 1 için kontrollü bülten kullanılır.
+        gun = datetime.now(ZoneInfo("Europe/Istanbul")).date()
+        self.piyasa["piyasa_olaylari"] = []
+        self.bulten["tarih"] = gun.isoformat()
+        self.kur["uretim_zamani"] = f"{gun}T00:00:00+03:00"
+        self.kur["kaynak"] = f"https://www.tcmb.gov.tr/kurlar/{gun:%Y%m}/{gun:%d%m%Y}.xml"
+        depo = Path(__file__).resolve().parents[1]
+        kodlar = []
+
+        def calistir(istem, kayit, rol, tur):
+            komut = next(satir for satir in istem.splitlines() if satir.startswith("python "))
+            _, betik, *argumanlar = shlex.split(komut)
+            if rol == "ajan1":
+                (self.kok / argumanlar[-1]).write_text(json.dumps(self.piyasa), encoding="utf-8")
+            else:
+                sonuc = subprocess.run([sys.executable, "-B", str(depo / betik), *argumanlar],
+                                       cwd=self.kok, capture_output=True, text=True, encoding="utf-8")
+                kodlar.append((rol, tur, sonuc.returncode))
+            return "end_turn", False, {f"{rol}-{tur}-test": komut}
+
+        self.assertEqual(zinciri_calistir(self.kok, "Çevrimdışı test", calistir, olay_yaz,
+                                         self.ekran.append, denetim_red_demosu=True), 0, self.ekran)
+        self.assertEqual(kodlar, [("ajan2", 0, 0), ("ajan3", 0, 2), ("ajan2", 1, 0), ("ajan3", 1, 0)])
+        red = json.loads(next(self.kok.glob("runs/*/ajan3-t0.json")).read_bytes())
+        self.assertEqual(red["hedef_ajan"], "ajan2")
+        self.assertEqual(red["sorunlu_alanlar"], ["$.islemler[0].analiz_sonucu"])
 
     def test_iki_hedefe_red_ve_yeniden_calisma(self):
         kod, _ = self.calistir([self.piyasa, self.red1, self.piyasa, self.analiz,
@@ -232,3 +328,23 @@ print('after input closed', file=sys.stderr, flush=True)
         self.assertEqual(olaylar[-1]["surec_cikis_kodu"], 7)
         self.assertIsNone(olaylar[-1]["acp_bitis_nedeni"])
         self.assertFalse(olaylar[-1]["normal_kapanis"])
+
+    def test_end_turn_sonrasi_sifir_disi_cikis_hata_sayilir(self):
+        kod = """
+import json, sys
+replies = {
+    'initialize': {'protocolVersion': 1},
+    'session/new': {'sessionId': 'local-test'},
+    'session/prompt': {'stopReason': 'end_turn'},
+}
+for line in sys.stdin:
+    request = json.loads(line)
+    print(json.dumps({'id': request['id'], 'result': replies[request['method']]}), flush=True)
+sys.exit(7)
+"""
+        kayit = io.StringIO()
+        with self.assertRaisesRegex(RuntimeError, "kapanışta.*kod 7"):
+            acp_calistir(sys.executable, ["-B", "-c", kod], None, kayit, "Test")
+        kapanis = json.loads(kayit.getvalue().splitlines()[-1])
+        self.assertEqual(kapanis["acp_bitis_nedeni"], "end_turn")
+        self.assertFalse(kapanis["normal_kapanis"])

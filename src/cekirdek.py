@@ -252,6 +252,9 @@ def acp_calistir(program, argumanlar, ortam, kayit, gorev, baglam=None, beklenen
                        normal_kapanis=sonuc == "end_turn" and surec.returncode == 0
                        and not zaman_asimi)
 
+        if sonuc == "end_turn" and (surec.returncode != 0 or zaman_asimi):
+            raise RuntimeError(f"ACP adaptörü kapanışta başarısız oldu (kod {surec.returncode}, "
+                               f"zaman aşımı: {zaman_asimi}).")
         komutlar = oturum.onaylanan_betik_komutlari(beklenen_betik) if beklenen_betik else {}
         return sonuc, oturum.izin_reddi, komutlar
 
@@ -263,8 +266,12 @@ def main():
     gorev.add_argument("--gorev", help="Kullanıcının tek işi")
     gorev.add_argument("--izin-demosu", action="store_true", help="Windows'ta Codex izin demosu")
     parser.add_argument("--zincir", action="store_true", help="Üç ACP ajanını sırayla çalıştır")
+    parser.add_argument("--denetim-red-demosu", action="store_true",
+                        help="Ajan 3'e bir defalık kontrollü red girdisi gönder")
     parser.add_argument("--kayit", type=Path, help="Yeni JSONL dosyasının yolu")
     args = parser.parse_args()
+    if args.denetim_red_demosu and not args.zincir:
+        parser.error("--denetim-red-demosu için --zincir gerekir.")
     if args.zincir and (args.izin_demosu or args.kayit):
         parser.error("--zincir kendi oturum kaydını açar ve izin demosuyla birlikte kullanılamaz.")
 
@@ -291,7 +298,8 @@ def main():
                                      {"ajan": rol, "tur": tur, "acp_araci": komut[0]},
                                      beklenen_betik=BETIKLER[rol])
 
-            return zinciri_calistir(KOK, is_metni.strip(), ajan_calistir, olay_yaz)
+            return zinciri_calistir(KOK, is_metni.strip(), ajan_calistir, olay_yaz,
+                                    denetim_red_demosu=args.denetim_red_demosu)
 
         kayit_yolu.parent.mkdir(parents=True, exist_ok=True)
         with kayit_yolu.open("x", encoding="utf-8") as kayit:
