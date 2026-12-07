@@ -12,7 +12,7 @@ Ajan 1 verisini ortak sözleşmeye göre kabul et veya geri gönder.
 ## Adımlar
 
 1. `docs/mesaj-bicimi.md` dosyasındaki Ajan 1 girdisi ile onay ve red zarfını oku.
-2. Gerçek veya örnek piyasa JSON dosyasını seç. Örnekler tarihsel çalıştırmayı destekler. Canlı girdide her kur ve olay kaydının yaşı varsayılan olarak en çok yedi takvim günüdür. İlk bayat kaydın zaman damgası red zarfında tam JSON yoluyla bildirilir.
+2. Oturumdaki gerçek Ajan 1 çıktı yolunu al ve `--canli-zorunlu` ile doğrula. Örnek JSON yalnız geliştirme testi içindir. Canlı girdide her kur ve olay kaydının yaşı varsayılan olarak en çok yedi takvim günüdür. İlk hatalı alan red zarfında JSON yoluyla bildirilir.
 3. Doğrulamayı çalıştır. Çıkış kodu 2 ise red zarfını Ajan 1’e iletilecek kanıt olarak sakla. Onay gelirse aynı girdiyi işleme adımına geçir.
 
 ## Dosyalar
@@ -21,8 +21,8 @@ Ajan 1 verisini ortak sözleşmeye göre kabul et veya geri gönder.
 
 ## Çalıştırma
 
-Depo kökünde Python 3 ile çalıştır.
+Depo kökünde Python 3 ile çalıştır. `$oturum` değişkeni Çekirdeğin oluşturduğu oturum dizinidir.
 
 ```powershell
-python src/ajan2_analiz.py dogrula --piyasa data/ajan2-bozuk-girdi.json --cikti data/ajan2-red.json
+python src/ajan2_analiz.py dogrula --canli-zorunlu --piyasa "$oturum/ajan1.json" --cikti "$oturum/ajan2-dogrulama.json"
 ```

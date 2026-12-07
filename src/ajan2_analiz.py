@@ -1,14 +1,16 @@
-"""Duyuru 11 Ajan 2 veri doğrulama ve piyasa eşleştirmesi."""
+"""Ajan 2 veri doğrulama ve piyasa eşleştirmesi."""
 
 import argparse
 import csv
 import json
 import math
+import re
 import sys
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from statistics import median
+from urllib.parse import urlsplit
 
 
 ISTANBUL = timezone(timedelta(hours=3))
@@ -41,7 +43,20 @@ def timestamp(record, key, path):
     return parsed
 
 
-def load_market(path, max_age_days):
+def source(record, path, require_live):
+    value = field(record, "kaynak", (str,), path)
+    if not require_live:
+        return
+    try:
+        url = urlsplit(value)
+        valid = url.scheme in {"http", "https"} and url.hostname and not url.hostname.rstrip(".").endswith(".invalid")
+    except ValueError:
+        valid = False
+    if not valid:
+        raise InvalidInput(f"{path}.kaynak", "Canlı kayıt geçerli bir HTTP(S) kaynak URL'si taşımalı.")
+
+
+def load_market(path, max_age_days, *, require_live=False):
     try:
         market = json.loads(path.read_text(encoding="utf-8-sig"))
     except (OSError, UnicodeError, ValueError) as error:
@@ -50,6 +65,8 @@ def load_market(path, max_age_days):
     kind = field(market, "veri_turu", (str,), "$")
     if kind not in {"ornek", "canli"}:
         raise InvalidInput("$.veri_turu", "Değer ornek veya canli olmalı.")
+    if require_live and kind != "canli":
+        raise InvalidInput("$.veri_turu", "Ajan 1'in canlı çıktısı gerekli.")
     rates = {}
     events = []
     published = []
@@ -63,12 +80,14 @@ def load_market(path, max_age_days):
         except ValueError as error:
             raise InvalidInput(f"{location}.tarih", "Tarih YYYY-MM-DD olmalı.") from error
         currency = field(row, "doviz_cinsi", (str,), location)
+        if re.fullmatch(r"[A-Z]{3}", currency) is None:
+            raise InvalidInput(f"{location}.doviz_cinsi", "Döviz cinsi üç büyük harfli ISO 4217 biçiminde olmalı.")
         rate = field(row, "alis_kuru_try", (dict,), location)
         rate_path = f"{location}.alis_kuru_try"
         amount = field(rate, "deger", (int, float), rate_path)
         if not 0 < amount or isinstance(amount, float) and not math.isfinite(amount):
             raise InvalidInput(f"{rate_path}.deger", "Kur sonlu ve pozitif olmalı.")
-        field(rate, "kaynak", (str,), rate_path)
+        source(rate, rate_path, require_live)
         moment = timestamp(rate, "uretim_zamani", rate_path)
         key = (day, currency)
         if key in rates:
@@ -78,17 +97,21 @@ def load_market(path, max_age_days):
 
     for index, event in enumerate(field(market, "piyasa_olaylari", (list,), "$")):
         location = f"$.piyasa_olaylari[{index}]"
-        for key in ("olay_turu", "aciklama", "kaynak"):
+        for key in ("olay_turu", "aciklama"):
             field(event, key, (str,), location)
+        source(event, location, require_live)
         moment = timestamp(event, "yayin_zamani", location)
         events.append((moment, event))
         published.append((moment, f"{location}.yayin_zamani"))
 
     if kind == "canli":
-        today = datetime.now(ISTANBUL).date()
-        max_age = timedelta(days=max_age_days)
+        if require_live and not published:
+            raise InvalidInput("$", "Canlı girdide en az bir kur veya piyasa olayı gerekli.")
+        now = datetime.now(ISTANBUL)
         for moment, location in published:
-            if today - moment.astimezone(ISTANBUL).date() > max_age:
+            if require_live and moment > now:
+                raise InvalidInput(location, "Piyasa kaydının yayın zamanı gelecekte.")
+            if (now.date() - moment.astimezone(ISTANBUL).date()).days > max_age_days:
                 raise InvalidInput(location, f"Piyasa kaydı {max_age_days} günden eski.")
     return kind, rates, events
 
@@ -175,6 +198,7 @@ def main():
     parser.add_argument("--piyasa", type=Path, required=True)
     parser.add_argument("--banka", type=Path, default=Path("data/banka-islemleri.csv"))
     parser.add_argument("--cikti", type=Path, required=True)
+    parser.add_argument("--canli-zorunlu", action="store_true", help="Yalnız Ajan 1'in canlı çıktısını kabul et.")
     parser.add_argument("--azami-yas-gun", type=int, default=7)
     parser.add_argument("--tutar-esigi", type=float, default=500_000)
     parser.add_argument("--medyan-carpani", type=float, default=3)
@@ -183,9 +207,11 @@ def main():
     limits = (args.tutar_esigi, args.medyan_carpani, args.kur_degisim_orani)
     if args.azami_yas_gun < 0 or any(not math.isfinite(value) or value <= 0 for value in limits):
         parser.error("Azami yaş negatif olamaz ve eşikler sonlu, pozitif olmalı.")
+    if args.cikti.resolve() in {args.piyasa.resolve(), args.banka.resolve()}:
+        parser.error("Çıktı yolu girdi dosyalarından farklı olmalı.")
     code = 0
     try:
-        market = load_market(args.piyasa, args.azami_yas_gun)
+        market = load_market(args.piyasa, args.azami_yas_gun, require_live=args.canli_zorunlu)
     except InvalidInput as error:
         result = {
             "durum": "red", "hedef_ajan": "ajan1",
@@ -201,7 +227,11 @@ def main():
             except (OSError, UnicodeError, ValueError, csv.Error) as error:
                 print(error, file=sys.stderr)
                 return 1
-    args.cikti.write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    try:
+        args.cikti.write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    except OSError as error:
+        print(f"Çıktı yazılamadı: {error}", file=sys.stderr)
+        return 1
     return code
 
 
