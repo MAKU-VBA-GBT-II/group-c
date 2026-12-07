@@ -34,3 +34,13 @@ if ($LASTEXITCODE -ne 0) { throw 'Demo banka CSV üretimi başarısız.' }
 ```
 
 Ajan 2’ye `--piyasa` ile aynı canlı JSON’u, Ajan 2 ve Ajan 3’e `--banka` ile aynı sentetik CSV’yi ver. Eşleşme için işlemin bülten saati olan 15.30’da veya sonrasında gerçekleşmesi gerekir. Sabit banka CSV’si, demo CSV’sinden ayrı bir dosya olarak kalır.
+
+## Özgün banka CSV’siyle tarihsel analiz
+
+Depo kökünde Python ile TCMB’nin tarihli XML bültenlerini topla. Arşiv JSON’u ortak mesaj biçimini kullanır. Kontrol kaydı, bulunan bültenleri, HTTP 404 dönen günleri ve diğer okuma hatalarını ayrı listeler.
+
+```powershell
+python src/ajan1_tcmb_arsiv.py --baslangic 2026-10-01 --bitis 2026-11-20 --cikti data/ajan1-tcmb-arsiv.json --kayit reports/ajan1-tcmb-arsiv-kaydi.json
+```
+
+Tarihsel koşuda Ajan 2’ye arşiv JSON’unu `--piyasa` ile ver ve `--canli-zorunlu --azami-yas-gun 90` kullan. Ajan 3’e analiz çıktısını geçir ve `--azami-yas-gun 90` kullan. Her iki ajan için banka girdisi `data/banka-islemleri.csv` olmalı. Güncel TCMB koşusunda yedi günlük varsayılanı kullan.

@@ -59,12 +59,12 @@ async def collect_tcmb(channel, timeout_ms):
         raise RuntimeError(f"TCMB tarayıcı çalıştırması başarısız: {error}") from error
 
 
-def normalize_tcmb(xml):
+def normalize_tcmb(xml, *, enforce_freshness=True):
     bulletin = ElementTree.fromstring(xml)
     day = datetime.strptime(bulletin.attrib["Tarih"], "%d.%m.%Y").date()
     istanbul = ZoneInfo("Europe/Istanbul")
     age = (datetime.now(istanbul).date() - day).days
-    if not 0 <= age <= 7:
+    if enforce_freshness and not 0 <= age <= 7:
         raise ValueError(f"TCMB bülten tarihi 7 günlük güncellik aralığı dışında: {day}.")
     produced = datetime.combine(day, time(15, 30), istanbul).isoformat()
     source = f"{TCMB}/kurlar/{day:%Y%m}/{day:%d%m%Y}.xml"
