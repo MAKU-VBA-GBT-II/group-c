@@ -13,6 +13,21 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class Ajan2GuncellikTesti(unittest.TestCase):
+    def test_canli_analiz_ornek_girdiyi_ajan1e_iade_eder(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "ajan2.json"
+            command = [
+                sys.executable, str(ROOT / "src/ajan2_analiz.py"), "analiz",
+                "--canli-zorunlu", "--piyasa", str(ROOT / "data/ornek-ajan1.json"),
+                "--cikti", str(output),
+            ]
+            result = subprocess.run(command, capture_output=True)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            red = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(red["durum"], "red")
+            self.assertEqual(red["hedef_ajan"], "ajan1")
+            self.assertEqual(red["sorunlu_alanlar"], ["$.veri_turu"])
+
     def test_karisik_canli_girdi_bayat_kaydin_yoluyla_reddedilir(self):
         now = datetime.now(timezone(timedelta(hours=3)))
         event = {"olay_turu": "faiz_karari", "aciklama": "Test kaydı", "kaynak": "https://example.invalid"}

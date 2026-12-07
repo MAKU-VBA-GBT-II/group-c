@@ -11,7 +11,7 @@ description: Ajan 1 kur ve olay kayıtlarını sentetik banka CSV verisiyle eşl
 
 ## Adımlar
 
-1. Doğrulanmış piyasa JSON dosyasını ve banka CSV dosyasını seç.
+1. Aynı oturumda Ajan 1'in ürettiği JSON yolunu ve sentetik banka CSV yolunu kullan. Analiz komutu girdiyi tekrar doğrular ve hata varsa analiz dosyası yerine ortak red zarfını yazar.
 2. Gün ve döviz cinsi üzerinden eşleştir, işlem anından sonra yayımlanan kuru dışarıda bırak ve önceki 24 saatteki olayları aday olarak ekle.
 3. Tutarı varsayılan 500.000 TL eşiğiyle karşılaştır. En az üç önceki müşteri işlemi varsa 500.000 TL ile medyanın üç katından yüksek olanı kullan. En az %2 kur değişimini ve aday olayları gerekçede değerlendir. Piyasa sinyallerini tek başına kesin açıklama olarak kullanma.
 
@@ -21,8 +21,8 @@ description: Ajan 1 kur ve olay kayıtlarını sentetik banka CSV verisiyle eşl
 
 ## Çalıştırma
 
-Depo kökünde Python 3 ile çalıştır.
+Depo kökünde Python 3 ile çalıştır. `$oturum` değişkeni Çekirdeğin oluşturduğu oturum dizinidir.
 
 ```powershell
-python src/ajan2_analiz.py analiz --piyasa data/ornek-ajan1.json --banka data/banka-islemleri.csv --cikti data/ajan2-analiz.json
+python src/ajan2_analiz.py analiz --canli-zorunlu --piyasa "$oturum/ajan1.json" --banka data/banka-islemleri.csv --cikti "$oturum/ajan2.json"
 ```
