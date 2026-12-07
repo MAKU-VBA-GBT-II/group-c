@@ -25,3 +25,17 @@ python src/ajan2_analiz.py analiz --piyasa data/canli-ajan1.json --banka data/ba
 ```
 
 Komut 30 Kasım 2026’da Ajan 2’nin `ed18761` sürümüyle doğrulandı. 500 işlem analiz edildi, 8 işlem için ECB olayı eşleşti.
+
+## İnşa Haftası 2 doğrulaması
+
+6 Aralık 2026 saat 13.19 UTC’de Ajan 1’e yöneltilmiş bir test red zarfıyla Python, Playwright ve Edge üzerinden ECB yeniden okundu. Betik gerekçe ile sorunlu alanı terminale yazdı ve yeni canlı JSON üretti. ECB listesindeki ilk karar yine 29 Ekim tarihliydi. Ajan 2’nin 45 günlük tarihsel demo ayarı güncel çalıştırmanın JSON’uyla 500 işlemi analiz etti ve 8 eşleşme üretti.
+
+Çekirdek çağırma komutu, red zarfı girişi ve oturuma özel dosya yolları [Ajan 1 teslim becerisinde](../skills/ajan1-teslim/SKILL.md) yer alır. Bu doğrulama terminalde doğrudan Python çalıştırmasıyla yapıldı. Çekirdek üzerinden Zed ACP oturum kaydı bütünleştirme sırasında alınır.
+
+## Güncel akış için TCMB bülteni
+
+Varsayılan kaynak [TCMB gösterge kur bülteni](https://www.tcmb.gov.tr/kurlar/today.xml). Playwright bülteni Edge içinde açar ve XML yanıtını okur. 6 Aralık kontrolünde TCMB `robots.txt` HTTP 404 döndürdü. Betik bu durumda beş saniye bekleyip bülteni açar. TCMB’nin kullanım şartları ve kaynak gösterme koşulu [önceki kaynak kaydında](kaynak-kontrolu-duyuru10.md) yer alır. Kurun üretim zamanı bülten tarihi ile TCMB’nin [kur belirleme saati](https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB%2BTR/Main%2BMenu/Temel%2BFaaliyetler/Doviz%2BEfektif/Doviz%2Bve%2BEfektif%2BPiyasalari/Gosterge%2BNiteligindeki%2BKurlar) kullanılarak yazılır.
+
+6 Aralık 2026 saat 14.14 UTC’de canlı toplama, saat 14.15 UTC’de Ajan 1’e yöneltilmiş test red zarfıyla yeniden toplama başarılı oldu. [4 Aralık bülteni](https://www.tcmb.gov.tr/kurlar/202612/04122026.xml) USD ve EUR alış kurlarını sağladı. Mevcut banka CSV’siyle Ajan 2 analizi ve Ajan 3 onayı varsayılan yedi günlük ayarla tamamlandı. Bülten tarihiyle aynı güne ayarlanan 500 sentetik USD/EUR işleminin 259’u, bültenin belirlenme saatinden sonra gerçekleşti ve kurla eşleşti. Ajan 3 bu çıktıyı da onayladı. Bu kontroller Python komutlarıyla yapıldı.
+
+7 Aralık 2026 saat 00.36 Türkiye saatiyle [#49](https://github.com/MAKU-VBA-GBT-II/group-c/issues/49) için yeni bir canlı çekim yapıldı. Bülten tarihi JSON’dan okunarak oturuma özel sentetik banka CSV’si oluşturuldu. Aynı CSV ile Ajan 2 500 işlemde 259 referans kur eşleşmesi üretti ve Ajan 3 onay verdi. [Çekirdek için komutlar](../skills/ajan1-teslim/SKILL.md) ve dosya yolları teslim becerisinde yer alır.
