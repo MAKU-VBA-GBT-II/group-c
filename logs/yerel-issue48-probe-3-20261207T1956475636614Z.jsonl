@@ -1,0 +1,28 @@
+{"utc": "2026-12-07T19:56:47.758357+00:00", "elapsed_s": 0.048912, "event": "version", "version": "codex-cli 0.173.0"}
+{"utc": "2026-12-07T19:56:47.932552+00:00", "elapsed_s": 0.223103, "event": "version", "version": "@agentclientprotocol/codex-acp 2.13.0"}
+{"utc": "2026-12-07T19:56:47.941614+00:00", "elapsed_s": 0.232164, "event": "process_started"}
+{"utc": "2026-12-07T19:56:47.942470+00:00", "elapsed_s": 0.233022, "event": "request", "method": "initialize", "id": 1}
+{"utc": "2026-12-07T19:56:48.264804+00:00", "elapsed_s": 0.555355, "event": "stdout_message", "id": 1, "method": null, "update": null, "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:56:48.266532+00:00", "elapsed_s": 0.557086, "event": "negotiated", "protocol": 1, "agent": {"name": "@agentclientprotocol/codex-acp", "title": "Codex", "version": "2.13.0"}}
+{"utc": "2026-12-07T19:56:48.266649+00:00", "elapsed_s": 0.557193, "event": "request", "method": "session/new", "id": 2}
+{"utc": "2026-12-07T19:56:49.642211+00:00", "elapsed_s": 1.932763, "event": "stdout_message", "id": null, "method": "_auth/status_update", "update": null, "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:56:49.642291+00:00", "elapsed_s": 1.932833, "event": "stdout_message", "id": null, "method": "auth/status_update", "update": null, "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:56:49.822164+00:00", "elapsed_s": 2.112718, "event": "stdout_message", "id": 2, "method": null, "update": null, "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:56:49.822300+00:00", "elapsed_s": 2.112852, "event": "request", "method": "session/prompt", "id": 3}
+{"utc": "2026-12-07T19:56:49.861801+00:00", "elapsed_s": 2.152353, "event": "stdout_message", "id": null, "method": "session/update", "update": "available_commands_update", "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:56:50.057193+00:00", "elapsed_s": 2.347744, "event": "stdout_message", "id": null, "method": "session/update", "update": "session_info_update", "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:56:54.427263+00:00", "elapsed_s": 6.717864, "event": "stdout_message", "id": null, "method": "session/update", "update": "agent_message_chunk", "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:56:54.428130+00:00", "elapsed_s": 6.71872, "event": "stdout_message", "id": null, "method": "session/update", "update": "agent_message_chunk", "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:56:54.428407+00:00", "elapsed_s": 6.718964, "event": "stdout_message", "id": null, "method": "session/update", "update": "agent_message_chunk", "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:56:54.807427+00:00", "elapsed_s": 7.09798, "event": "stdout_message", "id": null, "method": "session/update", "update": "usage_update", "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:56:54.870446+00:00", "elapsed_s": 7.161119, "event": "stdout_message", "id": null, "method": "session/update", "update": "session_info_update", "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:56:54.875137+00:00", "elapsed_s": 7.165703, "event": "stdout_message", "id": 3, "method": null, "update": null, "error": false, "stop_reason": "end_turn"}
+{"utc": "2026-12-07T19:56:54.875635+00:00", "elapsed_s": 7.16621, "event": "prompt_result", "result": {"stopReason": "end_turn", "usage": {"totalTokens": 18740, "inputTokens": 4781, "cachedReadTokens": 13952, "cachedWriteTokens": 0, "outputTokens": 7, "thoughtTokens": 0}, "_meta": {"quota": {"token_count": {"totalTokens": 18740, "inputTokens": 4781, "cachedInputTokens": 13952, "cacheWriteInputTokens": 0, "outputTokens": 7, "reasoningOutputTokens": 0}, "model_usage": [{"model": "gpt-6.2-sol", "token_count": {"totalTokens": 18740, "inputTokens": 4781, "cachedInputTokens": 13952, "cacheWriteInputTokens": 0, "outputTokens": 7, "reasoningOutputTokens": 0}}]}}}}
+{"utc": "2026-12-07T19:56:57.042880+00:00", "elapsed_s": 9.333442, "event": "stdout_message", "id": null, "method": "session/update", "update": "session_info_update", "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:56:57.876293+00:00", "elapsed_s": 10.166858, "event": "stdin_close_begin"}
+{"utc": "2026-12-07T19:56:57.876482+00:00", "elapsed_s": 10.16703, "event": "stdin_close_end"}
+{"utc": "2026-12-07T19:56:59.992656+00:00", "elapsed_s": 12.283274, "event": "stderr_eof"}
+{"utc": "2026-12-07T19:56:59.993674+00:00", "elapsed_s": 12.284286, "event": "stdout_eof"}
+{"utc": "2026-12-07T19:56:59.997159+00:00", "elapsed_s": 12.287768, "event": "process_wait_returned", "exit_code": 0, "stop_reason": "end_turn", "timed_out": false}
+{"utc": "2026-12-07T19:56:59.997784+00:00", "elapsed_s": 12.288361, "event": "readers_joined"}
+{"utc": "2026-12-07T19:56:59.998463+00:00", "elapsed_s": 12.289045, "event": "streams_closed"}

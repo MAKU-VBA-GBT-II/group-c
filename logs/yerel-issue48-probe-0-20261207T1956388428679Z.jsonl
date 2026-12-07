@@ -1,0 +1,37 @@
+{"utc": "2026-12-07T19:56:39.071150+00:00", "elapsed_s": 0.046766, "event": "version", "version": "codex-cli 0.173.0"}
+{"utc": "2026-12-07T19:56:39.323033+00:00", "elapsed_s": 0.298646, "event": "version", "version": "@agentclientprotocol/codex-acp 2.13.0"}
+{"utc": "2026-12-07T19:56:39.332202+00:00", "elapsed_s": 0.307813, "event": "process_started"}
+{"utc": "2026-12-07T19:56:39.333034+00:00", "elapsed_s": 0.308642, "event": "request", "method": "initialize", "id": 1}
+{"utc": "2026-12-07T19:56:39.721635+00:00", "elapsed_s": 0.697247, "event": "stdout_message", "id": 1, "method": null, "update": null, "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:56:39.723685+00:00", "elapsed_s": 0.699301, "event": "negotiated", "protocol": 1, "agent": {"name": "@agentclientprotocol/codex-acp", "title": "Codex", "version": "2.13.0"}}
+{"utc": "2026-12-07T19:56:39.723797+00:00", "elapsed_s": 0.699401, "event": "request", "method": "session/new", "id": 2}
+{"utc": "2026-12-07T19:56:41.052956+00:00", "elapsed_s": 2.028578, "event": "stdout_message", "id": null, "method": "_auth/status_update", "update": null, "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:56:41.053104+00:00", "elapsed_s": 2.028709, "event": "stdout_message", "id": null, "method": "auth/status_update", "update": null, "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:56:41.356262+00:00", "elapsed_s": 2.331888, "event": "stdout_message", "id": 2, "method": null, "update": null, "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:56:41.356515+00:00", "elapsed_s": 2.332131, "event": "request", "method": "session/prompt", "id": 3}
+{"utc": "2026-12-07T19:56:41.405099+00:00", "elapsed_s": 2.380715, "event": "stdout_message", "id": null, "method": "session/update", "update": "available_commands_update", "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:56:41.532898+00:00", "elapsed_s": 2.508513, "event": "stdout_message", "id": null, "method": "session/update", "update": "session_info_update", "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:56:44.984625+00:00", "elapsed_s": 5.960287, "event": "stdout_message", "id": null, "method": "session/update", "update": "agent_message_chunk", "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:56:44.985583+00:00", "elapsed_s": 5.961247, "event": "stdout_message", "id": null, "method": "session/update", "update": "agent_message_chunk", "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:56:44.986070+00:00", "elapsed_s": 5.96169, "event": "stdout_message", "id": null, "method": "session/update", "update": "agent_message_chunk", "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:56:45.342041+00:00", "elapsed_s": 6.317668, "event": "stdout_message", "id": null, "method": "session/update", "update": "usage_update", "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:56:45.430723+00:00", "elapsed_s": 6.40637, "event": "stdout_message", "id": null, "method": "session/update", "update": "session_info_update", "error": false, "stop_reason": null}
+{"utc": "2026-12-07T19:56:45.436893+00:00", "elapsed_s": 6.412551, "event": "stdout_message", "id": 3, "method": null, "update": null, "error": false, "stop_reason": "end_turn"}
+{"utc": "2026-12-07T19:56:45.437943+00:00", "elapsed_s": 6.413608, "event": "prompt_result", "result": {"stopReason": "end_turn", "usage": {"totalTokens": 18740, "inputTokens": 4781, "cachedReadTokens": 13952, "cachedWriteTokens": 0, "outputTokens": 7, "thoughtTokens": 0}, "_meta": {"quota": {"token_count": {"totalTokens": 18740, "inputTokens": 4781, "cachedInputTokens": 13952, "cacheWriteInputTokens": 0, "outputTokens": 7, "reasoningOutputTokens": 0}, "model_usage": [{"model": "gpt-6.2-sol", "token_count": {"totalTokens": 18740, "inputTokens": 4781, "cachedInputTokens": 13952, "cacheWriteInputTokens": 0, "outputTokens": 7, "reasoningOutputTokens": 0}}]}}}}
+{"utc": "2026-12-07T19:56:45.438312+00:00", "elapsed_s": 6.413926, "event": "stdin_close_begin"}
+{"utc": "2026-12-07T19:56:45.438479+00:00", "elapsed_s": 6.41409, "event": "stdin_close_end"}
+{"utc": "2026-12-07T19:56:45.549303+00:00", "elapsed_s": 6.524963, "event": "stderr_line", "text": "[SYSTEM_ERROR] Failed to publish available commands for session 01a25214-70e9-79f3-8971-9ae2594e33a3: AppServerUnavailableError: The Codex app-server exited with code 0. The agent is shutting down."}
+{"utc": "2026-12-07T19:56:45.549523+00:00", "elapsed_s": 6.525127, "event": "stderr_line", "text": "AppServerUnavailableError: The Codex app-server exited with code 0. The agent is shutting down."}
+{"utc": "2026-12-07T19:56:45.549548+00:00", "elapsed_s": 6.525151, "event": "stderr_line", "text": "    at appServerExitedError (file:///C:/Users/USER/AppData/Roaming/npm/node_modules/@agentclientprotocol/codex-acp/dist/index.js:37642:10)"}
+{"utc": "2026-12-07T19:56:45.549564+00:00", "elapsed_s": 6.525166, "event": "stderr_line", "text": "    at AppServerRecovery.exitError (file:///C:/Users/USER/AppData/Roaming/npm/node_modules/@agentclientprotocol/codex-acp/dist/index.js:48708:14)"}
+{"utc": "2026-12-07T19:56:45.549579+00:00", "elapsed_s": 6.525182, "event": "stderr_line", "text": "    at AppServerRecovery.errorForGeneration (file:///C:/Users/USER/AppData/Roaming/npm/node_modules/@agentclientprotocol/codex-acp/dist/index.js:48288:38)"}
+{"utc": "2026-12-07T19:56:45.549593+00:00", "elapsed_s": 6.525197, "event": "stderr_line", "text": "    at AppServerRecovery.mapError (file:///C:/Users/USER/AppData/Roaming/npm/node_modules/@agentclientprotocol/codex-acp/dist/index.js:48279:17)"}
+{"utc": "2026-12-07T19:56:45.549612+00:00", "elapsed_s": 6.525215, "event": "stderr_line", "text": "    at CodexAcpServer.runWithProcessCheck (file:///C:/Users/USER/AppData/Roaming/npm/node_modules/@agentclientprotocol/codex-acp/dist/index.js:58937:29)"}
+{"utc": "2026-12-07T19:56:45.549625+00:00", "elapsed_s": 6.525228, "event": "stderr_line", "text": "    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"}
+{"utc": "2026-12-07T19:56:45.549639+00:00", "elapsed_s": 6.525241, "event": "stderr_line", "text": "    at async CodexCommands.loadCommands (file:///C:/Users/USER/AppData/Roaming/npm/node_modules/@agentclientprotocol/codex-acp/dist/index.js:49508:28)"}
+{"utc": "2026-12-07T19:56:45.549652+00:00", "elapsed_s": 6.525254, "event": "stderr_line", "text": "    at async CodexCommands.publish (file:///C:/Users/USER/AppData/Roaming/npm/node_modules/@agentclientprotocol/codex-acp/dist/index.js:49524:57)"}
+{"utc": "2026-12-07T19:56:47.492068+00:00", "elapsed_s": 8.467686, "event": "stdout_eof"}
+{"utc": "2026-12-07T19:56:47.492231+00:00", "elapsed_s": 8.467845, "event": "stderr_eof"}
+{"utc": "2026-12-07T19:56:47.492926+00:00", "elapsed_s": 8.468537, "event": "process_wait_returned", "exit_code": 0, "stop_reason": "end_turn", "timed_out": false}
+{"utc": "2026-12-07T19:56:47.493020+00:00", "elapsed_s": 8.468624, "event": "readers_joined"}
+{"utc": "2026-12-07T19:56:47.493096+00:00", "elapsed_s": 8.468701, "event": "streams_closed"}
