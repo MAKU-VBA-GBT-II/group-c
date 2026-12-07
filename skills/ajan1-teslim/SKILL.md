@@ -5,6 +5,32 @@ description: Ajan 1 canlı JSON çıktısını ve çalıştırma kanıtını Aja
 
 # Ajan 1 veri teslimi
 
-1. `python src/ajan1_topla.py` çalıştır ve zaman damgalı terminal özetini kaydet.
-2. `python -m json.tool data/canli-ajan1.json` ile dosyayı aç. [Mesaj sözleşmesine](../../docs/mesaj-bicimi.md) göre `veri_turu`, `kurlar` ve `piyasa_olaylari` alanlarını kontrol et.
-3. Başarılı çalıştırmanın `data/canli-ajan1.json` dosyasını ve araç bilgisini teslim PR’ına ekle. Teslim kanıtında kullandığın aracı ve skill’i belirt.
+1. Depo kökünde `python src/ajan1_topla.py --tarayici msedge --cikti runs/demo/ajan1-t0.json` çalıştır. Windows’ta Edge ve kullanılan Python ortamında Playwright ile tzdata kurulu olmalı. Çekirdek kendi oturum kimliğini ve tur numarasını dosya yoluna verir.
+2. Ajan 1’e yöneltilmiş red alınırsa `python src/ajan1_topla.py --tarayici msedge --red runs/demo/red-t0.json --cikti runs/demo/ajan1-t1.json` çalıştır. Tur sayısını Çekirdek yönetir.
+3. Çıkış kodu sıfırsa o turun JSON’unu aç ve [mesaj sözleşmesine](../../docs/mesaj-bicimi.md) göre `veri_turu`, `kurlar` ve `piyasa_olaylari` alanlarını kontrol et. Sıfır dışı kodu toplama hatası olarak kaydet ve akışı durdur.
+4. Çekirdek, çalıştırılan komutu, terminal özetini ve çıktı yolunu oturum kaydına ekler. Ajan 2’ye aynı turda üretilen JSON yolunu verir.
+
+Varsayılan TCMB çıktısını Ajan 2 ve Ajan 3’ün yedi günlük ayarıyla kullan. Aynı gün kur eşleşmesi göstermek için sentetik banka CSV’sindeki işlem tarihlerini ve saatlerini gerçek bültenin geçerli olduğu zamanla hizala. Eski tarihli ECB demosunu `--kaynak ecb` ile seç.
+
+## Canlı kurla eşleşen demo verisi
+
+[#49](https://github.com/MAKU-VBA-GBT-II/group-c/issues/49) için Ajan 1 başarıyla tamamlandığında, aynı turun JSON’undan bülten tarihini al ve oturuma özel bir sentetik banka CSV’si üret. `$run` ve `$market` değerlerini Çekirdek’in gerçek oturum ve çıktı yollarıyla değiştir.
+
+```powershell
+$run = 'runs/OTURUM'
+$market = "$run/ajan1-t0.json"
+$piyasa = Get-Content -LiteralPath $market -Raw -Encoding utf8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+if ($piyasa.veri_turu -ne 'canli' -or -not $piyasa.kurlar) {
+    throw 'Canlı TCMB kur çıktısı gerekli.'
+}
+$tarihler = @($piyasa.kurlar.tarih | Sort-Object -Unique)
+if ($tarihler.Count -ne 1 -or $tarihler[0] -notmatch '^\d{4}-\d{2}-\d{2}$') {
+    throw 'Tek bir TCMB bülten tarihi gerekli.'
+}
+$gun = $tarihler[0]
+$banka = "$run/banka-demo.csv"
+python src/banka_veri_uret.py --baslangic $gun --bitis $gun --doviz-listesi USD,EUR --cikti $banka
+if ($LASTEXITCODE -ne 0) { throw 'Demo banka CSV üretimi başarısız.' }
+```
+
+Ajan 2’ye `--piyasa` ile aynı canlı JSON’u, Ajan 2 ve Ajan 3’e `--banka` ile aynı sentetik CSV’yi ver. Eşleşme için işlemin bülten saati olan 15.30’da veya sonrasında gerçekleşmesi gerekir. Sabit banka CSV’si, demo CSV’sinden ayrı bir dosya olarak kalır.
