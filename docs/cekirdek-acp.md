@@ -56,7 +56,7 @@ Windows'ta Codex ACP 2.13.0 ve yerel ChatGPT oturumu ile iki doğrulama yapıld�
 - [İzin verilen oturum](../logs/acp-hafta1-onay.jsonl) komutu tamamladı. Ajan terminalde örnek veri, USD ve EUR, bir piyasa olayı sonucunu verdi. ACP bitiş nedeni `end_turn`.
 - [İzin reddedilen oturum](../logs/acp-hafta1-red.jsonl) dosya okuma çağrısını durdurdu. ACP bitiş nedeni `cancelled`.
 
-Adaptör 2.13.0, başarılı oturumun sonucundan sonra arka plandaki komut listesini yayımlarken kapanış uyarısı verebilir. Doğrulama için terminaldeki oturum sonucuna ve JSONL kaydına bak.
+Adaptör 2.13.0, başarılı oturumun sonucundan sonra arka plandaki komut listesini yayımlarken kapanış uyarısı verebilir. Düzeltilmiş yerel adaptörü derlemek ve Çekirdek'ten seçmek için [Issue #48 adaptör düzeltmesi](cekirdek-acp-issue-48.md#adaptör-düzeltmesi) adımlarını izleyin. Doğrulama için terminaldeki oturum sonucuna ve JSONL kaydına bakın.
 
 ## İnşa Haftası 2 — üç ajanlı zincir
 

@@ -1,0 +1,70 @@
+diff --git a/src/CodexAcpServer.ts b/src/CodexAcpServer.ts
+index 3d01fac..96bca24 100644
+--- a/src/CodexAcpServer.ts
++++ b/src/CodexAcpServer.ts
+@@ -4184,7 +4184,8 @@ export class CodexAcpServer {
+     }
+ 
+     private sessionPublishIsCurrent(sessionState: SessionState, sessionGeneration: number): boolean {
+-        return this.sessions.get(sessionState.sessionId) === sessionState
++        return !this.codexProcessState?.supervisor?.shuttingDown
++            && this.sessions.get(sessionState.sessionId) === sessionState
+             && this.getSessionGeneration(sessionState.sessionId) === sessionGeneration
+             && !this.sessionIsClosing(sessionState.sessionId);
+     }
+diff --git a/src/__tests__/CodexACPAgent/skills-changed.test.ts b/src/__tests__/CodexACPAgent/skills-changed.test.ts
+index 4ad1427..107ec6c 100644
+--- a/src/__tests__/CodexACPAgent/skills-changed.test.ts
++++ b/src/__tests__/CodexACPAgent/skills-changed.test.ts
+@@ -1,7 +1,9 @@
+-import {afterEach, describe, expect, it} from 'vitest';
++import {afterEach, describe, expect, it, vi} from 'vitest';
+ import {connectSession, settle, type PromptSession, type TranscriptEntry} from './v2-prompt-harness';
+ import type * as acpV2 from '@agentclientprotocol/sdk/experimental/v2/unstable';
+ import type {ServerNotification} from '../../app-server';
++import {logger} from '../../Logger';
++import {deferred} from '../acp-test-utils';
+ 
+ /**
+  * Codex reports every change under a skill root as `skills/changed`, naming nothing that changed. The adapter
+@@ -15,6 +17,7 @@ describe('skills/changed republishes the available commands', () => {
+     afterEach(() => {
+         closeClient?.();
+         closeClient = null;
++        vi.restoreAllMocks();
+     });
+ 
+     const skillsChanged = (): ServerNotification =>
+@@ -127,4 +130,32 @@ describe('skills/changed republishes the available commands', () => {
+ 
+         expect(listed).toBe(before);
+     });
++
++    it('only reports an in-flight skill listing failure while the adapter is running', async () => {
++        const supervisor = {shuttingDown: false};
++        const client = await connectSession(2, {
++            onAgent: agent => {
++                Object.defineProperty(agent, 'codexProcessState', {value: {supervisor}, configurable: true});
++            },
++        });
++        closeClient = () => client.connection.close();
++        const error = vi.spyOn(logger, 'error').mockImplementation(() => {});
++
++        for (const shuttingDown of [false, true]) {
++            const listed = deferred<void>();
++            const response = deferred<ReturnType<typeof skills>>();
++            client.setCodexResponse('skills/list', () => {
++                listed.resolve();
++                return response.promise;
++            });
++            client.emit(skillsChanged());
++            await listed.promise;
++            supervisor.shuttingDown = shuttingDown;
++            response.reject(new Error('Skill listing interrupted'));
++            await settle();
++        }
++
++        expect(error.mock.calls.filter(([message]) =>
++            String(message).includes('Failed to publish available commands'))).toHaveLength(1);
++    });
+ });
