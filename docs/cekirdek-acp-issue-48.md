@@ -47,7 +47,47 @@ Doğrulanan mekanizma, adaptörde devam eden komut listesi sorgusunun app-server
 
 Çekirdek üretim kodu değişmedi. Mevcut 44 otomatik test `python -B -m unittest discover -s tests` ile geçti. Mevcut testler, stdin kapandıktan sonra yazılan stderr'in korunmasını, yanıt öncesi süreç hatasını ve `end_turn` sonrasında sıfır dışı çıkışı kapsıyor. Düzeltme yapılmadığından düzeltme sonrası iki canlı TCMB zinciri yeniden çalıştırılmadı. İzinli normal zincir ve kontrollü geri gönderme komutları kullanım belgesinde yer alıyor. Issue #48'in açık kalması önerilir. Desteklenen kapanışta adaptör uyarısı tekrarlandı ve bu sürümde giderildiğine dair kanıt yok. [Mevcut testler](../tests/test_cekirdek_zincir.py#L296-L350) · [Zincir komutları](cekirdek-acp.md#inşa-haftası-2--üç-ajanlı-zincir)
 
-## PowerShell'de tekrar
+## Adaptör düzeltmesi
+
+Yerel düzeltme, Codex ACP 2.13.0'da gözetmen kapanmaya başladığında oturumun arka plandaki komut listesi yayımını geçersiz sayar. Çalışma sırasında oluşan sorgu hataları kaydedilmeye devam eder. Yama, devam eden `skills/list` sorgusunun çalışma ve kapanış sırasında hata vermesini karşılaştıran bir regresyon testi içerir. [Adaptör yaması](issue48-codex-acp.patch)
+
+PowerShell'de depo kökünden, ayrı bir adaptör kaynak kopyası oluşturup yamayı uygulayın:
+
+```powershell
+$repo = (Get-Location).Path
+$adapter = Join-Path $repo '.worktrees/codex-acp-2.13.0-fixed'
+git clone --depth 1 --branch v2.13.0 https://github.com/agentclientprotocol/codex-acp.git $adapter
+if ($LASTEXITCODE) { throw 'Adaptör kaynak kodu alınamadı.' }
+Push-Location $adapter
+try {
+    git apply (Join-Path $repo 'docs/issue48-codex-acp.patch')
+    if ($LASTEXITCODE) { throw 'Adaptör yaması uygulanamadı.' }
+    npm.cmd ci
+    if ($LASTEXITCODE) { throw 'Adaptör bağımlılıkları kurulamadı.' }
+    .\node_modules\.bin\vitest.cmd run src/__tests__/CodexACPAgent/skills-changed.test.ts
+    if ($LASTEXITCODE) { throw 'Adaptör regresyon testi başarısız.' }
+    npm.cmd run build
+    if ($LASTEXITCODE) { throw 'Adaptör derlenemedi.' }
+} finally {
+    Pop-Location
+}
+$settings = Get-Content -Raw config.json | ConvertFrom-Json
+$settings.komut = (Get-Command node.exe).Source
+$settings.argumanlar = @((Join-Path $adapter 'dist/index.js'))
+$settingsPath = Join-Path $adapter 'cekirdek-config.json'
+[IO.File]::WriteAllText($settingsPath, ($settings | ConvertTo-Json -Depth 10))
+python -B src/cekirdek.py --ayar $settingsPath --gorev 'Do not use tools. Reply with only ACP-OK.'
+```
+
+9 Aralık 2026 doğrulamasında hedefli adaptör testleri 5/5 ve Grup C testleri 44/44 geçti. Önceki bağımsız ACP karşılaştırmasında özgün adaptörün üç koşusunun ikisinde uyarı çıktı, aynı yamanın uygulandığı üç koşuda uyarı görülmedi. Düzeltilmiş kaynak derlemesi hem Codex CLI 0.175.0 hem de adaptörün paket bağımlılığıyla Çekirdek üzerinden `ACP-OK`, `end_turn`, süreç kodu 0 ve boş stderr ile kapandı. Yama yerel adaptör derlemesine uygulanır. 2.13.0 npm paketi bu yamayı içermez.
+
+Canlı doğrulamalarda Windows, Node.js 26.13.1 ve Codex CLI 0.175.0 kullanıldı. Aynı kaynak yeniden derlendiğinde `dist/index.js` için `df52644d2a716dd50ce3c23d45c2ae0ed535aca3313ce9dbf04fb53488c78f0a` SHA-256 özeti tekrar elde edildi. Başarılı TCMB koşusu `20261209T113612068926Z-cb881c2b` iki referans kur eşleşmesiyle onaylandı ve `rapor-t0.json` üretti. Üç adaptörün tamamı `end_turn`, süreç kodu 0 ve zaman aşımı olmadan kapandı. Oturum kaydında adaptör stderr olayı bulunmadı.
+
+Kontrollü red koşusu `20261209T113738544505Z-f49e1cbb` ilk Ajan 3 turunda Ajan 2'ye gerekçeli red gönderdi. Yeniden analiz aynı banka CSV'sini kullandı. İkinci denetim onaylandı ve `rapor-t1.json` üretildi. Beş adaptörün tamamı `end_turn`, süreç kodu 0 ve zaman aşımı olmadan kapandı. Oturum kaydında adaptör stderr olayı bulunmadı. İki zincirin tam kayıtları yerel `runs/` dizininde.
+
+Adaptörün geniş `npm test` paketi aynı Windows ortamında özgün ve yamalı kaynakla çalıştırıldı. Her iki koşuda 98 test başarısız oldu ve 47 test atlandı. Özgün sürümde 2.780, yamalı sürümde 2.781 test geçti. Ek başarılı test kapanış regresyonudur. Tekrarlanan hatalar arasında Unix biçiminde yol bekleyen dosya bağlantısı testleri ve oturum aboneliği testleri yer aldı.
+
+## PowerShell'de özgün sürümle tekrar
 
 Depo kökünde, kurulu sürümler PATH üzerindeyken çalıştır:
 
