@@ -1,0 +1,141 @@
+{
+  "commit": "6ea1ecd696f5340984d57631fdd9f5d940fd008c",
+  "sure": "2026-12-10 after 13:00 Europe/Istanbul",
+  "acp": [
+    {
+      "senaryo": "basari",
+      "ham_kayit": "runs/20261210T151906273725Z-342bfc2f/oturum.jsonl",
+      "ham_kayit_sha256": "438e0e98b6926546f7ac3fc710d21109bbeaed17f507afe401dbe8acc3f84546",
+      "paylasim_kaydi": "20261210T151906273725Z-342bfc2f/oturum-paylasim.jsonl",
+      "paylasim_kaydi_sha256": "89732b6a555d3fd8c1a11463057fa981876a510022b5819a5c29ed389aa3d4b4",
+      "izinler": 3,
+      "dogrulanan_sha256": 9,
+      "baslangic": "2026-12-10T15:19:06.274712+00:00",
+      "bitis": "2026-12-10T15:21:50.814847+00:00",
+      "sonuc": "onay",
+      "son_tur": 0,
+      "adaptor_kapanis_uyarisi": 3,
+      "ajan3_arac_cikis_kodlari": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "senaryo": "kontrollu-red",
+      "ham_kayit": "runs/20261210T151954794105Z-c8afdf2b/oturum.jsonl",
+      "ham_kayit_sha256": "8d0b0d0875dbd04b35c8408bb78c21ece5c01ad41509acf00a05bae392be7265",
+      "paylasim_kaydi": "20261210T151954794105Z-c8afdf2b/oturum-paylasim.jsonl",
+      "paylasim_kaydi_sha256": "8ecf0eb6eafad3705325aa24306f1fe4067cf1e0103759ff4e61b46251d9201f",
+      "izinler": 5,
+      "dogrulanan_sha256": 16,
+      "baslangic": "2026-12-10T15:19:54.796883+00:00",
+      "bitis": "2026-12-10T15:24:55.630425+00:00",
+      "sonuc": "onay",
+      "son_tur": 1,
+      "adaptor_kapanis_uyarisi": 5,
+      "ajan3_arac_cikis_kodlari": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    }
+  ],
+  "python_ayri_tam_denetim": "python-denetim.jsonl",
+  "testler": "ajan3-test.txt",
+  "dosya_sha256": {
+    "20261210T151906273725Z-342bfc2f/ajan1-t0.json": "192bfb61bbf8bc3b988ef9115fb7d6c43cb20c671103e4c077b9e6b225854ef8",
+    "20261210T151906273725Z-342bfc2f/ajan2-t0.json": "5ac817f2b75be4cb24ccacc1bb343d027657b916db485832bc413d59c65246d2",
+    "20261210T151906273725Z-342bfc2f/ajan3-t0.json": "df958113a6c3ff5297540da706de03221d2b885fe05c680bdf8b190c06b168d7",
+    "20261210T151906273725Z-342bfc2f/oturum-paylasim.jsonl": "89732b6a555d3fd8c1a11463057fa981876a510022b5819a5c29ed389aa3d4b4",
+    "20261210T151906273725Z-342bfc2f/rapor-t0.json": "6fe90005ffe9f1f966cd500b1196d836afbffe5c84b77580e9b9727434677b14",
+    "20261210T151906273725Z-342bfc2f/sentetik-demo-banka-t0.csv": "ea0613561c0f7484cb805b3a94cf0979115630130defaf9502cf725b4cba24b4",
+    "20261210T151954794105Z-c8afdf2b/ajan1-t0.json": "192bfb61bbf8bc3b988ef9115fb7d6c43cb20c671103e4c077b9e6b225854ef8",
+    "20261210T151954794105Z-c8afdf2b/ajan2-t0.json": "6f4f23455c1fb8d7d656b9b634abf5d2d8859582bb6e43f9ed5d412eca834ceb",
+    "20261210T151954794105Z-c8afdf2b/ajan2-t1.json": "6f4f23455c1fb8d7d656b9b634abf5d2d8859582bb6e43f9ed5d412eca834ceb",
+    "20261210T151954794105Z-c8afdf2b/ajan3-t0.json": "c5966d40790fb40fa4a52a3acbf5c92647ac02a021d0234f239384944fe61b81",
+    "20261210T151954794105Z-c8afdf2b/ajan3-t1.json": "df958113a6c3ff5297540da706de03221d2b885fe05c680bdf8b190c06b168d7",
+    "20261210T151954794105Z-c8afdf2b/kontrollu-denetim-girdisi-t0.json": "dfee2a3f404a7340aa27024e739b4d3466d784de6758e56d45c9c991cfcf8957",
+    "20261210T151954794105Z-c8afdf2b/oturum-paylasim.jsonl": "8ecf0eb6eafad3705325aa24306f1fe4067cf1e0103759ff4e61b46251d9201f",
+    "20261210T151954794105Z-c8afdf2b/rapor-t1.json": "c539e37665e13585ef2b5a6a998bdb81881791024cdc888c3e00117d6552a4b3",
+    "20261210T151954794105Z-c8afdf2b/sentetik-demo-banka-t0.csv": "ea0613561c0f7484cb805b3a94cf0979115630130defaf9502cf725b4cba24b4",
+    "ajan3-test.txt": "5ec50f190472cc890b93fdd6b32367287d591e34dfea4a4ab811f28f265c08e4",
+    "basari-rapor.json": "704b39c572554b145d99049b7a7494217c6b6c34267c8e7f4fd6a04702cbf90c",
+    "basari-yanit.json": "df958113a6c3ff5297540da706de03221d2b885fe05c680bdf8b190c06b168d7",
+    "kontrollu-red-yanit.json": "c5966d40790fb40fa4a52a3acbf5c92647ac02a021d0234f239384944fe61b81",
+    "python-denetim.jsonl": "ec75b1ea99c6c944e46030363a4a0de2408be48dc64ea2332cc901970de77e63",
+    "yeniden-analiz-rapor.json": "0f1b1af6b99f626bd0640bcb1fd6d899029a0d86591ae549745d9205eef576ed",
+    "yeniden-analiz-yanit.json": "df958113a6c3ff5297540da706de03221d2b885fe05c680bdf8b190c06b168d7"
+  },
+  "anonimlestirilen_yol_eslesmeleri": 56
+}

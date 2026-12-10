@@ -1,0 +1,8 @@
+{
+  "durum": "red",
+  "hedef_ajan": "ajan2",
+  "gerekce": "Yetersiz veri sonucu, Ajan 2'nin eksik döviz kuru kuralıyla uyuşmuyor.",
+  "sorunlu_alanlar": [
+    "$.islemler[0].analiz_sonucu"
+  ]
+}
