@@ -15,13 +15,18 @@ description: Denetimden geçen Ajan 2 analizini işle ve kaynaklı nihai raporu 
 2. Ajan 2'nin kararını eldeki kur bilgisiyle karşılaştır. Eksik döviz kuruyla piyasa uyumu bildirilirse veya mevcut kura rağmen yetersiz veri bildirilirse gerekçeli red üret.
 3. `inceleme_gerekli` bulgularını `aciklanamayan_islem` olarak etiketle. `piyasa_ile_uyumlu` ve `yetersiz_veri` durumlarını ayrı tut.
 4. Her karar için Ajan 2 gerekçesini, işlem kimliğini, zamanını ve tutarın kaynak kaydını koru. Ajan 3 kararının gerekçesini `denetim_gerekcesi` alanında yaz. Referans kuru ve aday olayları varsa kaynak adresleriyle birlikte göster. Olayın zamansal yakınlığından nedensellik çıkarma.
+5. Özgün piyasa girdisi verildiğinde aynı işlem günü ve döviz cinsine ait, işlem anına kadar yayımlanmış referans kuru seç. Kur değeri, kaynak adresi ve üretim zamanını Ajan 2 ile karşılaştır. Aday olayları işlemden önceki 24 saatlik pencerede özgün kayıtlarla eşleştir.
+6. İşlem anına kadar yayımlanmış en yakın eski günlük kuru seç. İki kur da varsa mutlak değişimi `|referans / önceki − 1|` olarak hesapla. Koşunun oran eşiği biliniyorsa eşiğe eşit veya daha büyük değişimleri sinyal say ve inceleme kararının gerekçesindeki sinyalle karşılaştır.
+7. Aynı müşterinin işlemden kesin olarak önceki TRY tutarlarını kullan. En az üç kayıt varsa eşik, sabit tutar eşiği ile geçmiş medyanı × çarpanın büyük olanıdır. Daha kısa geçmişte sabit eşik uygulanır. Tutar eşiğe eşit veya üzerindeyse inceleme kararı beklenir. `--tam-csv` ile banka CSV'sindeki eksik işlem kimlikleri de denetlenir.
 
 ## Kullanılan dosyalar
 
-`data/ornek-ajan2.json`, `data/ajan2-analiz.json`, `data/banka-islemleri.csv`, `src/ajan3_denetim.py`, `reports/ajan3-nihai-rapor.json`.
+`data/ornek-ajan1.json`, `data/ornek-ajan2.json`, `data/ajan2-analiz.json`, `data/banka-islemleri.csv`, `src/ajan3_denetim.py`, `reports/ajan3-nihai-rapor.json`.
 
 ## Çalıştırma
 
 ```powershell
-python src/ajan3_denetim.py --girdi data/ornek-ajan2.json --yanit onay-deneme.json --rapor rapor-deneme.json
+python src/ajan3_denetim.py --girdi data/ajan2-analiz.json --banka data/banka-islemleri.csv --piyasa data/ornek-ajan1.json --tutar-esigi 500000 --medyan-carpani 3 --kur-degisim-orani 0.02 --tam-csv --yanit onay-deneme.json --rapor rapor-deneme.json
 ```
+
+Örnekteki eşikleri yalnız bu ayarlarla üretilen analizlerde kullan. Tarihsel bir canlı koşuda `--azami-yas-gun` değerini koşuya uygun seç.

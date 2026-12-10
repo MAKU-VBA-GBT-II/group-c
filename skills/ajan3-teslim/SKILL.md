@@ -15,6 +15,8 @@ Kararı ortak sözleşme zarfıyla bildir ve başarılı denetimin nihai raporun
 2. Onayda çıkış kodunun 0, `sorunlu_alanlar` dizisinin boş ve raporun mevcut olduğunu doğrula. Rapordaki sayısal tutar ve kur verileri kendi `kaynak` ve `uretim_zamani` alanlarını taşımalıdır.
 3. Redde çıkış kodunun 2, gerekçenin dolu ve sorunlu alanın JSON yoluyla belirtilmiş olduğunu doğrula. Red çalıştırmasının rapor yolunda dosya bulunmamalıdır.
 4. Onay zarfını, nihai raporu, bozuk girdiyi ve red zarfını sakla. Rol Issue'sundaki kanıt yorumuna ilgili dosya ve PR veya commit bağlantılarıyla gerçekten kullanılan aracı ve beceriyi ekle.
+5. Rapordaki `hesaplama_sinirlari` alanından hangi kontrollerin atlandığını, işlem başına `hesaplama_denetimi` alanından elde edilen değerleri kontrol et. Hesaplanan medyan, işlem eşiği ve oran ondalık metin olarak verilir. Oran yüzde yerine kesir olarak gösterilir. Kur çifti yoksa oran `null` olur ve gerekçe belirtilir. Üçten az geçmiş işlem varsa medyan `null` olur. Onay, raporda atlandığı belirtilen kontrollerin de yapıldığı anlamına gelmez.
+6. Kaynak, hesaplama veya karar uyuşmazlığında red zarfındaki JSON yolunu doğrula. Tam CSV kontrolünde eksikler `$.islemler` alanına bağlanır. Oran sinyali uyuşmazlığı ilgili işlemin `gerekce` alanına bağlanır.
 
 ## Kullanılan dosyalar
 
@@ -23,5 +25,7 @@ Kararı ortak sözleşme zarfıyla bildir ve başarılı denetimin nihai raporun
 ## Çalıştırma
 
 ```powershell
-python -m unittest discover -s tests -p test_ajan3_denetim.py -v
+python -B -m unittest discover -s tests -p test_ajan3_denetim.py -v
 ```
+
+Testler CLI argümanlarını ve çıkış kodlarını Python içinde çalıştırır, çıktı ve hata senaryolarını bellekte sınar.
