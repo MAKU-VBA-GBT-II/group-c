@@ -114,9 +114,19 @@ def verify_market(row, path, moment, rates, events, change_limit, checks):
     if change_limit is None:
         checks["kur_degisim_durumu"] = "Oran hesaplandı, koşunun oran eşiği sağlanmadı."
         return None
-    signal = difference >= base * change_limit
-    checks["kur_degisimi_esige_ulasti"] = signal
-    return signal
+    decimal_signal = difference >= base * change_limit
+    # Ajan 2 JSON sayılarını kullanır ve koşunun oran eşiğini float olarak okur.
+    upstream_ratio = abs(expected["deger"] / previous["deger"] - 1)
+    upstream_signal = upstream_ratio >= float(change_limit)
+    checks["kur_degisimi_esige_ulasti"] = decimal_signal
+    checks["ajan2_float_kur_degisim_orani"] = repr(upstream_ratio)
+    checks["ajan2_float_kur_degisimi_esige_ulasti"] = upstream_signal
+    if decimal_signal != upstream_signal:
+        checks["kur_degisim_durumu"] = (
+            "Ondalık ve Ajan 2 kayan nokta karşılaştırmaları eşikte farklı sonuç verdi. "
+            "Ondalık sonuç raporlandı, Ajan 2 gerekçesi kendi karşılaştırmasına göre denetlendi."
+        )
+    return upstream_signal
 
 
 def verify_threshold(row, path, bank_row, history, fixed_limit, multiplier, checks):
@@ -220,10 +230,14 @@ def audit(payload, bank, bank_path, max_age, *, market=None, limits=(None, None,
         reason = field(row, "gerekce", (str,), path)
         checks = {}
         if market is not None:
-            signal = verify_market(row, path, bank_time, rates.get(currency, {}), market_events, change_limit, checks)
+            upstream_signal = verify_market(
+                row, path, bank_time, rates.get(currency, {}), market_events, change_limit, checks,
+            )
             if outcome == "inceleme_gerekli" and change_limit is not None:
-                if ("kur değişimi" in reason.casefold()) != (signal is True):
-                    raise InvalidInput(f"{path}.gerekce", "Kur değişimi sinyali özgün kurlar ve koşu eşiğiyle uyuşmuyor.")
+                if ("kur değişimi" in reason.casefold()) != (upstream_signal is True):
+                    raise InvalidInput(
+                        f"{path}.gerekce", "Kur değişimi sinyali özgün kurlarla yeniden hesaplanan Ajan 2 sonucuyla uyuşmuyor.",
+                    )
         customer = bank_row.get("musteri_id")
         history = [value for time, value in histories[customer] if time < bank_time] if customer else None
         verify_threshold(row, path, bank_row, history, fixed_limit, multiplier, checks)
