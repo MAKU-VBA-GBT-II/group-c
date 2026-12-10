@@ -1,0 +1,40 @@
+UTC 2026-12-10T15:24:20.041629+00:00
+commit 6ea1ecd696f5340984d57631fdd9f5d940fd008c
+python -B -m unittest discover -s tests -p test_ajan3_denetim.py -v
+exit 0
+
+test_ajan2_tam_analiz_ciktisi (test_ajan3_denetim.AuditTests.test_ajan2_tam_analiz_ciktisi) ... ok
+test_bagimsiz_tam_analiz (test_ajan3_denetim.AuditTests.test_bagimsiz_tam_analiz) ... ok
+test_banka_dosyasi_hatasi_red_zarfi_uretmez (test_ajan3_denetim.AuditTests.test_banka_dosyasi_hatasi_red_zarfi_uretmez) ... ok
+test_bayat_canli_kur (test_ajan3_denetim.AuditTests.test_bayat_canli_kur) ... ok
+test_bos_analizi_reddeder (test_ajan3_denetim.AuditTests.test_bos_analizi_reddeder) ... ok
+test_eksik_islem_ve_yanlis_esik_karari_red (test_ajan3_denetim.AuditTests.test_eksik_islem_ve_yanlis_esik_karari_red) ... ok
+test_gecersiz_piyasa_verisi_yerel_hata (test_ajan3_denetim.AuditTests.test_gecersiz_piyasa_verisi_yerel_hata) ... ok
+test_gercek_kur_gerekcesi_uyusmazligi_red (test_ajan3_denetim.AuditTests.test_gercek_kur_gerekcesi_uyusmazligi_red) ... ok
+test_islemden_sonra_yayimlanan_kur (test_ajan3_denetim.AuditTests.test_islemden_sonra_yayimlanan_kur) ... ok
+test_islemle_ayni_anda_yayimlanan_olayi_reddeder (test_ajan3_denetim.AuditTests.test_islemle_ayni_anda_yayimlanan_olayi_reddeder) ... ok
+test_kayan_nokta_farki_raporlanir (test_ajan3_denetim.AuditTests.test_kayan_nokta_farki_raporlanir) ... ok
+test_kur_degisim_esiginin_hemen_alti (test_ajan3_denetim.AuditTests.test_kur_degisim_esiginin_hemen_alti) ... ok
+test_kur_degisim_esiginin_hemen_ustu (test_ajan3_denetim.AuditTests.test_kur_degisim_esiginin_hemen_ustu) ... ok
+test_kur_degisim_orani_sinirlari_ve_gerekce (test_ajan3_denetim.AuditTests.test_kur_degisim_orani_sinirlari_ve_gerekce) ... ok
+test_kur_yayin_ani_siniri (test_ajan3_denetim.AuditTests.test_kur_yayin_ani_siniri) ... ok
+test_medyan_gecmisi_ve_esik_sinirlari (test_ajan3_denetim.AuditTests.test_medyan_gecmisi_ve_esik_sinirlari) ... ok
+test_mevcut_raporu_korur (test_ajan3_denetim.AuditTests.test_mevcut_raporu_korur) ... ok
+test_onay_ve_kaynakli_rapor (test_ajan3_denetim.AuditTests.test_onay_ve_kaynakli_rapor) ... ok
+test_ozgun_kur_degeri_ve_kaynagi_red (test_ajan3_denetim.AuditTests.test_ozgun_kur_degeri_ve_kaynagi_red) ... ok
+test_ozgun_kur_gunu_ve_dovizi_red (test_ajan3_denetim.AuditTests.test_ozgun_kur_gunu_ve_dovizi_red) ... ok
+test_ozgun_olay_kaynagi_red (test_ajan3_denetim.AuditTests.test_ozgun_olay_kaynagi_red) ... ok
+test_red_kaniti (test_ajan3_denetim.AuditTests.test_red_kaniti) ... ok
+test_sonlu_olmayan_json_sayisini_reddeder (test_ajan3_denetim.AuditTests.test_sonlu_olmayan_json_sayisini_reddeder) ... ok
+test_tam_yuzde_iki_artis (test_ajan3_denetim.AuditTests.test_tam_yuzde_iki_artis) ... ok
+test_tam_yuzde_iki_dusus (test_ajan3_denetim.AuditTests.test_tam_yuzde_iki_dusus) ... ok
+test_uyumsuz_banka_tutari (test_ajan3_denetim.AuditTests.test_uyumsuz_banka_tutari) ... ok
+test_uyumsuz_doviz_birimi (test_ajan3_denetim.AuditTests.test_uyumsuz_doviz_birimi) ... ok
+test_yanit_yazilamazsa_raporu_geri_alir (test_ajan3_denetim.AuditTests.test_yanit_yazilamazsa_raporu_geri_alir) ... ok
+test_yetersiz_veri_etiketi_kurla_celisirse_reddeder (test_ajan3_denetim.AuditTests.test_yetersiz_veri_etiketi_kurla_celisirse_reddeder) ... ok
+test_yinelenen_json_anahtarini_reddeder (test_ajan3_denetim.AuditTests.test_yinelenen_json_anahtarini_reddeder) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 0.417s
+
+OK
