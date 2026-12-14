@@ -1,7 +1,23 @@
 {
-  "komut": "codex-acp",
-  "argumanlar": [],
-  "ortam": {
-    "INITIAL_AGENT_MODE": "workspace-write"
+  "varsayilan": "codex",
+  "profiller": {
+    "vibe": {
+      "ad": "Mistral Vibe",
+      "komut": "vibe-acp",
+      "argumanlar": []
+    },
+    "claude": {
+      "ad": "Claude Code",
+      "komut": "npx",
+      "argumanlar": ["-y", "@agentclientprotocol/claude-agent-acp"]
+    },
+    "codex": {
+      "ad": "Codex",
+      "komut": "npx",
+      "argumanlar": ["-y", "@agentclientprotocol/codex-acp"],
+      "ortam": {
+        "INITIAL_AGENT_MODE": "workspace-write"
+      }
+    }
   }
 }

@@ -23,7 +23,9 @@ Kendi satırınızı başlangıç rolünüzle ekleyin. Lider `PM`'dir; diğer ü
 
 ## Klasör Yapısı
 
-Çekirdek ve Arayüz demosu için [ACP kurulum ve kullanım belgesine](docs/cekirdek-acp.md) bak.
+Python 3.10 veya üzeriyle depo kökünde `python baslat.py` çalıştır. Başlatıcı izole Python ortamını ve Chromium'u hazırlar, ardından ACP araç seçimini ve zincir görevini terminalde açar. Yalnızca kurulum için `python baslat.py --sadece-kur` kullan. [ACP kurulum ve kullanım kılavuzu](docs/cekirdek-acp.md)
+
+Hazır profiller **Mistral Vibe**, **Claude Code** ve **Codex**. Anahtarsız yerel zincir testleri ve ekip üyesinin temiz klasör provası için [test ve prova adımlarına](docs/cekirdek-acp.md#testler), gerçek adaptör koşuları için [karşılaştırma belgesine](docs/coklu-arac-testi.md) bak.
 
 | Yol | Amaç |
 |---|---|

@@ -4,7 +4,9 @@ import csv
 import hashlib
 import json
 import math
+import os
 import re
+import shlex
 import subprocess
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -174,13 +176,12 @@ def dosya_ozeti(yol):
     return hashlib.sha256(yol.read_bytes()).hexdigest()
 
 
-def istek_metni(is_metni, rol, tur, cikti, onceki_girdi, red, rapor, banka):
+def istek_metni(is_metni, rol, tur, cikti, onceki_girdi, red, rapor, banka, python_komutu):
     komutlar = {
-        "ajan1": ["python", BETIKLER["ajan1"], "--kaynak", "tcmb",
-                  "--tarayici", "msedge", "--cikti", cikti],
-        "ajan2": ["python", BETIKLER["ajan2"], "analiz", "--canli-zorunlu",
+        "ajan1": [python_komutu, BETIKLER["ajan1"], "--kaynak", "tcmb", "--cikti", cikti],
+        "ajan2": [python_komutu, BETIKLER["ajan2"], "analiz", "--canli-zorunlu",
                   "--piyasa", onceki_girdi, "--banka", banka, "--cikti", cikti],
-        "ajan3": ["python", BETIKLER["ajan3"], "--girdi", onceki_girdi, "--banka", banka,
+        "ajan3": [python_komutu, BETIKLER["ajan3"], "--girdi", onceki_girdi, "--banka", banka,
                   "--yanit", cikti, "--rapor", rapor],
     }
     if rol == "ajan1" and red:
@@ -190,11 +191,14 @@ def istek_metni(is_metni, rol, tur, cikti, onceki_girdi, red, rapor, banka):
         f"Depo kökünde çalış. Rol sözleşmesi docs/mesaj-bicimi.md, rol talimatları skills/{rol}-*/SKILL.md.",
         "Yalnızca mevcut rol betiğini kullan. Kaynak kodu, tarihleri ve doğrulama eşiklerini değiştirme.",
         "Çıktıları betik üretmeli. JSON'u elle oluşturma veya düzenleme. Örnek çıktı kullanma.",
-        "Komut için çalıştırmadan önce kullanıcıdan bir defalık ACP izni iste.",
+        "Rol komutunu aracın yerleşik izin mekanizmasıyla çağır. Adaptör session/request_permission "
+        "göndermeli ve kullanıcı bu çağrıyı bir defalık onaylamalı. Sohbet metninde izin isteme.",
         "Codex shell_command aracı kullanılıyorsa onay isteyen require_escalated seçeneğini kullan.",
         "İzin reddedilirse komutu yeniden deneme. Çıkış kodu 2 ve red zarfı varsa zarfı koru.",
-        subprocess.list2cmdline(komutlar[rol]),
+        (subprocess.list2cmdline if os.name == "nt" else shlex.join)(komutlar[rol]),
     ]
+    if os.name == "nt" and parcalar[-1].startswith('"'):
+        parcalar.insert(-1, "PowerShell kullanıyorsan tırnaklı yürütücü yolundan önce & ekle.")
     if red:
         parcalar.extend([
             f"Size yöneltilen red zarfı: {red['yol']}",
@@ -215,14 +219,15 @@ def dosya_arac_baglantisi(yol, komutlar):
     return {"arac_id": kimlikler[0]} if len(kimlikler) == 1 else {}
 
 
-def zinciri_calistir(kok, is_metni, calistir, yaz, ekran=print, *, denetim_red_demosu=False):
+def zinciri_calistir(kok, is_metni, calistir, yaz, ekran=print, *,
+                     denetim_red_demosu=False, python_komutu="python"):
     zaman_kodu = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     oturum = Path("runs") / f"{zaman_kodu}-{uuid4().hex[:8]}"
     (kok / oturum).mkdir(parents=True, exist_ok=False)
-    return _akisi_calistir(kok, oturum, is_metni, calistir, yaz, ekran, denetim_red_demosu)
+    return _akisi_calistir(kok, oturum, is_metni, calistir, yaz, ekran, denetim_red_demosu, python_komutu)
 
 
-def _akisi_calistir(kok, oturum, is_metni, calistir, olay_yaz, ekran, denetim_red_demosu):
+def _akisi_calistir(kok, oturum, is_metni, calistir, olay_yaz, ekran, denetim_red_demosu, python_komutu):
     with (kok / oturum / "oturum.jsonl").open("x", encoding="utf-8") as kayit:
         def yaz(olay_adi, **alanlar):
             olay_yaz(kayit, olay_adi, **alanlar)
@@ -249,7 +254,7 @@ def _akisi_calistir(kok, oturum, is_metni, calistir, olay_yaz, ekran, denetim_re
                     girdi_sha256=girdi_ozeti, banka=banka if onceki else None,
                     banka_sha256=banka_ozeti if onceki else None,
                     beklenen_betik=BETIKLER[rol], beklenen_cikti=cikti)
-                istem = istek_metni(is_metni, rol, tur, cikti, girdi, red, rapor, banka)
+                istem = istek_metni(is_metni, rol, tur, cikti, girdi, red, rapor, banka, python_komutu)
                 if onceki:
                     kosul(dosya_ozeti(kok / girdi) == girdi_ozeti, girdi)
                     kosul(dosya_ozeti(kok / banka) == banka_ozeti, banka)

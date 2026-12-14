@@ -10,6 +10,11 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+if __package__:
+    from .kayit_gizlilik import depo_yolunu_kisalt, kayit_verisini_temizle
+else:
+    from kayit_gizlilik import depo_yolunu_kisalt, kayit_verisini_temizle
+
 
 KOK = Path(__file__).resolve().parents[1]
 DEMO_GOREVI = (
@@ -18,22 +23,66 @@ DEMO_GOREVI = (
     "Türkçe özetle. Yalnızca bu dosyayı oku, hiçbir dosyaya yazma. "
     "Komut için izin reddedilirse tekrar deneme ve bunu bildir."
 )
-IZIN_DEMO_GOREVI = (
-    "Bu bir ACP izin ekranı demosu. İlk ve tek araç çağrısında shell_command "
-    "aracını sandbox_permissions=require_escalated ve gerekçe olarak "
-    "'ACP izin ekranı testi' ile çağır. Yalnızca "
-    "Get-Content -Raw -LiteralPath data/ornek-ajan1.json komutunu çalıştır. "
-    "İzin verilirse veri türünü, döviz kodlarını ve piyasa olayı sayısını Türkçe yaz. "
-    "İzin reddedilirse tekrar deneme ve bildir. Hiçbir dosyaya yazma."
-)
+def izin_demo_gorevi(windows, codex):
+    komut = ("Get-Content -Raw -LiteralPath data/ornek-ajan1.json" if windows
+             else "cat -- data/ornek-ajan1.json")
+    codex_talimati = ("Codex shell_command aracında sandbox_permissions=require_escalated kullan. "
+                       if codex else "")
+    return ("Bu bir ACP izin ekranı demosu. Tek terminal çağrısı için önce bir defalık ACP izni iste. "
+            + codex_talimati + f"Yalnızca şu komutu çalıştır: {komut}. "
+            "İzin verilirse veri türünü, döviz kodlarını ve piyasa olayı sayısını Türkçe yaz. "
+            "İzin reddedilirse tekrar deneme ve bildir. Hiçbir dosyaya yazma.")
 
 
 def yerel_yollari_kisalt(metin):
-    return metin.replace(str(KOK), ".").replace(KOK.as_posix(), ".")
+    return depo_yolunu_kisalt(metin, KOK)
 
 
-def ayarlari_oku(yol):
+def terminal_utf8():
+    for akis in (sys.stdin, sys.stdout, sys.stderr):
+        if hasattr(akis, "reconfigure"):
+            akis.reconfigure(encoding="utf-8")
+
+
+def venv_python():
+    return KOK / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+
+
+def acp_programini_bul(komut, yol, windows):
+    adaylar = ("npx.cmd", "npx.exe") if windows and komut.lower() == "npx" else (komut,)
+    for aday in adaylar:
+        program = shutil.which(aday, path=yol)
+        if program:
+            return program
+    raise FileNotFoundError(f"ACP programı bulunamadı: {komut}. Kurulum belgesine bak.")
+
+
+def profil_sec(ayar, arac, sec):
+    profiller = ayar.get("profiller")
+    if profiller is None:
+        if arac or sec:
+            raise ValueError("Bu ayar dosyası araç profili tanımlamıyor.")
+        return ayar
+    if not isinstance(profiller, dict) or not profiller:
+        raise ValueError("'profiller' boş olmayan bir nesne olmalı.")
+    varsayilan = ayar.get("varsayilan")
+    if sec:
+        print("ACP araçları:", flush=True)
+        for kimlik, profil in profiller.items():
+            ad = profil.get("ad", kimlik) if isinstance(profil, dict) else kimlik
+            print(f"  {kimlik} — {ad}", flush=True)
+        arac = input(f"Araç [{varsayilan}]: ").strip() or varsayilan
+    kimlik = arac if arac is not None else varsayilan
+    if not isinstance(kimlik, str) or kimlik not in profiller:
+        raise ValueError(f"Bilinmeyen ACP profili: {kimlik}. Seçenekler: {', '.join(profiller)}")
+    return profiller[kimlik]
+
+
+def ayarlari_oku(yol, arac=None, *, sec=False):
     ayar = json.loads(yol.read_text(encoding="utf-8-sig"))
+    if not isinstance(ayar, dict):
+        raise ValueError("Ayar dosyası bir JSON nesnesi olmalı.")
+    ayar = profil_sec(ayar, arac, sec)
     if not isinstance(ayar, dict) or not isinstance(ayar.get("komut"), str):
         raise ValueError("Ayar dosyasında 'komut' bir metin olmalı.")
     komut = ayar["komut"].strip()
@@ -49,6 +98,14 @@ def ayarlari_oku(yol):
     for anahtar in tuple(ortam):
         if anahtar.upper() in {"OPENAI_API_KEY", "CODEX_API_KEY"}:
             del ortam[anahtar]
+    ortam["PYTHONUTF8"] = "1"
+    ortam["PYTHONIOENCODING"] = "utf-8"
+    python = venv_python()
+    if python.is_file():
+        venv_bin = python.parent
+        yol = ortam.get("PATH")
+        ortam["PATH"] = os.pathsep.join([str(venv_bin), yol] if yol else [str(venv_bin)])
+        ortam.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(KOK / ".venv" / "playwright-browsers"))
     return [komut, *argumanlar], ortam
 
 
@@ -60,9 +117,10 @@ def izin_karari(secenekler, izin_ver):
     return {"outcome": "cancelled"}
 
 
-def olay_yaz(kayit, olay, **alanlar):
+def olay_yaz(kayit, olay, *, ortam=None, **alanlar):
     satir = dict(zaman=datetime.now(timezone.utc).isoformat(), olay=olay, **alanlar)
-    print(json.dumps(satir, ensure_ascii=False), file=kayit, flush=True)
+    print(json.dumps(kayit_verisini_temizle(satir, KOK, ortam), ensure_ascii=False),
+          file=kayit, flush=True)
 
 
 def arac_ayrintilari(arac):
@@ -95,19 +153,20 @@ def arac_ayrintilari(arac):
 
 
 class AcpOturumu:
-    def __init__(self, surec, kayit, oku=input, ekran=sys.stdout, baglam=None):
+    def __init__(self, surec, kayit, oku=input, ekran=sys.stdout, baglam=None, ortam=None):
         self.surec = surec
         self.kayit = kayit
         self.oku = oku
         self.ekran = ekran
         self.son_id = 0
         self.baglam = baglam or {}
+        self.ortam = ortam
         self.izin_reddi = False
         self.arac_izleri = {}
-        self.onaylanan_araclar = set()
+        self.onaylanan_komutlar = {}
 
     def yaz(self, olay, **alanlar):
-        olay_yaz(self.kayit, olay, **{**self.baglam, **alanlar})
+        olay_yaz(self.kayit, olay, ortam=self.ortam, **{**self.baglam, **alanlar})
 
     def gonder(self, mesaj):
         print(json.dumps({"jsonrpc": "2.0", **mesaj}), file=self.surec.stdin, flush=True)
@@ -131,14 +190,20 @@ class AcpOturumu:
         parametreler = mesaj.get("params", {})
         if metot == "session/request_permission" and "id" in mesaj:
             arac = parametreler["toolCall"]
-            baslik = arac.get("title", "Araç çağrısı")
             arac_id = arac["toolCallId"]
+            onceki_iz = self.arac_izleri.get(arac_id, {})
+            baslik = arac.get("title") or onceki_iz.get("baslik") or "Araç çağrısı"
             print(f"\nİzin isteği: {baslik}", file=self.ekran, flush=True)
             ham_girdi = arac.get("rawInput")
             if ham_girdi is not None:
                 print(json.dumps(ham_girdi, ensure_ascii=False), file=self.ekran, flush=True)
             iz = {"arac_id": arac_id, "baslik": yerel_yollari_kisalt(baslik)}
             iz.update(arac_ayrintilari(arac))
+            if "komut" not in iz and "komut" in onceki_iz:
+                iz["komut"] = onceki_iz["komut"]
+                if self.baglam:
+                    print(json.dumps({"command": iz["komut"]}, ensure_ascii=False),
+                          file=self.ekran, flush=True)
             if self.baglam:
                 self.arac_izleri.setdefault(arac_id, {}).update(iz)
             self.yaz("izin_istegi", **iz)
@@ -152,8 +217,8 @@ class AcpOturumu:
                 "izin" if izin_ver else "red"
             )
             self.izin_reddi |= sonuc != "izin"
-            if sonuc == "izin":
-                self.onaylanan_araclar.add(arac_id)
+            if sonuc == "izin" and "komut" in iz:
+                self.onaylanan_komutlar[arac_id] = iz["komut"]
             self.yaz("izin_karari", arac_id=arac_id, karar=sonuc, **karar)
             if self.baglam:
                 print(f"İzin kararı: {sonuc}", file=self.ekran, flush=True)
@@ -176,14 +241,12 @@ class AcpOturumu:
             if "baslik" in alanlar:
                 print(f"\n[Araç] {alanlar['baslik']}", file=self.ekran, flush=True)
                 alanlar["baslik"] = yerel_yollari_kisalt(alanlar["baslik"])
-            if self.baglam:
-                self.arac_izleri.setdefault(alanlar["arac_id"], {}).update(alanlar)
+            self.arac_izleri.setdefault(alanlar["arac_id"], {}).update(alanlar)
             self.yaz(tur, **alanlar)
 
     def onaylanan_betik_komutlari(self, betik):
         komutlar = {}
-        for arac_id in self.onaylanan_araclar:
-            komut = self.arac_izleri.get(arac_id, {}).get("komut", "")
+        for arac_id, komut in self.onaylanan_komutlar.items():
             metin = " ".join(komut) if isinstance(komut, list) else komut
             metin = metin.replace(chr(92), "/")
             if betik in metin:
@@ -219,7 +282,7 @@ def acp_calistir(program, argumanlar, ortam, kayit, gorev, baglam=None, beklenen
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stderr,
         encoding="utf-8", bufsize=1,
     ) as surec:
-        oturum = AcpOturumu(surec, kayit, baglam=baglam)
+        oturum = AcpOturumu(surec, kayit, baglam=baglam, ortam=ortam)
         sonuc = None
         try:
             sonuc = oturum.calistir(gorev)
@@ -260,11 +323,15 @@ def acp_calistir(program, argumanlar, ortam, kayit, gorev, baglam=None, beklenen
 
 
 def main():
+    terminal_utf8()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ayar", type=Path, default=KOK / "config.json")
+    arac_secimi = parser.add_mutually_exclusive_group()
+    arac_secimi.add_argument("--arac", metavar="PROFİL", help="Ayar dosyasındaki ACP profilini seç")
+    arac_secimi.add_argument("--arac-sec", action="store_true", help="ACP araç seçim menüsünü aç")
     gorev = parser.add_mutually_exclusive_group()
     gorev.add_argument("--gorev", help="Kullanıcının tek işi")
-    gorev.add_argument("--izin-demosu", action="store_true", help="Windows'ta Codex izin demosu")
+    gorev.add_argument("--izin-demosu", action="store_true", help="Tek seferlik ACP izin demosu")
     parser.add_argument("--zincir", action="store_true", help="Üç ACP ajanını sırayla çalıştır")
     parser.add_argument("--denetim-red-demosu", action="store_true",
                         help="Ajan 3'e bir defalık kontrollü red girdisi gönder")
@@ -278,10 +345,9 @@ def main():
     zaman = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     kayit_yolu = args.kayit or KOK / "logs" / f"yerel-{zaman}.jsonl"
     try:
-        komut, ortam = ayarlari_oku(args.ayar)
-        program = shutil.which(komut[0], path=ortam.get("PATH"))
-        if program is None:
-            raise FileNotFoundError(f"ACP programı bulunamadı: {komut[0]}. Kurulum belgesine bak.")
+        komut, ortam = ayarlari_oku(args.ayar, args.arac, sec=args.arac_sec)
+        program = acp_programini_bul(komut[0], ortam.get("PATH"), os.name == "nt")
+        acp_araci = komut[2] if komut[:2] == ["npx", "-y"] and len(komut) == 3 else komut[0]
         if args.zincir:
             if __package__:
                 from .cekirdek_zincir import BETIKLER, zinciri_calistir
@@ -291,23 +357,29 @@ def main():
             is_metni = args.gorev if args.gorev is not None else input("İş: ")
             if not is_metni.strip():
                 raise ValueError("İş metni boş olamaz.")
-            print(f"ACP aracı: {komut[0]} | Ayar: {args.ayar}", flush=True)
+            print(f"ACP aracı: {acp_araci} | Ayar: {args.ayar}", flush=True)
 
             def ajan_calistir(istem, kayit, rol, tur):
                 return acp_calistir(program, komut[1:], ortam, kayit, istem,
-                                     {"ajan": rol, "tur": tur, "acp_araci": komut[0]},
+                                     {"ajan": rol, "tur": tur, "acp_araci": acp_araci},
                                      beklenen_betik=BETIKLER[rol])
 
-            return zinciri_calistir(KOK, is_metni.strip(), ajan_calistir, olay_yaz,
-                                    denetim_red_demosu=args.denetim_red_demosu)
+            def kayda_yaz(kayit, olay, **alanlar):
+                olay_yaz(kayit, olay, ortam=ortam, **alanlar)
+
+            python = venv_python()
+            python_komutu = "./" + python.relative_to(KOK).as_posix() if python.is_file() else sys.executable
+            return zinciri_calistir(KOK, is_metni.strip(), ajan_calistir, kayda_yaz,
+                                    denetim_red_demosu=args.denetim_red_demosu,
+                                    python_komutu=python_komutu)
 
         kayit_yolu.parent.mkdir(parents=True, exist_ok=True)
         with kayit_yolu.open("x", encoding="utf-8") as kayit:
             print(f"Oturum kaydı: {kayit_yolu}", flush=True)
-            istem = IZIN_DEMO_GOREVI if args.izin_demosu else (
+            istem = izin_demo_gorevi(os.name == "nt", "codex" in acp_araci.lower()) if args.izin_demosu else (
                 DEMO_GOREVI if args.gorev is None else args.gorev
             )
-            acp_calistir(program, komut[1:], ortam, kayit, istem, {"acp_araci": komut[0]})
+            acp_calistir(program, komut[1:], ortam, kayit, istem, {"acp_araci": acp_araci})
     except (OSError, ValueError, RuntimeError, KeyError, EOFError) as hata:
         print(f"Hata: {hata}", file=sys.stderr)
         return 1

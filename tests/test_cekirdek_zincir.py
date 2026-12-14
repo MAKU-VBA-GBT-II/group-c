@@ -80,7 +80,7 @@ class ZincirTest(unittest.TestCase):
         self.assertEqual(kod, 0)
         self.assertEqual([c[0] for c in self.cagrilar], ["ajan1", "ajan2", "ajan3"])
         topla = re.search(
-            r"^python src/ajan1_topla\.py --kaynak tcmb --tarayici msedge --cikti (runs/\S+/ajan1-t0\.json)$",
+            r"^python src/ajan1_topla\.py --kaynak tcmb --cikti (runs/\S+/ajan1-t0\.json)$",
             self.cagrilar[0][2], re.MULTILINE,
         )
         self.assertIsNotNone(topla)
@@ -185,7 +185,7 @@ class ZincirTest(unittest.TestCase):
         self.assertIn(self.red1["gerekce"], self.cagrilar[2][2])
         self.assertRegex(
             self.cagrilar[2][2],
-            r"(?m)^python src/ajan1_topla\.py --kaynak tcmb --tarayici msedge --cikti "
+            r"(?m)^python src/ajan1_topla\.py --kaynak tcmb --cikti "
             r"(runs/[^/\s]+)/ajan1-t1\.json --red \1/ajan2-t0\.json$",
         )
         self.assertIn(self.red2["gerekce"], self.cagrilar[5][2])
@@ -265,9 +265,14 @@ class ZincirTest(unittest.TestCase):
         })
         self.assertFalse(oturum.onaylanan_betik_komutlari("src/ajan2_analiz.py"))
         oturum.gelen_mesaj({"id": 1, "method": "session/request_permission", "params": {
-            "toolCall": arac, "options": [{"kind": "allow_once", "optionId": "izin"}],
+            "toolCall": {"toolCallId": "1"}, "options": [{"kind": "allow_once", "optionId": "izin"}],
         }})
         self.assertTrue(oturum.onaylanan_betik_komutlari("src/ajan2_analiz.py"))
+        self.assertFalse(oturum.onaylanan_betik_komutlari("src/ajan3_denetim.py"))
+        oturum.guncelleme({
+            "sessionUpdate": "tool_call_update", **arac,
+            "rawInput": {"command": "python src/ajan3_denetim.py"},
+        })
         self.assertFalse(oturum.onaylanan_betik_komutlari("src/ajan3_denetim.py"))
 
 

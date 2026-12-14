@@ -35,7 +35,7 @@ Rolüne uygun `skills/<rol>-<iş>/SKILL.md` dosyasını çalışmaya başlamadan
 
 ### 6. Ajan 1 Skill'leri
 
-- [Alma](skills/ajan1-alma/SKILL.md) ECB karar listesini tarayıcıyla okur.
+- [Alma](skills/ajan1-alma/SKILL.md) TCMB kur bülteni veya ECB karar listesini tarayıcıyla okur.
 - [İşleme](skills/ajan1-isleme/SKILL.md) piyasa olayını mesaj biçimine dönüştürür.
 - [Teslim](skills/ajan1-teslim/SKILL.md) canlı JSON çıktısını ve oturum kanıtını kontrol eder.
 
@@ -53,5 +53,8 @@ Rolüne uygun `skills/<rol>-<iş>/SKILL.md` dosyasını çalışmaya başlamadan
 
 ## Çekirdek ve Arayüz
 
-Tek ajanlı ACP demosu, terminalde izin yönetimi ve oturum kaydı için
-[Çekirdek kullanım belgesini](docs/cekirdek-acp.md) izle.
+`python baslat.py` ile ACP araç seçimini ve üç ajanlı terminal zincirini aç.
+`python baslat.py --sadece-kur` ile izole kurulumu doğrulayabilirsin.
+Tek ajan demosu, izin yönetimi ve oturum kaydı için [Çekirdek kullanım belgesini](docs/cekirdek-acp.md) izle.
+
+Çekirdek değişikliklerinde izole ortamda tüm testleri, yerel JSON-RPC zincirini ve geri gönderme sınırını doğrula. Gerçek ACP kanıtı için aynı görevi iki araçla çalıştır ve [çoklu araç belgesine](docs/coklu-arac-testi.md) kaydet. Yeni kayıtları paylaşmadan önce incele ve tarihsel oturum kayıtlarını koru.

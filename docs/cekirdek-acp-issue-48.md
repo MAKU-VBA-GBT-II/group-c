@@ -71,7 +71,7 @@ try {
 } finally {
     Pop-Location
 }
-$settings = Get-Content -Raw config.json | ConvertFrom-Json
+$settings = (Get-Content -Raw config.json | ConvertFrom-Json).profiller.codex
 $settings.komut = (Get-Command node.exe).Source
 $settings.argumanlar = @((Join-Path $adapter 'dist/index.js'))
 $settingsPath = Join-Path $adapter 'cekirdek-config.json'
@@ -96,8 +96,14 @@ codex --version
 codex-acp.cmd --version
 codex login status
 $env:CODEX_PATH = (Get-Command codex.exe).Source
+New-Item -ItemType Directory -Path 'runs' -Force | Out-Null
+$originalSettings = Join-Path (Resolve-Path 'runs').Path 'issue48-original-config.json'
+$settings = (Get-Content -Raw config.json | ConvertFrom-Json).profiller.codex
+$settings.komut = 'codex-acp'
+$settings.argumanlar = @()
+[IO.File]::WriteAllText($originalSettings, ($settings | ConvertTo-Json -Depth 10))
 $stamp = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffffffZ')
-python -B src/cekirdek.py --kayit "logs/yerel-issue48-core-$stamp.jsonl" --gorev 'Do not use tools. Reply with only ACP-OK.'
+python -B src/cekirdek.py --ayar $originalSettings --kayit "logs/yerel-issue48-core-$stamp.jsonl" --gorev 'Do not use tools. Reply with only ACP-OK.'
 foreach ($delay in 0, 3, 0) {
     $stamp = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffffffZ')
     python -B docs/issue48-acp-probe.py --delay $delay --log "logs/yerel-issue48-probe-$delay-$stamp.jsonl"
