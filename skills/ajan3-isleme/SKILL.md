@@ -25,7 +25,9 @@ description: Denetimden geçen Ajan 2 analizini işle ve kaynaklı nihai raporu 
 
 ## Çalıştırma
 
-```powershell
+Depo kökünde etkin sanal ortamın `python` komutunu kullan. Ortam etkin değilse komutun başındaki `python` yerine Windows’ta `.venv/Scripts/python.exe`, macOS ve Linux’ta `.venv/bin/python` yaz.
+
+```text
 python src/ajan3_denetim.py --girdi data/ajan2-analiz.json --banka data/banka-islemleri.csv --piyasa data/ornek-ajan1.json --tutar-esigi 500000 --medyan-carpani 3 --kur-degisim-orani 0.02 --tam-csv --yanit onay-deneme.json --rapor rapor-deneme.json
 ```
 
