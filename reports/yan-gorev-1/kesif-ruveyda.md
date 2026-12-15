@@ -1,4 +1,4 @@
-﻿# Git Keşfi: FitDetect – Kombin Algılama ve Öneri Sistemi
+# Git Keşfi: FitDetect – Kombin Algılama ve Öneri Sistemi
 
 ## 1. Repo Adı ve Linki
 

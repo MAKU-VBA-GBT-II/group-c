@@ -1,4 +1,4 @@
-﻿# FE Görselleştirme Becerisi
+# FE Görselleştirme Becerisi
 
 ## Amaç
 Banka işlem verilerini anlaşılır ve doğru grafiklerle görselleştirmek.
