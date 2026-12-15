@@ -58,3 +58,5 @@ Rolüne uygun `skills/<rol>-<iş>/SKILL.md` dosyasını çalışmaya başlamadan
 Tek ajan demosu, izin yönetimi ve oturum kaydı için [Çekirdek kullanım belgesini](docs/cekirdek-acp.md) izle.
 
 Çekirdek değişikliklerinde izole ortamda tüm testleri, yerel JSON-RPC zincirini ve geri gönderme sınırını doğrula. Gerçek ACP kanıtı için aynı görevi iki araçla çalıştır ve [çoklu araç belgesine](docs/coklu-arac-testi.md) kaydet. Yeni kayıtları paylaşmadan önce incele ve tarihsel oturum kayıtlarını koru.
+
+Linux kurulumunu başlatıcı üzerinden doğrula. Sistem paketleri eksikse kullanıcı onayı veya onaylı CI ortamı gerekir. Ajan 3 tam hesaplama denetimi desteklendiğinde aynı turun özgün piyasa JSON’unu ve Ajan 2’nin etkin eşiklerini Çekirdek aktarır.

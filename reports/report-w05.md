@@ -1,4 +1,4 @@
-﻿# Hafta 5 Sprint Raporu
+# Hafta 5 Sprint Raporu
 
 **Tarih:** 2026-11-05
 **Takım:** Group C

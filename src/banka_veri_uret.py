@@ -261,7 +261,7 @@ def veri_uret(args):
     cikti_yolu = Path(args.cikti)
     cikti_yolu.parent.mkdir(parents=True, exist_ok=True)
 
-    with open(cikti_yolu, "w", newline="", encoding="utf-8-sig") as f:
+    with open(cikti_yolu, "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(sutunlar)
         writer.writerows(kayitlar)

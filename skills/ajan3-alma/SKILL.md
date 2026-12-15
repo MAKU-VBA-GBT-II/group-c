@@ -16,6 +16,8 @@ Ajan 2 analizini denetim için kabul et veya ilk sorunlu alanı gerekçesiyle Aj
 3. Kur bülteni işlem anına kadar, aday olaylar ise işlemden önce yayımlanmış olmalıdır. Canlı piyasa kaynakları için İstanbul takviminde varsayılan azami yaş yedi gündür. Tarihsel örnekler bu takvim sınırından muaftır.
 4. Çıkış kodu 2 ve red zarfı varsa zarfı Ajan 2'ye iletilecek çıktı olarak sakla. Çıkış kodu 1 ise yerel dosya veya yazma hatasını incele. Onay ile tamamlanan çalıştırmada betik işleme adımını da yürütür.
 
+Çekirdek zincirinde bağımsız hesaplama denetimi desteklendiğinde, Ajan 2’nin kullandığı özgün piyasa dosyası `--piyasa` ile gelir. `--tutar-esigi`, `--medyan-carpani`, `--kur-degisim-orani` ve `--azami-yas-gun` değerlerini Çekirdek her iki role de aynı verir. Zincirin tüm sentetik CSV’yi işlediği koşuda `--tam-csv` kullanılır. [Çekirdek entegrasyonu](../../docs/cekirdek-acp.md#ajan-3-tam-hesaplama-denetimi)
+
 ## Kullanılan dosyalar
 
 `docs/mesaj-bicimi.md`, `data/banka-islemleri.csv`, `data/ornek-ajan2.json`, `data/ajan2-analiz.json`, `data/ajan3-bozuk-girdi.json`, `src/ajan3_denetim.py`.

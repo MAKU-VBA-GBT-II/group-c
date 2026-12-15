@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import venv
@@ -47,6 +48,39 @@ def python_calistir(ortam, *argumanlar, **secenekler):
     return subprocess.run([str(PYTHON), *argumanlar], cwd=KOK, env=ortam, **secenekler)
 
 
+def chromium_dogrula(ortam):
+    kontrol = ("-I", "-c", TARAYICI_KONTROLU)
+    if sys.platform == "linux":
+        sonuc = python_calistir(ortam, *kontrol, capture_output=True)
+        if sonuc.returncode == 0:
+            return
+        deps = ("-I", "-m", "playwright", "install-deps", "chromium")
+        hata = sonuc.stderr.decode("utf-8", errors="replace")
+        kutuphane_hatasi = any(imza in hata.lower() for imza in (
+            "missing libraries", "missing dependencies", "error while loading shared libraries",
+        ))
+        if kutuphane_hatasi or python_calistir(ortam, *deps, "--dry-run", capture_output=True).returncode:
+            print("Playwright, Chromium için Linux sistem paketlerini paket yöneticisiyle kuracak. "
+                  "Bu işlem yönetici izni gerektirebilir.", flush=True)
+            otomatik_izin = ortam.get("GRUP_C_LINUX_DEPS_ONAY") == "1"
+            izin = otomatik_izin or (
+                sys.stdin.isatty() and input("Sistem paketleri kurulsun mu? [e/H] ").strip().lower() == "e"
+            )
+            if not izin:
+                raise ValueError("Linux sistem paketi kurulumu onaylanmadı. Etkileşimli terminalde tekrar çalıştırın.")
+            if os.geteuid() != 0:
+                sudo = shutil.which("sudo", path=ortam.get("PATH"))
+                if not sudo:
+                    raise ValueError("Linux sistem paketi kurulumu için sudo veya yönetici desteği gerekli.")
+                denetim = [sudo, *(["-n"] if otomatik_izin else []), "-v"]
+                if subprocess.run(denetim, env=ortam).returncode:
+                    raise ValueError("Linux sistem paketi kurulumu için sudo yetkisi doğrulanamadı.")
+            python_calistir(ortam, *deps, check=True)
+        else:
+            raise ValueError("Chromium açılamadı. Playwright sistem paketi eksikliği bildirmedi.\n" + hata)
+    python_calistir(ortam, *kontrol, check=True)
+
+
 def hazirla(ortam):
     if not (ORTAM / "pyvenv.cfg").is_file() or not PYTHON.is_file():
         print("İzole Python ortamı oluşturuluyor…", flush=True)
@@ -79,7 +113,7 @@ def hazirla(ortam):
         KURULUM_KAYDI.unlink(missing_ok=True)
         print("Playwright Chromium kuruluyor…", flush=True)
         python_calistir(ortam, "-I", "-m", "playwright", "install", "chromium", check=True)
-        python_calistir(ortam, "-I", "-c", TARAYICI_KONTROLU, check=True)
+        chromium_dogrula(ortam)
 
     if KURULUM_KAYDI.is_file() and onceki_imza == imza:
         return

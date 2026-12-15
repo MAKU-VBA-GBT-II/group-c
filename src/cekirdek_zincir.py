@@ -176,7 +176,17 @@ def dosya_ozeti(yol):
     return hashlib.sha256(yol.read_bytes()).hexdigest()
 
 
-def istek_metni(is_metni, rol, tur, cikti, onceki_girdi, red, rapor, banka, python_komutu):
+HESAPLAMA_ESIKLERI = (
+    ("--tutar-esigi", "500000"),
+    ("--medyan-carpani", "3"),
+    ("--kur-degisim-orani", "0.02"),
+    ("--azami-yas-gun", "7"),
+)
+TAM_DENETIM_SECENEKLERI = {"--piyasa", "--tam-csv", *(ad for ad, _ in HESAPLAMA_ESIKLERI)}
+
+
+def istek_metni(is_metni, rol, tur, cikti, onceki_girdi, red, rapor, banka, python_komutu,
+                piyasa=None):
     komutlar = {
         "ajan1": [python_komutu, BETIKLER["ajan1"], "--kaynak", "tcmb", "--cikti", cikti],
         "ajan2": [python_komutu, BETIKLER["ajan2"], "analiz", "--canli-zorunlu",
@@ -186,6 +196,10 @@ def istek_metni(is_metni, rol, tur, cikti, onceki_girdi, red, rapor, banka, pyth
     }
     if rol == "ajan1" and red:
         komutlar[rol].extend(["--red", red["yol"]])
+    if rol == "ajan2" or (rol == "ajan3" and piyasa):
+        komutlar[rol].extend(parca for cift in HESAPLAMA_ESIKLERI for parca in cift)
+    if rol == "ajan3" and piyasa:
+        komutlar[rol].extend(["--piyasa", piyasa, "--tam-csv"])
     parcalar = [
         f"Rol: {rol}. Geri gönderme turu: {tur}. Kullanıcının işi: {is_metni}",
         f"Depo kökünde çalış. Rol sözleşmesi docs/mesaj-bicimi.md, rol talimatları skills/{rol}-*/SKILL.md.",
@@ -219,21 +233,41 @@ def dosya_arac_baglantisi(yol, komutlar):
     return {"arac_id": kimlikler[0]} if len(kimlikler) == 1 else {}
 
 
+def hesaplama_secenekleri_dogrula(komut, piyasa=None):
+    secenekler = HESAPLAMA_ESIKLERI
+    if piyasa:
+        secenekler += (("--piyasa", piyasa), ("--tam-csv", None))
+    sinir = r"(?:^|[\s'\x22])"
+    son = r"(?=$|[\s'\x22;])"
+    for ad, deger in secenekler:
+        desen = sinir + re.escape(ad)
+        if len(re.findall(desen + r"(?=$|[\s='\x22;])", komut)) != 1:
+            return False
+        if deger is not None:
+            desen += r"(?:=|[\s'\x22]+)[\x22']*(?:\./)?" + re.escape(deger)
+        if not re.search(desen + son, komut):
+            return False
+    return True
+
+
 def zinciri_calistir(kok, is_metni, calistir, yaz, ekran=print, *,
-                     denetim_red_demosu=False, python_komutu="python"):
+                     denetim_red_demosu=False, python_komutu="python", tam_denetim=False):
     zaman_kodu = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     oturum = Path("runs") / f"{zaman_kodu}-{uuid4().hex[:8]}"
     (kok / oturum).mkdir(parents=True, exist_ok=False)
-    return _akisi_calistir(kok, oturum, is_metni, calistir, yaz, ekran, denetim_red_demosu, python_komutu)
+    return _akisi_calistir(kok, oturum, is_metni, calistir, yaz, ekran,
+                           denetim_red_demosu, python_komutu, tam_denetim)
 
 
-def _akisi_calistir(kok, oturum, is_metni, calistir, olay_yaz, ekran, denetim_red_demosu, python_komutu):
+def _akisi_calistir(kok, oturum, is_metni, calistir, olay_yaz, ekran, denetim_red_demosu,
+                    python_komutu, tam_denetim):
     with (kok / oturum / "oturum.jsonl").open("x", encoding="utf-8") as kayit:
         def yaz(olay_adi, **alanlar):
             olay_yaz(kayit, olay_adi, **alanlar)
 
         ekran(f"Oturum kaydı: {oturum / 'oturum.jsonl'}")
-        yaz("zincir_basladi", oturum=oturum.name, denetim_red_demosu=denetim_red_demosu)
+        yaz("zincir_basladi", oturum=oturum.name, denetim_red_demosu=denetim_red_demosu,
+            tam_hesaplama_denetimi=tam_denetim)
         tur, sira = 0, 0
         ciktilar = {}
         red = None
@@ -249,12 +283,18 @@ def _akisi_calistir(kok, oturum, is_metni, calistir, olay_yaz, ekran, denetim_re
                 girdi, _, girdi_ozeti = ciktilar.get(onceki, (None, None, None))
                 if rol == "ajan3" and denetim_girdisi:
                     girdi, girdi_ozeti = denetim_girdisi
+                piyasa = piyasa_ozeti = None
+                if rol == "ajan3" and tam_denetim:
+                    piyasa, _, piyasa_ozeti = ciktilar["ajan1"]
+                    kosul(dosya_ozeti(kok / piyasa) == piyasa_ozeti, piyasa)
                 ekran(f"\n{rol.upper()} | geri gönderme turu {tur}/{AZAMI_GERI_GONDERME}")
                 yaz("ajan_basladi", ajan=rol, tur=tur, girdi=girdi,
                     girdi_sha256=girdi_ozeti, banka=banka if onceki else None,
                     banka_sha256=banka_ozeti if onceki else None,
-                    beklenen_betik=BETIKLER[rol], beklenen_cikti=cikti)
-                istem = istek_metni(is_metni, rol, tur, cikti, girdi, red, rapor, banka, python_komutu)
+                    beklenen_betik=BETIKLER[rol], beklenen_cikti=cikti,
+                    piyasa=piyasa, piyasa_sha256=piyasa_ozeti)
+                istem = istek_metni(is_metni, rol, tur, cikti, girdi, red, rapor, banka,
+                                    python_komutu, piyasa)
                 if onceki:
                     kosul(dosya_ozeti(kok / girdi) == girdi_ozeti, girdi)
                     kosul(dosya_ozeti(kok / banka) == banka_ozeti, banka)
@@ -268,12 +308,16 @@ def _akisi_calistir(kok, oturum, is_metni, calistir, olay_yaz, ekran, denetim_re
                 if onceki:
                     kosul(dosya_ozeti(kok / girdi) == girdi_ozeti, girdi)
                     kosul(dosya_ozeti(kok / banka) == banka_ozeti, banka)
+                    if piyasa:
+                        kosul(dosya_ozeti(kok / piyasa) == piyasa_ozeti, piyasa)
                     komutlar = {
                         kimlik: komut for kimlik, komut in komutlar.items()
                         if dosya_arac_baglantisi(girdi, {kimlik: komut})
                         and dosya_arac_baglantisi(banka, {kimlik: komut})
                         and (rol != "ajan2" or re.search(
                             r"(?:^|[\s'\x22])--canli-zorunlu(?=$|[\s'\x22;])", komut))
+                        and (rol != "ajan2" and not piyasa
+                             or hesaplama_secenekleri_dogrula(komut, piyasa))
                     }
                     kosul(bool(komutlar), "izinli komutta oturum girdileri ve zorunlu seçenekler")
                 veri, ozet = json_oku(kok / cikti)

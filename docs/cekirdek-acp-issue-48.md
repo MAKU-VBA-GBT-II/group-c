@@ -29,15 +29,13 @@ Her kısa koşuda aynı istem kullanıldı: `Do not use tools. Reply with only A
 
 Üretim dosyası değiştirilmeden `sys.settrace` ile ölçülen ikinci Çekirdek koşusunda UTC sırası şöyleydi. Ham `session/prompt` sonucu 19:58:45.627954, stdin kapanışı 19:58:45.633226–19:58:45.633451, `wait()` dönüşü ve stderr okumaya geçiş 19:58:47.701163, üç akışın kapalı olduğunun gözlenmesi 19:58:47.702056. Bu koşuda da aynı uyarı kapanış stderr'inde yer aldı.
 
-Yerel kanıtlar `logs/yerel-*.jsonl` altında ve Git tarafından yoksayılıyor. Bağımsız istemci stdout mesajlarının türlerini ve prompt sonucunu, stderr satırlarının tamamını ve UTC zaman damgalarını kaydeder.
+Bağımsız istemci stdout mesajlarının türlerini ve prompt sonucunu, stderr satırlarının tamamını ve UTC zaman damgalarını kaydeder. İlk Çekirdek koşusu, Çekirdek tekrarı ve bağımsız ilk koşunun özgün kayıtları makine yolları nedeniyle teslim ağacından çıkarıldı ve [özel yerel arşivde](cekirdek-acp.md#tarihsel-kayıt-ve-bom-temizliği) korunuyor.
 
-- [Çekirdek tek ajan](../logs/yerel-issue48-core-20261207T1955430642656Z.jsonl)
-- [Çekirdek tekrarı](../logs/yerel-issue48-core-traced-20261207T1958389668889Z.jsonl) ve [satır izi](../logs/yerel-issue48-core-trace-20261207T1958389668889Z.jsonl)
-- [Bağımsız ilk koşu](../logs/yerel-issue48-probe-0-20261207T1956388428679Z.jsonl)
+- [Çekirdek tekrarının satır izi](../logs/yerel-issue48-core-trace-20261207T1958389668889Z.jsonl)
 - [Bağımsız üç saniye bekleme](../logs/yerel-issue48-probe-3-20261207T1956475636614Z.jsonl)
 - [Bağımsız gecikmesiz tekrar](../logs/yerel-issue48-probe-0-20261207T1957001021427Z.jsonl)
 
-Önceki yayımlanmış `22c4b61` kanıtında üç rolde de uyarı `kapanis` bölümünde yer alır. Üç rol `end_turn`, kod 0 ve zaman aşımı olmadan bitmiş, zincir `onay` vermiş ve `rapor-t0.json` üretilmiştir. [Önceki oturum kaydı](https://github.com/MAKU-VBA-GBT-II/group-c/blob/22c4b61/runs/20261207T191017721083Z-8484ed9e/oturum.jsonl)
+Önceki yayımlanmış `22c4b61` kanıtında üç rolde de uyarı `kapanis` bölümünde yer alır. Üç rol `end_turn`, kod 0 ve zaman aşımı olmadan bitmiş, zincir `onay` vermiş ve `rapor-t0.json` üretilmiştir.
 
 ## Neden ve Issue kararı
 

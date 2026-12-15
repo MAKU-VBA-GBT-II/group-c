@@ -46,7 +46,8 @@ class ZincirTest(unittest.TestCase):
         self.red2 = {"durum": "red", "hedef_ajan": "ajan2", "gerekce": "Analiz reddedildi",
                      "sorunlu_alanlar": ["$.islemler"]}
 
-    def calistir(self, yanitlar, *, red_demosu=False, banka_degistir=False):
+    def calistir(self, yanitlar, *, red_demosu=False, banka_degistir=False, tam_denetim=False,
+                 piyasa_degistir=False, komutu_degistir=None):
         yanitlar = iter(yanitlar)
 
         def yapay_ajan(istem, kayit, rol, tur):
@@ -67,13 +68,53 @@ class ZincirTest(unittest.TestCase):
                 yol = re.search(r"--rapor (runs/\S+)", istem)[1]
                 (self.kok / yol).write_text(json.dumps(self.analiz), encoding="utf-8")
             komut = next(satir for satir in istem.splitlines() if satir.startswith("python "))
+            if rol == "ajan3" and piyasa_degistir:
+                piyasa = re.search(r"--piyasa (runs/\S+)", istem)[1]
+                with (self.kok / piyasa).open("a", encoding="utf-8") as dosya:
+                    dosya.write("\n")
+            if rol == "ajan3" and komutu_degistir:
+                komut = komutu_degistir(komut)
             return "end_turn", False, {f"{rol}-{tur}-arac": komut}
 
         sonuc = zinciri_calistir(self.kok, "İş", yapay_ajan, olay_yaz, self.ekran.append,
-                                 denetim_red_demosu=red_demosu)
+                                 denetim_red_demosu=red_demosu, tam_denetim=tam_denetim)
         kayit = next(self.kok.glob("runs/*/oturum.jsonl"))
         olaylar = [json.loads(line) for line in kayit.read_text(encoding="utf-8").splitlines()]
         return sonuc, olaylar
+
+    def test_tam_denetim_ozgun_piyasa_ve_ayni_esikleri_kullanir(self):
+        kod, olaylar = self.calistir([self.piyasa, self.analiz, self.onay], tam_denetim=True)
+        self.assertEqual(kod, 0, self.ekran)
+        _, analiz, denetim = [o for o in olaylar if o["olay"] == "ajan_basladi"]
+        self.assertEqual(denetim["piyasa"], analiz["girdi"])
+        self.assertEqual(denetim["piyasa_sha256"], analiz["girdi_sha256"])
+        self.assertIn("--tam-csv", self.cagrilar[2][2])
+        for secenek in ("--tutar-esigi 500000", "--medyan-carpani 3",
+                        "--kur-degisim-orani 0.02", "--azami-yas-gun 7"):
+            self.assertIn(secenek, self.cagrilar[1][2])
+            self.assertIn(secenek, self.cagrilar[2][2])
+
+    def test_tam_denetim_izinli_komuttaki_farkli_esigi_reddeder(self):
+        kod, olaylar = self.calistir(
+            [self.piyasa, self.analiz, self.onay], tam_denetim=True,
+            komutu_degistir=lambda komut: komut.replace("--kur-degisim-orani 0.02", "--kur-degisim-orani 0.03"),
+        )
+        self.assertEqual(kod, 1)
+        self.assertIn("zorunlu seçenekler", olaylar[-1]["gerekce"])
+
+    def test_tam_denetim_tam_csv_secenegi_eksikse_durur(self):
+        kod, olaylar = self.calistir(
+            [self.piyasa, self.analiz, self.onay], tam_denetim=True,
+            komutu_degistir=lambda komut: komut.removesuffix(" --tam-csv"),
+        )
+        self.assertEqual(kod, 1)
+        self.assertIn("zorunlu seçenekler", olaylar[-1]["gerekce"])
+
+    def test_tam_denetim_piyasa_dosyasi_degistiginde_durur(self):
+        kod, olaylar = self.calistir([self.piyasa, self.analiz, self.onay],
+                                     tam_denetim=True, piyasa_degistir=True)
+        self.assertEqual(kod, 1)
+        self.assertIn("ajan1-t0.json", olaylar[-1]["gerekce"])
 
     def test_basarili_aktarim_ve_rapor(self):
         kod, olaylar = self.calistir([self.piyasa, self.analiz, self.onay])

@@ -11,7 +11,9 @@ python baslat.py --sadece-kur
 python baslat.py
 ```
 
-İlk komut bağımlılıkları ve Playwright Chromium’u `.venv/` altında kurar ve doğrular. İkinci komut aynı kurulumu kullanır, terminalde araç seçimini açar ve üç ajanlı zincir için iş metnini ister. İlk kurulum için internet erişimi gerekir. Linux'ta Chromium’un ihtiyaç duyduğu sistem kütüphaneleri dağıtımda hazır olmalı.
+İlk komut bağımlılıkları ve Playwright Chromium’u `.venv/` altında kurar ve doğrular. İkinci komut aynı kurulumu kullanır, terminalde araç seçimini açar ve üç ajanlı zincir için iş metnini ister. İlk kurulum için internet erişimi gerekir. Linux’ta Chromium açılamaz ve sistem paketi eksikliği saptanırsa başlatıcı terminalde onay ister. Onaydan sonra Playwright’ın `install-deps chromium` komutu gerekli paketleri kurar ve başlatıcı Chromium’u yeniden açar. Kullanıcı yönetici değilse `sudo` yetkisi gerekir. Eski veya Playwright tarafından desteklenmeyen dağıtımlarda paket yöneticisinin hata çıktısı dikkate alınmalıdır.
+
+Etkileşimsiz, önceden yetkilendirilmiş CI işi `GRUP_C_LINUX_DEPS_ONAY=1` ayarlar. Bu durumda başlatıcı parola istemeyen `sudo` yetkisini doğrular. İzin verilmeyen koşularda sistem paketi kurulumu durur.
 
 Claude Code ve Codex profilleri için Node.js ve `npx`, Mistral Vibe için `vibe-acp` erişilebilir olmalı. Windows'ta Çekirdek `npx.cmd` kullanır. Seçilen aracın kendi kimlik doğrulamasını tamamla. Codex oturumu `codex login status` ile kontrol edilebilir. Ayar dosyasına API anahtarı veya şifre ekleme.
 
@@ -77,8 +79,8 @@ Test paketi yerel ACP alt süreciyle standart akışlar üzerinden JSON-RPC konu
 
 Windows'ta Codex ACP 2.13.0 ve yerel ChatGPT oturumu ile iki doğrulama yapıldı.
 
-- [İzin verilen oturum](../logs/acp-hafta1-onay.jsonl) komutu tamamladı. Ajan terminalde örnek veri, USD ve EUR, bir piyasa olayı sonucunu verdi. ACP bitiş nedeni `end_turn`.
-- [İzin reddedilen oturum](../logs/acp-hafta1-red.jsonl) dosya okuma çağrısını durdurdu. ACP bitiş nedeni `cancelled`.
+- Hafta 1 izinli oturumunda ajan terminalde örnek veri, USD ve EUR, bir piyasa olayı sonucunu verdi. ACP bitiş nedeni `end_turn`.
+- Hafta 1 izin reddi oturumunda dosya okuma çağrısı durdu. ACP bitiş nedeni `cancelled`. Her iki özgün kayıt da [özel yerel arşivde](#tarihsel-kayıt-ve-bom-temizliği) korunuyor.
 
 Adaptör 2.13.0, başarılı oturumun sonucundan sonra arka plandaki komut listesini yayımlarken kapanış uyarısı verebilir. Düzeltilmiş yerel adaptörü derlemek ve Çekirdek'ten seçmek için [Issue #48 adaptör düzeltmesi](cekirdek-acp-issue-48.md#adaptör-düzeltmesi) adımlarını izleyin. Doğrulama için terminaldeki oturum sonucuna ve JSONL kaydına bakın.
 
@@ -124,12 +126,35 @@ Araç olaylarında `tur` geri gönderme numarasıdır, `arac_turu` ise adaptör�
 
 Yeni JSONL kayıtları yazılırken depo kökü göreli hale getirilir. Harici mutlak yollar, e-posta adresleri, bilinen anahtar biçimleri ve hassas ortam değerleri maskelenir. URL kullanıcı bilgisi, sorgusu ve parçası atılır. Bu işlem rol doğrulamasında kullanılan verileri veya JSONL dışındaki ajan çıktı dosyalarını etkilemez. Paylaşmadan önce komutları, stderr’i ve eklenecek çıktı dosyalarını gözden geçir.
 
-### Tarihsel kayıt ve BOM temizliği planı
+### Tarihsel kayıt ve BOM temizliği
 
-1. Takip edilen eski JSONL kayıtlarıyla BOM içeren metinlerin yol, bulgu türü ve SHA-256 envanterini çıkar. Özet rapora kişisel yol veya hassas değer yazma. Kayıtları işleyen araç ve bağlantıları listele.
-2. Tarihsel JSONL için özgün kaydı ve özetini koru. Paylaşılabilir bir sürüm gerekiyorsa ayrı dizinde, kaynağını ve kendi SHA-256 özetini taşıyan maskelenmiş bir kopya öner. Kopyanın ayrıştırıldığını ve izin, çıktı özeti ve kapanış ilişkilerini koruduğunu doğrula. Eski commit’lerde yayımlanmış yollar bu kopyayla temizlenmiş sayılmaz.
-3. BOM için metinleri tüketen uygulamaları kontrol et. Özellikle CSV’nin Excel veya başka bir tüketicide UTF-8 BOM’a ihtiyaç duyup duymadığını belgeleyerek kapsamı belirle. Onaylanmış dosyalarda yalnızca baştaki üç BOM baytının kaldırılmasını ve Türkçe karakterlerin, satır sonlarının, CSV başlıklarının ve testlerin korunmasını doğrula.
-4. Envanteri ve önerilen dosya listesini ekip onayına sun. Özgün kayıtları değiştirme, silme veya Git geçmişini yeniden yazma için ayrı onay gerekir. Bu teslimde tarihsel kayıt ve BOM temizliği plan aşamasında kalır.
+Mutlak makine yolları içeren aşağıdaki on JSONL kaydı güncel teslim ağacından çıkarıldı. Özgün baytlar ve `sha256.json` envanteri proje dışındaki kullanıcıya özel yerel arşivde tutuluyor. Kaynak ve yedek SHA-256 değerleri kaldırmadan önce eşleşti. Duyuru 14’ün on iki özgün kanıtı teslim ağacında korunuyor.
+
+[#57](https://github.com/MAKU-VBA-GBT-II/group-c/issues/57) kapsamındaki on metin dosyasından BOM kaldırıldı. CSV satırları ve başlıkları korundu. Veri üreticisi yeni CSV’leri BOM’suz UTF-8 olarak yazar. Excel’de içe aktarırken UTF-8 seç.
+
+[#57’deki altı kayıt](https://github.com/MAKU-VBA-GBT-II/group-c/issues/57):
+
+- `logs/yerel-issue48-core-20261207T1955430642656Z.jsonl`
+- `logs/yerel-issue48-core-traced-20261207T1958389668889Z.jsonl`
+- `logs/yerel-issue48-probe-0-20261207T1956388428679Z.jsonl`
+- `runs/20261206T205132739604Z-b8cbb6fb/oturum.jsonl`
+- `runs/20261207T181039245438Z-1d0b630e/oturum.jsonl`
+- `runs/20261207T181644148836Z-304e8e92/oturum.jsonl`
+
+Windows biçimleri de tarandığında bulunan dört ek kayıt:
+
+- `logs/acp-hafta1-onay.jsonl`
+- `logs/acp-hafta1-red.jsonl`
+- `logs/yerel-20261206T203104395602Z.jsonl`
+- `runs/20261206T143606213805Z-3f299f31/oturum.jsonl`
+
+`22c4b61` commit’indeki ayrı #48 kanıtı güncel teslim ağacında yer almıyor. Güncel ağaçtan kayıt çıkarmak geçmişte yayımlanmış kopyaları temizlemez.
+
+### Ajan 3 tam hesaplama denetimi
+
+Çekirdek, Ajan 3 komutunun desteklediği seçenekleri zinciri açarken kontrol eder. [PR #55](https://github.com/MAKU-VBA-GBT-II/group-c/pull/55) ile gelen sözleşme mevcutsa aynı turdaki Ajan 2 analizi, banka CSV’si ve Ajan 2’nin kullandığı özgün Ajan 1 JSON’u Ajan 3’e iletilir. Çekirdek, özgün piyasa dosyasının SHA-256 özetini çağrıdan önce ve sonra kontrol eder. Varsayılan canlı zincirde tüm CSV işlendiğinden `--tam-csv` kullanılır.
+
+Ajan 2 ve Ajan 3 için etkin değerler `--tutar-esigi 500000`, `--medyan-carpani 3`, `--kur-degisim-orani 0.02` ve `--azami-yas-gun 7`. Çekirdek izinli komutta bu değerleri kontrol eder. Bu canlı zincir tarihsel çalışma modu açmaz. Eski Ajan 3 sürümünde temel denetim çalışır ve bu kapsam oturum kaydında görünür. Tam %2 sınırındaki ortak karşılaştırma kararı [#54](https://github.com/MAKU-VBA-GBT-II/group-c/issues/54) kapsamındadır.
 
 [#48](https://github.com/MAKU-VBA-GBT-II/group-c/issues/48) için mevcut hafta 2 kaydında üç ajan da `end_turn` döndürdü. Her üç `AppServerUnavailableError` iletisi kapanış aşamasında kaydedildi ve her adaptör süreci kod 0 ile kapandı. İstemci, yanıt öncesi bağlantı kaybını ve `end_turn` sonrası sıfır dışı çıkışı veya zaman aşımını hata olarak işler. Adaptör uyarısının kendisi açık takip konusudur.
 

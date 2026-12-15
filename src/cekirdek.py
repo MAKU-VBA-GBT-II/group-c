@@ -350,9 +350,9 @@ def main():
         acp_araci = komut[2] if komut[:2] == ["npx", "-y"] and len(komut) == 3 else komut[0]
         if args.zincir:
             if __package__:
-                from .cekirdek_zincir import BETIKLER, zinciri_calistir
+                from .cekirdek_zincir import BETIKLER, TAM_DENETIM_SECENEKLERI, zinciri_calistir
             else:
-                from cekirdek_zincir import BETIKLER, zinciri_calistir
+                from cekirdek_zincir import BETIKLER, TAM_DENETIM_SECENEKLERI, zinciri_calistir
 
             is_metni = args.gorev if args.gorev is not None else input("İş: ")
             if not is_metni.strip():
@@ -368,10 +368,26 @@ def main():
                 olay_yaz(kayit, olay, ortam=ortam, **alanlar)
 
             python = venv_python()
-            python_komutu = "./" + python.relative_to(KOK).as_posix() if python.is_file() else sys.executable
+            if python.is_file():
+                python_komutu = "./" + python.relative_to(KOK).as_posix()
+            else:
+                python = Path(sys.executable)
+                python_komutu = sys.executable
+            yardim = subprocess.run([str(python), "-B", BETIKLER["ajan3"], "--help"],
+                                     cwd=KOK, env=ortam, capture_output=True, encoding="utf-8",
+                                     timeout=15)
+            if yardim.returncode:
+                raise RuntimeError("Ajan 3 komut seçenekleri doğrulanamadı.")
+            secenekler = set(yardim.stdout.replace("[", " ").replace("]", " ").split())
+            tam_denetim = TAM_DENETIM_SECENEKLERI <= secenekler
+            if not tam_denetim:
+                if (TAM_DENETIM_SECENEKLERI - {"--azami-yas-gun"}) & secenekler:
+                    raise RuntimeError("Ajan 3 tam denetim komut sözleşmesi eksik.")
+                print("Ajan 3 temel denetim modunda. Bağımsız tam hesaplama için PR #55 sürümü gerekli.",
+                      flush=True)
             return zinciri_calistir(KOK, is_metni.strip(), ajan_calistir, kayda_yaz,
                                     denetim_red_demosu=args.denetim_red_demosu,
-                                    python_komutu=python_komutu)
+                                    python_komutu=python_komutu, tam_denetim=tam_denetim)
 
         kayit_yolu.parent.mkdir(parents=True, exist_ok=True)
         with kayit_yolu.open("x", encoding="utf-8") as kayit:
@@ -380,7 +396,7 @@ def main():
                 DEMO_GOREVI if args.gorev is None else args.gorev
             )
             acp_calistir(program, komut[1:], ortam, kayit, istem, {"acp_araci": acp_araci})
-    except (OSError, ValueError, RuntimeError, KeyError, EOFError) as hata:
+    except (OSError, ValueError, RuntimeError, KeyError, EOFError, subprocess.TimeoutExpired) as hata:
         print(f"Hata: {hata}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:

@@ -1,4 +1,4 @@
-﻿# Hafta 03 Proje İlerleme Raporu
+# Hafta 03 Proje İlerleme Raporu
 
 **Tarih:** 27 Ekim 2026  
 **Hazırlayan:** Rüveyda Başboğa (PM)  
