@@ -154,7 +154,11 @@ def audit(payload, bank, bank_path, max_age, *, market=None, limits=(None, None,
             raise InvalidInput("$.veri_turu", "Analiz veri türü özgün piyasa girdisiyle uyuşmuyor.")
     histories = defaultdict(list)
     for bank_time, _, bank_row in bank.values():
-        if customer := bank_row.get("musteri_id"):
+        customer = bank_row.get("musteri_id")
+        if not customer or not customer.strip():
+            if complete or (fixed_limit is not None and multiplier is not None):
+                raise ValueError("Banka CSV'si geçersiz: musteri_id boş olamaz.")
+        else:
             histories[customer].append((bank_time, Decimal(bank_row["islem_tutari_try"])))
     seen = set()
     decisions = []
@@ -229,7 +233,7 @@ def audit(payload, bank, bank_path, max_age, *, market=None, limits=(None, None,
                         f"{path}.gerekce", "Kur değişimi sinyali özgün kurlarla yeniden hesaplanan Ajan 2 sonucuyla uyuşmuyor.",
                     )
         customer = bank_row.get("musteri_id")
-        history = [value for time, value in histories[customer] if time < bank_time] if customer else None
+        history = [value for time, value in histories[customer] if time < bank_time] if customer in histories else None
         verify_threshold(row, path, bank_row, history, fixed_limit, multiplier, checks)
         label = LABELS[outcome]
         decisions.append({

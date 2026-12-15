@@ -9,12 +9,14 @@ from contextlib import redirect_stderr
 from datetime import timedelta
 from decimal import Decimal
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+from ajan2_analiz import analyse
 import ajan3_denetim as denetim
 
 
@@ -244,6 +246,59 @@ class AuditTests(unittest.TestCase):
         del self.files[self.response]
         self.calculation_args = ("--tutar-esigi", "500000", "--medyan-carpani", "3")
         self.assert_red("$.islemler[0].analiz_sonucu")
+
+    def customer_audit(self, customer, *, complete=True, thresholds=True, tamper=False):
+        with TemporaryDirectory() as directory:
+            bank = Path(directory) / "banka.csv"
+            bank.write_text(
+                "islem_id,tarih,islem_saati,doviz_cinsi,musteri_id,islem_tutari_try\n"
+                f"T1,2026-10-16,12:00:00,TRY,{customer},600000\n", encoding="utf-8",
+            )
+            data = analyse(bank, ("ornek", {}, []), 500000, 3, 0.02)
+            row = data["islemler"][0]
+            self.assertEqual(row["analiz_sonucu"], "inceleme_gerekli")
+            if tamper:
+                row.update(analiz_sonucu="piyasa_ile_uyumlu", gerekce="Esik alti")
+            source = self.directory / "analiz.json"
+            market = self.directory / "piyasa.json"
+            self.files[source] = json.dumps(data)
+            self.files[market] = json.dumps({"veri_turu": "ornek", "kurlar": [], "piyasa_olaylari": []})
+            args = ["--banka", str(bank), "--piyasa", str(market)]
+            if complete:
+                args.append("--tam-csv")
+            if thresholds:
+                args.extend(["--tutar-esigi", "500000", "--medyan-carpani", "3", "--kur-degisim-orani", "0.02"])
+            return self.run_audit(source, *args)
+
+    def test_bos_musteri_yanlis_onayi_engeller(self):
+        result = self.customer_audit("", tamper=True)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("musteri_id", result.stderr)
+        self.assertNotIn(self.response, self.files)
+        self.assertNotIn(self.report, self.files)
+
+    def test_bosluk_musteri_tam_csv_ve_esik_denetiminde_gecersiz(self):
+        for complete, thresholds in ((True, False), (False, True)):
+            with self.subTest(complete=complete):
+                self.files.clear()
+                result = self.customer_audit("   ", complete=complete, thresholds=thresholds)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn("musteri_id", result.stderr)
+                self.assertNotIn(self.response, self.files)
+                self.assertNotIn(self.report, self.files)
+
+    def test_gecerli_musteri_gecmissiz_sabit_esik(self):
+        result = self.customer_audit("M1")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        checks = self.output(self.report)["islemler"][0]["hesaplama_denetimi"]
+        self.assertEqual(checks["islem_esigi_try"], "500000")
+        self.assertEqual(checks["onceki_islem_sayisi"], 0)
+
+    def test_kismi_denetim_bos_musteri_sinirini_bildirir(self):
+        result = self.customer_audit("", complete=False, thresholds=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        checks = self.output(self.report)["islemler"][0]["hesaplama_denetimi"]
+        self.assertIn("islem_esigi_durumu", checks)
 
     def test_medyan_gecmisi_ve_esik_sinirlari(self):
         path = (ROOT / "data/banka-islemleri.csv").resolve()
