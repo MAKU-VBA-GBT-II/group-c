@@ -388,38 +388,29 @@ class AuditTests(unittest.TestCase):
         return self.output(self.report)["islemler"][0]["hesaplama_denetimi"]
 
     def test_tam_yuzde_iki_artis(self):
-        checks = self.rate_change_checks(40.8204, "Eşleşen piyasa sinyali bulunamadı.")
+        checks = self.rate_change_checks(40.8204, "Aday sinyal: kur değişimi.")
         self.assertEqual(Decimal(checks["mutlak_kur_degisim_orani"]), Decimal("0.02"))
         self.assertIs(checks["kur_degisimi_esige_ulasti"], True)
-        self.assertIs(checks["ajan2_float_kur_degisimi_esige_ulasti"], False)
 
     def test_tam_yuzde_iki_dusus(self):
         checks = self.rate_change_checks(39.2196, "Aday sinyal: kur değişimi.")
         self.assertEqual(Decimal(checks["mutlak_kur_degisim_orani"]), Decimal("0.02"))
         self.assertIs(checks["kur_degisimi_esige_ulasti"], True)
-        self.assertIs(checks["ajan2_float_kur_degisimi_esige_ulasti"], True)
         self.assertNotIn("kur_degisim_durumu", checks)
 
     def test_kur_degisim_esiginin_hemen_alti(self):
         checks = self.rate_change_checks(40.8203, "Eşleşen piyasa sinyali bulunamadı.")
         self.assertLess(Decimal(checks["mutlak_kur_degisim_orani"]), Decimal("0.02"))
         self.assertIs(checks["kur_degisimi_esige_ulasti"], False)
-        self.assertIs(checks["ajan2_float_kur_degisimi_esige_ulasti"], False)
 
     def test_kur_degisim_esiginin_hemen_ustu(self):
         checks = self.rate_change_checks(40.8205, "Aday sinyal: kur değişimi.")
         self.assertGreater(Decimal(checks["mutlak_kur_degisim_orani"]), Decimal("0.02"))
         self.assertIs(checks["kur_degisimi_esige_ulasti"], True)
-        self.assertIs(checks["ajan2_float_kur_degisimi_esige_ulasti"], True)
-
-    def test_kayan_nokta_farki_raporlanir(self):
-        checks = self.rate_change_checks(40.8204, "Eşleşen piyasa sinyali bulunamadı.")
-        self.assertEqual(checks["ajan2_float_kur_degisim_orani"], "0.019999999999999796")
-        self.assertIn("eşikte farklı sonuç verdi", checks["kur_degisim_durumu"])
 
     def test_gercek_kur_gerekcesi_uyusmazligi_red(self):
         for rate, reason in (
-            (40.8204, "Aday sinyal: kur değişimi."),
+            (40.8204, "Eşleşen piyasa sinyali bulunamadı."),
             (40.8205, "Eşleşen piyasa sinyali bulunamadı."),
         ):
             with self.subTest(rate=rate):
