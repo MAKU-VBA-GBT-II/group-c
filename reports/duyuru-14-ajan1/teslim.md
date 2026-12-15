@@ -7,7 +7,10 @@
 İlk denemede ağ izni engellendi. İzinli tekrar 21.37’de tamamlandı.
 [Özgün JSON](ajan1-t0.json) içinde [15 Aralık TCMB bülteninden](https://www.tcmb.gov.tr/kurlar/202612/15122026.xml)
 USD için 51,1632 TRY ve EUR için 54,9301 TRY alış kuru var. İki kaydın da yayın saati 15.30 (+03.00).
-Olay dizisi boş. JSON’un SHA-256 özeti `02173c46f6a29015e904fc2e7af39c89c7da2b484dd0c904a89897461697ad68`.
+Olay dizisi boş. Bayt karşılaştırmasında yalnız satır sonları değişti. SHA-256 özetleri aşağıda.
+
+- Windows (CRLF) `02173c46f6a29015e904fc2e7af39c89c7da2b484dd0c904a89897461697ad68`
+- Git (LF) `ac90e5236c774dc3cc6e5d8aff73ac0518449f82a89ed6d254d411bf9a10d948`
 
 Komut satırından yürütülen provada 500 sentetik işlemin her biri için referans kurun varlığını işlem saatiyle karşılaştırdım.
 15.30 öncesindeki 241 işlemde referans boştu. 15.30 ve sonrasındaki 259 işlemde kur vardı.
