@@ -1,0 +1,60 @@
+{
+  "veri_turu": "canli",
+  "yorum": "İnceleme etiketi takip gerektirir. Piyasa olayının zamansal yakınlığı nedensellik kanıtı oluşturmaz.",
+  "islemler": [
+    {
+      "islem_id": "DEMO-1",
+      "islem_zamani": "2026-12-10T15:30:00+03:00",
+      "doviz_cinsi": "USD",
+      "tutar_try": {
+        "deger": 5100.35,
+        "kaynak": "runs/20261210T151954794105Z-c8afdf2b/sentetik-demo-banka-t0.csv",
+        "uretim_zamani": "2026-12-10T15:30:00+03:00"
+      },
+      "referans_kur": {
+        "deger": 51.0035,
+        "kaynak": "https://www.tcmb.gov.tr/kurlar/202612/10122026.xml",
+        "uretim_zamani": "2026-12-10T15:30:00+03:00"
+      },
+      "eslesen_olaylar": [],
+      "analiz_sonucu": "piyasa_ile_uyumlu",
+      "denetim_etiketi": "piyasa_ile_uyumlu",
+      "denetim_gerekcesi": "Banka kaydı doğrulandı ve varsa referans kur işlem anında yayımlanmıştı.",
+      "gerekce": "İşlem tutarı sabit eşiğe ulaşmadı.",
+      "hesaplama_denetimi": {
+        "onceki_islem_sayisi": 0,
+        "gecmis_medyan_try": null
+      }
+    },
+    {
+      "islem_id": "DEMO-2",
+      "islem_zamani": "2026-12-10T15:30:00+03:00",
+      "doviz_cinsi": "EUR",
+      "tutar_try": {
+        "deger": 5542.55,
+        "kaynak": "runs/20261210T151954794105Z-c8afdf2b/sentetik-demo-banka-t0.csv",
+        "uretim_zamani": "2026-12-10T15:30:00+03:00"
+      },
+      "referans_kur": {
+        "deger": 55.4255,
+        "kaynak": "https://www.tcmb.gov.tr/kurlar/202612/10122026.xml",
+        "uretim_zamani": "2026-12-10T15:30:00+03:00"
+      },
+      "eslesen_olaylar": [],
+      "analiz_sonucu": "piyasa_ile_uyumlu",
+      "denetim_etiketi": "piyasa_ile_uyumlu",
+      "denetim_gerekcesi": "Banka kaydı doğrulandı ve varsa referans kur işlem anında yayımlanmıştı.",
+      "gerekce": "İşlem tutarı sabit eşiğe ulaşmadı.",
+      "hesaplama_denetimi": {
+        "onceki_islem_sayisi": 0,
+        "gecmis_medyan_try": null
+      }
+    }
+  ],
+  "hesaplama_sinirlari": [
+    "Özgün piyasa girdisi yok. Referans kur, önceki kur, oran ve piyasa kaynakları bağımsız doğrulanamadı.",
+    "Koşunun tutar eşiği veya medyan çarpanı yok. İşlem eşiği ve eşik kararı doğrulanamadı.",
+    "Koşunun kur değişimi eşiği yok. Kur sinyali doğrulanamadı.",
+    "Tam CSV kapsamı belirtilmedi. Eksik işlem kontrolü yapılmadı."
+  ]
+}

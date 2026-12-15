@@ -15,10 +15,13 @@ Ajan 2 analizini denetim için kabul et veya ilk sorunlu alanı gerekçesiyle Aj
 2. Python betiğini çalıştır. Betik zorunlu alanları, JSON türlerini, benzersiz anahtarları, en az bir işlem bulunduğunu, işlem kimliğini, döviz cinsini ve TRY tutarını kontrol eder. Tutarın kaynağı ve zamanı banka kaydıyla eşleşmelidir.
 3. Kur bülteni işlem anına kadar, aday olaylar ise işlemden önce yayımlanmış olmalıdır. Canlı piyasa kaynakları için İstanbul takviminde varsayılan azami yaş yedi gündür. Tarihsel örnekler bu takvim sınırından muaftır.
 4. Çıkış kodu 2 ve red zarfı varsa zarfı Ajan 2'ye iletilecek çıktı olarak sakla. Çıkış kodu 1 ise yerel dosya veya yazma hatasını incele. Onay ile tamamlanan çalıştırmada betik işleme adımını da yürütür.
+5. Tam hesaplama denetimi için aynı koşunun banka CSV'sini ve Ajan 2'nin kullandığı özgün piyasa JSON'unu ver. Ajan 2 komutundan etkin tutar eşiğini, medyan çarpanını ve kur değişim eşiğini doğrula. Ajan 2 tüm CSV'yi işlediyse `--tam-csv` kullan.
+
+Eski ACP ve Çekirdek çağrıları ek argüman gerektirmez. Piyasa dosyası veya koşu parametreleri sağlanmadığında denetim eldeki kontrolleri uygular ve kapsamadığı hesaplamaları raporda belirtir. Piyasa dosyası açıkça verilmiş ancak okunamıyor veya geçersizse çıkış kodu 1 döner. Bu yerel girdi hatasında Ajan 2'ye red gönderilmez.
 
 ## Kullanılan dosyalar
 
-`docs/mesaj-bicimi.md`, `data/banka-islemleri.csv`, `data/ornek-ajan2.json`, `data/ajan2-analiz.json`, `data/ajan3-bozuk-girdi.json`, `src/ajan3_denetim.py`.
+`docs/mesaj-bicimi.md`, `data/banka-islemleri.csv`, `data/ornek-ajan1.json`, `data/ornek-ajan2.json`, `data/ajan2-analiz.json`, `data/ajan3-bozuk-girdi.json`, `src/ajan3_denetim.py`.
 
 ## Çalıştırma
 

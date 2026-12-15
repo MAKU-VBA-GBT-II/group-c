@@ -1,0 +1,24 @@
+{
+  "veri_turu": "canli",
+  "kurlar": [
+    {
+      "tarih": "2026-12-10",
+      "doviz_cinsi": "USD",
+      "alis_kuru_try": {
+        "deger": 51.0035,
+        "kaynak": "https://www.tcmb.gov.tr/kurlar/202612/10122026.xml",
+        "uretim_zamani": "2026-12-10T15:30:00+03:00"
+      }
+    },
+    {
+      "tarih": "2026-12-10",
+      "doviz_cinsi": "EUR",
+      "alis_kuru_try": {
+        "deger": 55.4255,
+        "kaynak": "https://www.tcmb.gov.tr/kurlar/202612/10122026.xml",
+        "uretim_zamani": "2026-12-10T15:30:00+03:00"
+      }
+    }
+  ],
+  "piyasa_olaylari": []
+}
