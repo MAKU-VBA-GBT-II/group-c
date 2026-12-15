@@ -115,18 +115,8 @@ def verify_market(row, path, moment, rates, events, change_limit, checks):
         checks["kur_degisim_durumu"] = "Oran hesaplandı, koşunun oran eşiği sağlanmadı."
         return None
     decimal_signal = difference >= base * change_limit
-    # Ajan 2 JSON sayılarını kullanır ve koşunun oran eşiğini float olarak okur.
-    upstream_ratio = abs(expected["deger"] / previous["deger"] - 1)
-    upstream_signal = upstream_ratio >= float(change_limit)
     checks["kur_degisimi_esige_ulasti"] = decimal_signal
-    checks["ajan2_float_kur_degisim_orani"] = repr(upstream_ratio)
-    checks["ajan2_float_kur_degisimi_esige_ulasti"] = upstream_signal
-    if decimal_signal != upstream_signal:
-        checks["kur_degisim_durumu"] = (
-            "Ondalık ve Ajan 2 kayan nokta karşılaştırmaları eşikte farklı sonuç verdi. "
-            "Ondalık sonuç raporlandı, Ajan 2 gerekçesi kendi karşılaştırmasına göre denetlendi."
-        )
-    return upstream_signal
+    return decimal_signal
 
 
 def verify_threshold(row, path, bank_row, history, fixed_limit, multiplier, checks):

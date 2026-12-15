@@ -152,6 +152,11 @@ def classify(anomaly, basis, currency, reference, market_move, events):
     return "piyasa_ile_uyumlu", f"İşlem tutarı {basis} ulaşmadı."
 
 
+def rate_signal(current, previous, threshold):
+    base = Decimal(str(previous))
+    return abs(Decimal(str(current)) - base) >= base * Decimal(str(threshold))
+
+
 def analyse(bank_path, market, threshold, multiplier, rate_threshold):
     kind, rates, events = market
     threshold = Decimal(str(threshold))
@@ -174,7 +179,7 @@ def analyse(bank_path, market, threshold, multiplier, rate_threshold):
         ]
         market_move = bool(
             reference and previous
-            and abs(reference["deger"] / max(previous)[1] - 1) >= rate_threshold
+            and rate_signal(reference["deger"], max(previous)[1], rate_threshold)
         )
         candidates = [event for time, event in events if moment - timedelta(hours=24) <= time < moment]
         outcome, reason = classify(exact_amount >= limit, basis, currency, reference, market_move, candidates)
