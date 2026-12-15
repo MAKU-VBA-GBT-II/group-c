@@ -40,6 +40,7 @@ class MedianTests(unittest.TestCase):
                     payload = json.loads(json.dumps(medyan_provasi(path, amount)))
                     bank = {r["islem_id"]: (t, v, r) for t, v, r in audit.load_transactions(path)}
                     limits = (Decimal("500000"), Decimal("3"), Decimal("0.02"))
-                    report = audit.audit(payload, bank, path, 7, limits=limits, complete=True)
+                    # CLI gibi kısa adları ve sembolik bağlantıları çöz.
+                    report = audit.audit(payload, bank, path.resolve(), 7, limits=limits, complete=True)
                     checks = report["islemler"][-1]["hesaplama_denetimi"]
                     self.assertEqual(Decimal(checks["islem_esigi_try"]), Decimal("510000.30"))

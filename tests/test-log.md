@@ -77,5 +77,6 @@ Kanıt: skills/ajan2-teslim/SKILL.md becerisini kullanarak Codex ACP ve Python i
 |---|---|---|---|---|---|
 | 2026-12-16 | FINAL-01 · Yerel entegrasyon | Tüm testler geçer | 84/84 geçti | Başarılı | Windows, main e821544, #58 b757bd7, #61 f3d4f88 ve #56 94844c7 |
 | 2026-12-16 | FINAL-02 · Kanıt bütünlüğü | Çekirdek kanıtları korunur | 12/12 SHA-256 özeti eşleşti | Başarılı | evidence/duyuru-14 altındaki Git dosyaları 94844c7 ile karşılaştırıldı. |
+| 2026-12-16 | FINAL-03 · [İlk CI](https://github.com/MAKU-VBA-GBT-II/group-c/actions/runs/49646439219) | Üç sistemde tam CSV denetimi geçer | Ubuntu geçti. macOS ve Windows üç medyan örneğinde CSV kaynak yolunu eşleştiremedi. | Başarısız | Test artık CLI ile aynı şekilde dosya yolunu çözüyor. |
 
 Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python ve Git ile ürettim.
