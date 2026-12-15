@@ -2,6 +2,8 @@
 
 15 Aralık 2026 · Windows · Python 3.13.7
 
+[`219dda3` sürümünde tekrar çalıştırılan 80 testin sonuçları](testler-80.txt) · 80 başarılı, 0 atlandı. Bu dal yalnızca birleşim provasını belgeler. Final teslimi için ana daldaki koşuyu esas alın.
+
 Yerel prova sırası `main@2dc7486` → #60 `aa2b00f` → #55 `1e2dceb` → #58 `4382b2e` → #59 `d67dd5e` → #56 `94844c7`. #56 eklenirken yalnızca [test günlüğü](../../tests/test-log.md) çakıştı. Ajan 2 temiz klon kaydı ve #56 tablosu birlikte korundu. Bu sıra kullanılırsa son birleştirmede iki kaydı da saklayın.
 
 - `python -B -m unittest discover -s tests -v` ile 80/80 test geçti. Kuruş sınırı, tam %2 artış ve düşüş, geri gönderme ve tam CSV denetimi kapsamda.
