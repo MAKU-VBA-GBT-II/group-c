@@ -24,7 +24,11 @@ Kararı ortak sözleşme zarfıyla bildir ve başarılı denetimin nihai raporun
 
 ## Çalıştırma
 
-```powershell
+Depo kökünde etkin sanal ortamın `python` komutunu kullan. Ortam etkin değilse komutun başındaki `python` yerine Windows’ta `.venv/Scripts/python.exe`, macOS ve Linux’ta `.venv/bin/python` yaz.
+
+Zincirde yeniden denemeyi Çekirdek yönetir. Varsayılan iki geri gönderme hakkıyla ilk deneme tur 0, son deneme tur 2 olur. Üçüncü redde Çekirdek `tur_siniri` ile durur. Ajan 3 kendi başına yeniden deneme başlatmaz.
+
+```text
 python -B -m unittest discover -s tests -p test_ajan3_denetim.py -v
 ```
 

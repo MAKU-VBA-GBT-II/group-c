@@ -25,8 +25,8 @@ Eski ACP ve Çekirdek çağrıları ek argüman gerektirmez. Piyasa dosyası vey
 
 ## Çalıştırma
 
-Depo kökünde çalıştır. Yeni çıktı yolları kullan.
+Ajan 2’nin çalıştığı depo kökünden başlat. Göreli tutar kaynağı bu dizine göre çözülür. Yeni çıktı yolları kullan. Depo kökünde etkin sanal ortamın `python` komutunu kullan. Ortam etkin değilse komutun başındaki `python` yerine Windows’ta `.venv/Scripts/python.exe`, macOS ve Linux’ta `.venv/bin/python` yaz.
 
-```powershell
+```text
 python src/ajan3_denetim.py --girdi data/ajan3-bozuk-girdi.json --yanit red-deneme.json --rapor red-rapor-deneme.json
 ```

@@ -1,3 +1,37 @@
+# 15 Aralık 2026 — Ajan 3 final provası
+
+Windows 11 (26100), Python 3.13.7. Temiz `main` klonunda (`2dc7486`) başlatıcı ve matris yok. README kurulum adımları için ayrıca [#56](https://github.com/MAKU-VBA-GBT-II/group-c/pull/56) temiz klonu kullanıldı.
+
+| Sürüm | Deneme | Gözlem |
+|---|---|---|
+| #55 `1e2dceb` | `python -B -m unittest discover -s tests -p test_ajan3_denetim.py` | 30/30 geçti. |
+| #55 | Ajan 3 işleme becerisindeki tam CSV komutu, örnek piyasa, eşikler 500000 / 3 / 0.02 | Kod 0, 500 kayıt, 256 açıklanamayan işlem, 53 piyasa ile uyumlu, 191 yetersiz veri. `hesaplama_sinirlari` boş. |
+| #55 | Alma becerisindeki bozuk girdi, ayrı boş çıktı yolları | Kod 2, hedef `ajan2`, eksik `$.islemler[0].tutar_try.uretim_zamani`, rapor oluşmadı. |
+| #56 `94844c7` | İzole Python ile `python -B -m unittest discover -s tests -v` | 63/63 geçti. [CI](https://github.com/MAKU-VBA-GBT-II/group-c/actions/runs/49591591970) Windows, Ubuntu ve macOS için başarılı. Bu koşu final main kanıtı değildir. |
+| Geçici kaynak kopyası | #56 üzerine #58 (`4382b2e`) Ajan 3 kodu ve testleri, kur eşiği testi ve işlevi ile #60 (`aa2b00f`) Ajan 2 medyan kodu ve testi birlikte çalıştırıldı. | Sistem Python’uyla 80/80 geçti. Yerel deneme, birleştirilmiş commit yok. |
+
+Yerel `sahte-acp` ile iki pakette de normal zincir onaylandı. Kontrollü redde `$.islemler[0].analiz_sonucu` Ajan 2’ye döndü, aynı banka girdisiyle tur 1 raporu çıktı. Ayrı sınır testinde Ajan 2 üç kez Ajan 1’e red verdi, iki geri gönderme sonrası kod 2 ve raporsuz duruş doğrulandı. İzin reddinde çıkış 1 oldu.
+
+## Ekip kanıtlarının kontrolü
+
+#56 içindeki `evidence/duyuru-14` kayıtları 14 Aralık koşularına ait. Codex 17, Vibe 29 `tool_call` içeriyor. İkisinde de üç ajan, tur 0 onayı ve araç kimliği taşıyan dört çıktı var. Sekiz dosyanın SHA-256 özeti oturumla eşleşti. Codex kaydında dokuz becerinin adı geçiyor. Vibe’da Ajan 3 okuma yolları maskeli olduğundan üç beceri ayrı ayrı doğrulanamadı.
+
+#55’te iki eski `oturum-paylasim.jsonl` içinde Windows’a özgü mutlak komut yolları bulundu. Özgün kanıtları değiştirmeden koruyun. Final ağacına almadan önce bu kopyaların kapsamını ekipçe çözün. #55’in 28 değişen dosyasında yaygın anahtar kalıpları, e-posta, kullanıcı dizini ve BOM taramasında ek bulgu çıkmadı. Desen taraması tüm kişisel verileri dışlamaz.
+
+## Temiz Windows klonunda gerçek Codex ACP 2.16.0 (#56)
+
+İlk iki kurulum denemesi çakıştı. Birinde pip, diğerinde Chromium indirmesi kod 1 verdi. Aynı klonda bağlantı zaman aşımını geçici olarak `PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT=120000` yapıp `python baslat.py --sadece-kur` komutunu yeniden çalıştırdım. Kurulum tamamlandı. Sonraki kontrolde yeniden kurulum olmadan “Kurulum hazır.” alındı.
+
+```text
+python baslat.py --arac codex --zincir --gorev "TCMB USD ve EUR alış kurlarını sentetik banka işlemleriyle analiz edip denetle"
+```
+
+İlk koşuda (`20261215T175058466729Z-bf468f53`) TCMB bağlantısı sıfırlandı, Ajan 1 çıktısı oluşmadı, zincir kod 1 ile durdu. Aynı toplayıcının tekrar denemesi iki kur aldı. İkinci canlı zincir kod 0 ile bitti. [Özgün kayıt](../evidence/duyuru-14/ajan3-codex/oturumlar/20261215T175411626435Z-77b08563/oturum.jsonl) 11 araç çağrısı, üç izin kararı ve tur 0 onayı içeriyor. Üç adaptör kapanışında komut yayımlama uyarısı görüldü. Dört çıktının araç kimliği ve SHA-256 özeti doğrulandı. Altı dosya baytları korunarak kopyalandı. Oturum SHA-256 özeti `89e2ff7ed57e3caa4cf931366fb4e5c61c04684ab73dc6e25d7fc21cce18332b`.
+
+#56 temel denetim yaptı. Aynı canlı dosyalarla ayrı #55 CLI kontrolünde farklı çalışma dizini göreli kaynak eşleşmesini bozdu ve `$.islemler[0].tutar_try.kaynak` için red alındı. Ajan 2’nin çalıştığı klon kökünde aynı eşikler ve `--tam-csv` ile kod 0, iki uyumlu işlem doğrulandı. Önceki kur ve müşteri geçmişi bulunmadığından oran ve medyan hesaplanamadı. Yeni canlı geri gönderme yapılmadı. Vibe ve Claude için kullanılabilir yerel oturum doğrulanamadı.
+
+Kanıt: skills/ajan3-teslim/SKILL.md becerisini kullanarak Python unittest, PowerShell ve Codex ACP ile ürettim.
+
 # Çekirdek ve Arayüz test kaydı
 
 | Tarih | Test ID / Adı | Beklenen sonuç | Gerçekleşen sonuç | Durum | Notlar |
