@@ -1,3 +1,4 @@
 
 runs/** -text
 logs/*.jsonl -text
+evidence/duyuru-14/** -text whitespace=cr-at-eol

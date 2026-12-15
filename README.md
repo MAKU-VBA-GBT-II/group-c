@@ -2,6 +2,8 @@
 
 VBA II (Veri Bilimi ve Analitik) dersi kapsamındaki **veri şirketi simülasyonu** çalışma deposu.
 
+Ajan 1 TCMB piyasa verisini toplar. Ajan 2 bu veriyi sentetik banka işlemleriyle eşleştirir. Ajan 3 analizi denetler ve nihai rapor ya da gerekçeli red üretir. [Gerçek koşu örnekleri](docs/coklu-arac-testi.md)
+
 ## Şirket
 
 | Alan | Değer |
@@ -23,7 +25,13 @@ Kendi satırınızı başlangıç rolünüzle ekleyin. Lider `PM`'dir; diğer ü
 
 ## Klasör Yapısı
 
-Çekirdek ve Arayüz demosu için [ACP kurulum ve kullanım belgesine](docs/cekirdek-acp.md) bak.
+Python 3.10 veya üzeriyle depo kökünde `python baslat.py` çalıştır. Başlatıcı izole Python ortamını ve Chromium'u hazırlar, ardından ACP araç seçimini ve zincir görevini terminalde açar. Yalnızca kurulum için `python baslat.py --sadece-kur` kullan. [ACP kurulum ve kullanım kılavuzu](docs/cekirdek-acp.md)
+
+Depoyu klonla veya ZIP’i aç, ardından bu komutu depo kökünden çalıştır. Seçtiğin ACP aracında yerel oturumun hazır olmalı. Codex ve Claude profilleri Node.js ve `npx`, Vibe profili `vibe-acp` gerektirir. [Anahtarsız örnek yapılandırma](config.example.json)
+
+Hazır profiller **Mistral Vibe**, **Claude Code** ve **Codex**. Anahtarsız yerel zincir testleri ve ekip üyesinin temiz klasör provası için [test ve prova adımlarına](docs/cekirdek-acp.md#testler), gerçek adaptör koşuları için [karşılaştırma belgesine](docs/coklu-arac-testi.md) bak.
+
+Linux’ta `python3 baslat.py --sadece-kur` Chromium için eksik sistem paketleri bulunursa kurulum onayı ister. Onaydan sonra Playwright gerekli paketleri kurar ve Chromium’u yeniden açarak doğrular. macOS ve Windows aynı başlatıcıyla tarayıcı kurulumunu tamamlar.
 
 | Yol | Amaç |
 |---|---|

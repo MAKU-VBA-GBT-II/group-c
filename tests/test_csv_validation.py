@@ -11,6 +11,23 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class CsvValidationTests(unittest.TestCase):
+    def test_generator_writes_bom_free_csv(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'banka.csv'
+            result = subprocess.run(
+                [sys.executable, '-B', str(ROOT / 'src/banka_veri_uret.py'),
+                 '--kayit-sayisi', '10', '--cikti', str(path)],
+                cwd=tmp, capture_output=True, encoding='utf-8', errors='replace',
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse(path.read_bytes().startswith(b'\xef\xbb\xbf'))
+            with path.open(encoding='utf-8', newline='') as stream:
+                reader = csv.DictReader(stream)
+                self.assertEqual(reader.fieldnames[0], 'islem_id')
+                rows = list(reader)
+            self.assertEqual(len(rows), 10)
+            self.assertTrue(any(any(ord(ch) > 127 for ch in row['islem_turu']) for row in rows))
+
     def run_analysis(self, field=None, value=None, status=None):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
