@@ -1,4 +1,4 @@
-﻿islem_id,tarih,islem_saati,musteri_id,musteri_segmenti,islem_turu,doviz_cinsi,tutar,kur_degeri,islem_tutari_try,kanal,sehir,durum,islem_suresi_sn,islem_aciklamasi
+islem_id,tarih,islem_saati,musteri_id,musteri_segmenti,islem_turu,doviz_cinsi,tutar,kur_degeri,islem_tutari_try,kanal,sehir,durum,islem_suresi_sn,islem_aciklamasi
 1001,2026-10-16,12:42:31,10043,Bireysel,EFT,USD,14204.72,34.8467,494987.62,Şube,Antalya,Başarılı,544,Kira ödemesi
 1002,2026-10-07,18:27:22,10053,Bireysel,Döviz Satımı,USD,47609.06,34.5638,1645550.03,Mobil bankacılık,Antalya,Başarılı,101,Olağandışı döviz çıkışı
 1003,2026-11-16,13:51:55,10013,Ticari,Havale,USD,58362.07,34.2997,2001801.49,İnternet bankacılığı,İstanbul,Başarılı,32,Şirket içi hesap aktarımı

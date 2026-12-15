@@ -1,4 +1,4 @@
-﻿islem_id,tarih,musteri_id,islem_turu,tutar,kanal,sehir,durum,musteri_segmenti,islem_suresi_sn
+islem_id,tarih,musteri_id,islem_turu,tutar,kanal,sehir,durum,musteri_segmenti,islem_suresi_sn
 1009,2026-01-02,10022,EFT,19706.32,İnternet bankacılığı,Antalya,Başarılı,Bireysel,121
 1119,2026-01-02,10044,Kredi kartı borç ödeme,16977.51,ATM,Ankara,Başarılı,Ticari,280
 1182,2026-01-04,10044,Kredi kartı borç ödeme,10892.52,ATM,Ankara,Başarılı,Ticari,235
