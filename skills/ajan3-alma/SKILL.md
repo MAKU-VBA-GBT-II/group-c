@@ -19,6 +19,8 @@ Ajan 2 analizini denetim için kabul et veya ilk sorunlu alanı gerekçesiyle Aj
 
 Eski ACP ve Çekirdek çağrıları ek argüman gerektirmez. Piyasa dosyası veya koşu parametreleri sağlanmadığında denetim eldeki kontrolleri uygular ve kapsamadığı hesaplamaları raporda belirtir. Piyasa dosyası açıkça verilmiş ancak okunamıyor veya geçersizse çıkış kodu 1 döner. Bu yerel girdi hatasında Ajan 2'ye red gönderilmez.
 
+Çekirdek zincirinde bağımsız hesaplama denetimi desteklendiğinde, Ajan 2’nin kullandığı özgün piyasa dosyası `--piyasa` ile gelir. `--tutar-esigi`, `--medyan-carpani`, `--kur-degisim-orani` ve `--azami-yas-gun` değerlerini Çekirdek her iki role de aynı verir. Zincirin tüm sentetik CSV’yi işlediği koşuda `--tam-csv` kullanılır. [Çekirdek entegrasyonu](../../docs/cekirdek-acp.md#ajan-3-tam-hesaplama-denetimi)
+
 ## Kullanılan dosyalar
 
 `docs/mesaj-bicimi.md`, `data/banka-islemleri.csv`, `data/ornek-ajan1.json`, `data/ornek-ajan2.json`, `data/ajan2-analiz.json`, `data/ajan3-bozuk-girdi.json`, `src/ajan3_denetim.py`.

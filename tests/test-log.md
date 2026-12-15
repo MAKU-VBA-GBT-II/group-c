@@ -26,3 +26,11 @@ Windows 11 (26200), Python 3.13.7 ve Codex ACP 2.15.0 kullanıldı. [#56 sürüm
 Ayrı bir klasörde d4e2992 ile #55 ve #54 düzeltmesini içeren 127b0c4 birleştirilerek 69/69 test geçti. Canlı prova d4e2992 üzerinde yapıldı. [Eşik ve 500 işlem denetimi](../reports/duyuru-14-ajan2/teslim.md)
 
 Kanıt: skills/ajan2-teslim/SKILL.md becerisini kullanarak Codex ACP ve Python ile ürettim.
+
+| Tarih | Test ID / Adı | Beklenen sonuç | Gerçekleşen sonuç | Durum | Notlar |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-15 | ACP-14 — Bağımsız temiz klon | Ekip üyesi temiz klasörde kurulumu ve canlı zinciri tamamlar. | Hiranur’un Windows 11 ve Python 3.13.7 provasında 54/54 test ve gerçek Codex ACP zinciri geçti. | Başarılı | [PR #56 prova kaydı](https://github.com/MAKU-VBA-GBT-II/group-c/pull/56#issuecomment-7728702584), commit `d4e2992`. |
+| 2026-12-15 | ACP-14 — Üç işletim sistemi | Windows, macOS ve Linux işleri başarılı olur. | Üç iş de başarılı. | Başarılı | [GitHub Actions koşusu](https://github.com/MAKU-VBA-GBT-II/group-c/actions/runs/49360155035), commit `d4e2992`. Bu koşuda ayrı Linux sistem paketi adımı vardı. |
+| 2026-12-15 | ACP-57 — Kurulum ve denetim regresyonları | Linux paket kurulumu izin denetiminden geçer, tam hesaplama özgün girdiyi ve ortak eşikleri kullanır. | Windows izole ortamında 62/62 otomatik test ve `baslat.py --sadece-kur` geçti. | Başarılı | Yeni Linux sistem paketi davranışı taklitli regresyonlarla sınandı. Güncellenen GitHub matrisi bekliyor. |
+| 2026-12-15 | ACP-55 — Ayrı Ajan 3 sürümüyle entegrasyon | Normal zincir ve kontrollü red sonrası yeniden analiz tam denetim raporu üretir. | Geçici kopyada PR #55 Ajan 3 sürümüyle dört yerel ACP testi geçti. Tur 0 ve tur 1 raporlarında hesaplama denetimi doğrulandı. | Başarılı | Ajan 3 sürümü `1e2dceb`. Kaynak dalda ajan betiği değişmedi. |
+| 2026-12-15 | ACP-57 — CSV kodlaması ve teslim taraması | Yeni CSV BOM’suz olmaya devam eder, tarihsel yollar teslim ağacında kalmaz ve özgün final kanıtları korunur. | Windows izole ortamında 63/63 test geçti. İki üreticinin 500 satırlık çıktıları önceki BOM dışında bayt düzeyinde eşleşti. Teslimdeki 12 kanıtın SHA-256 değerleri değişmedi. | Başarılı | 10 tarihsel JSONL doğrulanmış özel yedekleri alındıktan sonra güncel ağaçtan çıkarıldı. |
