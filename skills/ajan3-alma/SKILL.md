@@ -16,6 +16,7 @@ Ajan 2 analizini denetim için kabul et veya ilk sorunlu alanı gerekçesiyle Aj
 3. Kur bülteni işlem anına kadar, aday olaylar ise işlemden önce yayımlanmış olmalıdır. Canlı piyasa kaynakları için İstanbul takviminde varsayılan azami yaş yedi gündür. Tarihsel örnekler bu takvim sınırından muaftır.
 4. Çıkış kodu 2 ve red zarfı varsa zarfı Ajan 2'ye iletilecek çıktı olarak sakla. Çıkış kodu 1 ise yerel dosya veya yazma hatasını incele. Onay ile tamamlanan çalıştırmada betik işleme adımını da yürütür.
 5. Tam hesaplama denetimi için aynı koşunun banka CSV'sini ve Ajan 2'nin kullandığı özgün piyasa JSON'unu ver. Ajan 2 komutundan etkin tutar eşiğini, medyan çarpanını ve kur değişim eşiğini doğrula. Ajan 2 tüm CSV'yi işlediyse `--tam-csv` kullan.
+6. Tam CSV denetiminde veya tutar eşiği ve medyan çarpanı birlikte verildiğinde her banka kaydında `musteri_id` bulunmalıdır. Boş ya da yalnızca boşluk içeren kimlik yerel girdi hatasıdır. Çıkış kodu 1 olur, yanıt ve rapor üretilmez.
 
 Eski ACP ve Çekirdek çağrıları ek argüman gerektirmez. Piyasa dosyası veya koşu parametreleri sağlanmadığında denetim eldeki kontrolleri uygular ve kapsamadığı hesaplamaları raporda belirtir. Piyasa dosyası açıkça verilmiş ancak okunamıyor veya geçersizse çıkış kodu 1 döner. Bu yerel girdi hatasında Ajan 2'ye red gönderilmez.
 
