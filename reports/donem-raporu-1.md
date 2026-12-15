@@ -1,4 +1,4 @@
-﻿# Dönem Raporu 1 (Group C)
+# Dönem Raporu 1 (Group C)
 
 **Tarih:** 2026-11-08
 **Raporlayan (PM):** Rüveyda Başboğa

@@ -1,4 +1,4 @@
-﻿# PM Sprint Raporu Hazırlama Skill'i
+# PM Sprint Raporu Hazırlama Skill'i
 
 ## Ne İşe Yarar?
 Bu skill, haftalık sprint süreçlerini izlemek, ekip üyelerinin ilerlemelerini derlemek ve `reports/report-w03.md` formatında sprint raporu üretmek için kullanılır.
