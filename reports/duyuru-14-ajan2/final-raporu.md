@@ -4,11 +4,16 @@
 
 **Karar:** Birleşik aday testleri geçti. Final etiketi için önce incelemeler ve main doğrulaması tamamlanmalı. Kapsam, ekibin teslim kontrol listesi ve GitHub kayıtları üzerinden belirlendi.
 
-## Birleşim durumu
+## Son doğrulanan birleşim durumu
+
+16 Aralık akşamı GitHub bağlantısı kesildiği için bu tablo son başarılı kontrolleri gösteriyor. Birleştirmeden önce güncel onayları kontrol edin.
+
+[Ajan 2 doğrulaması](kontrol-16/sonuc.md) · [Release metni](release.md) · [Görevler ve prova](prova.md) · [Süreli çalışma](calisma.html)
 
 | İş | İnceleme sonucu | Sonraki adım |
 |---|---|---|
-| [#61](https://github.com/MAKU-VBA-GBT-II/group-c/pull/61#pullrequestreview-6375322625) | f3d4f88 onaylandı. Üç becerinin platform komutları ve üçüncü redde duruş kodla uyumlu. Altı kanıt dosyası ve test günlüğü incelendi. | #55 birleşti. Hedef hâlâ #55 dalı. main hedefinde farkı yeniden kontrol edin. |
+| [#61](https://github.com/MAKU-VBA-GBT-II/group-c/pull/61#pullrequestreview-6375322625) | Hedef main olarak değiştirildi. f3d4f88 için iki onay korundu. On dosyalık farkta çakışma görülmedi. | #58 sonrasında beceri yönergelerini ve test günlüğünü karşılaştırın. |
+| [#64](https://github.com/MAKU-VBA-GBT-II/group-c/pull/64) | #63 dalını hedefleyen PM taslağı. 1e859bb için [üç sistem geçti](https://github.com/MAKU-VBA-GBT-II/group-c/actions/runs/49849989785). | Yeni belgeler bu koşudan sonra eklendi. #63 sonuçlanınca main farkını ve son testleri kontrol edin. |
 | [#56](https://github.com/MAKU-VBA-GBT-II/group-c/pull/56) | 94844c7 için önceki değişiklik talebinden sonra onay var. [Üç sistemde 63 test](https://github.com/MAKU-VBA-GBT-II/group-c/actions/runs/49591591970) geçti. Başlatıcı, profil seçimi, kayıt maskeleme ve tam denetimde piyasa dosyası ile eşik aktarımı kontrol edildi. | Güncel main üzerinde tam CSV ve geri gönderme testlerini yeniden doğrulayın. |
 | [#58](https://github.com/MAKU-VBA-GBT-II/group-c/pull/58) | b757bd7 tam %2 sınırını iki yönde kapsıyor. Önceki inceleme değişiklik istemişti. | Yeniden onay alın ve birleşince #54 kapanışını kontrol edin. |
 | [#63](https://github.com/MAKU-VBA-GBT-II/group-c/pull/63) | main e821544 ile üç PR’ın birleşik adayı 32c8407. [Windows, macOS ve Ubuntu](https://github.com/MAKU-VBA-GBT-II/group-c/actions/runs/49647162141) ayrı ayrı 84/84. Windows’ta yerel tekrar da 84/84. | Taslak doğrulama dalı. Kaynak PR’lar birleşirken medyan testindeki yol düzeltmesini koruyun. |
