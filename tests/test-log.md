@@ -78,5 +78,11 @@ Kanıt: skills/ajan2-teslim/SKILL.md becerisini kullanarak Codex ACP ve Python i
 | 2026-12-16 | FINAL-01 · Yerel entegrasyon | Tüm testler geçer | 84/84 geçti | Başarılı | Windows, main e821544, #58 b757bd7, #61 f3d4f88 ve #56 94844c7 |
 | 2026-12-16 | FINAL-02 · Kanıt bütünlüğü | Çekirdek kanıtları korunur | 12/12 SHA-256 özeti eşleşti | Başarılı | evidence/duyuru-14 altındaki Git dosyaları 94844c7 ile karşılaştırıldı. |
 | 2026-12-16 | FINAL-03 · [İlk CI](https://github.com/MAKU-VBA-GBT-II/group-c/actions/runs/49646439219) | Üç sistemde tam CSV denetimi geçer | Ubuntu geçti. macOS ve Windows üç medyan örneğinde CSV kaynak yolunu eşleştiremedi. | Başarısız | Test artık CLI ile aynı şekilde dosya yolunu çözüyor. |
+| 2026-12-16 | PM14-01 · Regresyon | Tüm testler geçer | 84/84 | Başarılı | 32c8407 ve yerel PM düzeltmeleri, Windows Python 3.13.7, `python -B -m unittest discover -s tests` |
+| 2026-12-16 | PM14-02 · [Prova](../reports/duyuru-14-ajan2/demo.md) | Bozuk girdi reddedilir, örnek analiz eksiksizdir | Kod 2 ve eksik üretim zamanı, sonra kod 0 ve 500 benzersiz işlem | Başarılı | 500 tutarda kaynak ve zaman mevcut |
+| 2026-12-16 | PM14-03 · Arşiv | Üç oturumun çıktıları eşleşir | 12/12 SHA-256 | Başarılı | Git arşivindeki dosya baytları kullanıldı |
+| 2026-12-16 | PM14-04 · BOM | Dosya başlangıçlarında BOM bulunmaz | Adayda bir UTF-16 BOM bulundu | Başarısız | src/.gitkeep boş satır içeriyordu |
+| 2026-12-16 | PM14-05 · Tekrar | BOM kalmaz | 188 dosyada sıfır eşleşme | Başarılı | Boş yer tutucu sıfır bayta indirildi |
+| 2026-12-16 | PM14-06 · Ayarlar | İki yapılandırmada üç profil okunur | 6/6 | Başarılı | ayarlari_oku ile kontrol edildi |
 
 Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python ve Git ile ürettim.
