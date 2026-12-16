@@ -107,3 +107,20 @@ python src/ajan3_denetim.py --tam-csv --tutar-esigi 500000 --medyan-carpani 3 --
 Yeni canlı bültenle çalıştırırken CSV tarihlerini bülten tarihine göre değiştir.
 
 Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python unittest ve Playwright ile ürettim.
+
+## Ajan 1 — Temiz kurulum ve red sonrası canlı prova
+
+16 Aralık 2026, Windows, Python 3.13.7. Temiz klonda main e821544 sürümünde başlatıcı yoktu. Aynı klonda #63 sürümü 32c8407 seçildi. Hazır sanal ortam veya tarayıcı klasörü kopyalanmadı. Bu bir aday sürüm provasıdır.
+
+| Tarih | Test | Beklenen | Gerçekleşen | Durum | Not |
+|---|---|---|---|---|---|
+| 2026-12-16 | K1 | İzole kurulum ve ikinci açılış | İki çalıştırmada da kurulum hazır | Geçti | İlk indirme için PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT=120000 |
+| 2026-12-16 | K2 | Birim ve yerel ACP testleri | 84/84 | Geçti | python -m unittest discover -s tests -v |
+| 2026-12-16 | K3 | Örnek veriyi reddet, canlı veri topla | Kod 2, $.veri_turu, yeni turda USD ve EUR | Geçti | [Red](../reports/ajan1-prova-1612/temiz-kurulum/red-t0.json) ve [canlı çıktı](../reports/ajan1-prova-1612/temiz-kurulum/ajan1-t1.json) |
+| 2026-12-16 | K4 | 15.30 sınırında kur kullanılmaya başlanır | İki döviz için 15.29.59, 15.30.00, 15.30.01 doğru | Geçti | 6/6 |
+| 2026-12-16 | K5 | Tam CSV denetimi | 500/500, 241 boş ve 259 eşleşme | Geçti | [Onay](../reports/ajan1-prova-1612/temiz-kurulum/ajan3-t1.json) |
+| 2026-12-16 | K6 | Geçersiz yeniden toplama engellenir | Red dosyasının üzerine yazma ve onay zarfı kullanma kod 1 verdi | Geçti | Red dosyası korundu |
+
+Canlı aşama üç CLI ile yürütüldü. [Prova betiği](../reports/ajan1-prova-1612/prova.py) K3–K5 adımlarını çalıştırır. Gerçek ACP profiliyle yeni oturum yapılmadı.
+
+Kanıt: skills/ajan1-teslim/SKILL.md becerisini kullanarak Python ve Playwright ile ürettim.
