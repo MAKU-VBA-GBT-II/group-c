@@ -1,3 +1,37 @@
+# 15 Aralık 2026 — Ajan 3 final provası
+
+Windows 11 (26100), Python 3.13.7. Temiz `main` klonunda (`2dc7486`) başlatıcı ve matris yok. README kurulum adımları için ayrıca [#56](https://github.com/MAKU-VBA-GBT-II/group-c/pull/56) temiz klonu kullanıldı.
+
+| Sürüm | Deneme | Gözlem |
+|---|---|---|
+| #55 `1e2dceb` | `python -B -m unittest discover -s tests -p test_ajan3_denetim.py` | 30/30 geçti. |
+| #55 | Ajan 3 işleme becerisindeki tam CSV komutu, örnek piyasa, eşikler 500000 / 3 / 0.02 | Kod 0, 500 kayıt, 256 açıklanamayan işlem, 53 piyasa ile uyumlu, 191 yetersiz veri. `hesaplama_sinirlari` boş. |
+| #55 | Alma becerisindeki bozuk girdi, ayrı boş çıktı yolları | Kod 2, hedef `ajan2`, eksik `$.islemler[0].tutar_try.uretim_zamani`, rapor oluşmadı. |
+| #56 `94844c7` | İzole Python ile `python -B -m unittest discover -s tests -v` | 63/63 geçti. [CI](https://github.com/MAKU-VBA-GBT-II/group-c/actions/runs/49591591970) Windows, Ubuntu ve macOS için başarılı. Bu koşu final main kanıtı değildir. |
+| Geçici kaynak kopyası | #56 üzerine #58 (`4382b2e`) Ajan 3 kodu ve testleri, kur eşiği testi ve işlevi ile #60 (`aa2b00f`) Ajan 2 medyan kodu ve testi birlikte çalıştırıldı. | Sistem Python’uyla 80/80 geçti. Yerel deneme, birleştirilmiş commit yok. |
+
+Yerel `sahte-acp` ile iki pakette de normal zincir onaylandı. Kontrollü redde `$.islemler[0].analiz_sonucu` Ajan 2’ye döndü, aynı banka girdisiyle tur 1 raporu çıktı. Ayrı sınır testinde Ajan 2 üç kez Ajan 1’e red verdi, iki geri gönderme sonrası kod 2 ve raporsuz duruş doğrulandı. İzin reddinde çıkış 1 oldu.
+
+## Ekip kanıtlarının kontrolü
+
+#56 içindeki `evidence/duyuru-14` kayıtları 14 Aralık koşularına ait. Codex 17, Vibe 29 `tool_call` içeriyor. İkisinde de üç ajan, tur 0 onayı ve araç kimliği taşıyan dört çıktı var. Sekiz dosyanın SHA-256 özeti oturumla eşleşti. Codex kaydında dokuz becerinin adı geçiyor. Vibe’da Ajan 3 okuma yolları maskeli olduğundan üç beceri ayrı ayrı doğrulanamadı.
+
+#55’te iki eski `oturum-paylasim.jsonl` içinde Windows’a özgü mutlak komut yolları bulundu. Özgün kanıtları değiştirmeden koruyun. Final ağacına almadan önce bu kopyaların kapsamını ekipçe çözün. #55’in 28 değişen dosyasında yaygın anahtar kalıpları, e-posta, kullanıcı dizini ve BOM taramasında ek bulgu çıkmadı. Desen taraması tüm kişisel verileri dışlamaz.
+
+## Temiz Windows klonunda gerçek Codex ACP 2.16.0 (#56)
+
+İlk iki kurulum denemesi çakıştı. Birinde pip, diğerinde Chromium indirmesi kod 1 verdi. Aynı klonda bağlantı zaman aşımını geçici olarak `PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT=120000` yapıp `python baslat.py --sadece-kur` komutunu yeniden çalıştırdım. Kurulum tamamlandı. Sonraki kontrolde yeniden kurulum olmadan “Kurulum hazır.” alındı.
+
+```text
+python baslat.py --arac codex --zincir --gorev "TCMB USD ve EUR alış kurlarını sentetik banka işlemleriyle analiz edip denetle"
+```
+
+İlk koşuda (`20261215T175058466729Z-bf468f53`) TCMB bağlantısı sıfırlandı, Ajan 1 çıktısı oluşmadı, zincir kod 1 ile durdu. Aynı toplayıcının tekrar denemesi iki kur aldı. İkinci canlı zincir kod 0 ile bitti. [Özgün kayıt](../evidence/duyuru-14/ajan3-codex/oturumlar/20261215T175411626435Z-77b08563/oturum.jsonl) 11 araç çağrısı, üç izin kararı ve tur 0 onayı içeriyor. Üç adaptör kapanışında komut yayımlama uyarısı görüldü. Dört çıktının araç kimliği ve SHA-256 özeti doğrulandı. Altı dosya baytları korunarak kopyalandı. Oturum SHA-256 özeti `89e2ff7ed57e3caa4cf931366fb4e5c61c04684ab73dc6e25d7fc21cce18332b`.
+
+#56 temel denetim yaptı. Aynı canlı dosyalarla ayrı #55 CLI kontrolünde farklı çalışma dizini göreli kaynak eşleşmesini bozdu ve `$.islemler[0].tutar_try.kaynak` için red alındı. Ajan 2’nin çalıştığı klon kökünde aynı eşikler ve `--tam-csv` ile kod 0, iki uyumlu işlem doğrulandı. Önceki kur ve müşteri geçmişi bulunmadığından oran ve medyan hesaplanamadı. Yeni canlı geri gönderme yapılmadı. Vibe ve Claude için kullanılabilir yerel oturum doğrulanamadı.
+
+Kanıt: skills/ajan3-teslim/SKILL.md becerisini kullanarak Python unittest, PowerShell ve Codex ACP ile ürettim.
+
 # Çekirdek ve Arayüz test kaydı
 
 | Tarih | Test ID / Adı | Beklenen sonuç | Gerçekleşen sonuç | Durum | Notlar |
@@ -13,6 +47,7 @@
 
 Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python unittest ile ürettim.
 
+
 | Tarih | Test ID / Adı | Beklenen sonuç | Gerçekleşen sonuç | Durum | Notlar |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-15 | ACP-14 — Bağımsız temiz klon | Ekip üyesi temiz klasörde kurulumu ve canlı zinciri tamamlar. | Hiranur’un Windows 11 ve Python 3.13.7 provasında 54/54 test ve gerçek Codex ACP zinciri geçti. | Başarılı | [PR #56 prova kaydı](https://github.com/MAKU-VBA-GBT-II/group-c/pull/56#issuecomment-7728702584), commit `d4e2992`. |
@@ -20,3 +55,17 @@ Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python unittest ile ürett
 | 2026-12-15 | ACP-57 — Kurulum ve denetim regresyonları | Linux paket kurulumu izin denetiminden geçer, tam hesaplama özgün girdiyi ve ortak eşikleri kullanır. | Windows izole ortamında 62/62 otomatik test ve `baslat.py --sadece-kur` geçti. | Başarılı | Yeni Linux sistem paketi davranışı taklitli regresyonlarla sınandı. Güncellenen GitHub matrisi bekliyor. |
 | 2026-12-15 | ACP-55 — Ayrı Ajan 3 sürümüyle entegrasyon | Normal zincir ve kontrollü red sonrası yeniden analiz tam denetim raporu üretir. | Geçici kopyada PR #55 Ajan 3 sürümüyle dört yerel ACP testi geçti. Tur 0 ve tur 1 raporlarında hesaplama denetimi doğrulandı. | Başarılı | Ajan 3 sürümü `1e2dceb`. Kaynak dalda ajan betiği değişmedi. |
 | 2026-12-15 | ACP-57 — CSV kodlaması ve teslim taraması | Yeni CSV BOM’suz olmaya devam eder, tarihsel yollar teslim ağacında kalmaz ve özgün final kanıtları korunur. | Windows izole ortamında 63/63 test geçti. İki üreticinin 500 satırlık çıktıları önceki BOM dışında bayt düzeyinde eşleşti. Teslimdeki 12 kanıtın SHA-256 değerleri değişmedi. | Başarılı | 10 tarihsel JSONL doğrulanmış özel yedekleri alındıktan sonra güncel ağaçtan çıkarıldı. |
+
+## 15 Aralık 2026 · Ajan 2 temiz klon provası
+
+Windows 11 (26200), Python 3.13.7 ve Codex ACP 2.15.0 kullanıldı. [#56 sürümü d4e2992](https://github.com/MAKU-VBA-GBT-II/group-c/commit/d4e2992ce1c2687b46b7409ef6cd945656ae455f) boş klasöre klonlandı. Prova Ajan 2 çalışma ortamında Codex yardımıyla yapıldı.
+
+1. README ve bağlantılı çekirdek kılavuzuyla `python baslat.py --sadece-kur` iki kez çalıştırıldı. İlkinde sanal ortam, bağımlılıklar ve Chromium kuruldu. İkincisinde tekrar kurulum yapılmadı.
+2. Sanal ortamda `python -B -m unittest discover -s tests -v` ile 54/54 test geçti. Normal zincir, kontrollü geri gönderme ve tur sınırı başarılıydı.
+3. `python baslat.py --arac codex --zincir --gorev "TCMB USD ve EUR alış kurlarını sentetik banka işlemleriyle analiz edip denetle"` çıkış kodu 0 verdi. Üç rol komutu tek tek onaylandı. 14 Aralık TCMB bültenindeki USD ve EUR ile iki sentetik işlem eşleşti. Ajan 3 tur 0'da onay verdi. Üç adaptör normal kapandı. Beş çıktı özeti SHA-256 ile doğrulandı.
+
+[Özgün oturum](../runs/20261215T083641670214Z-a7564349/oturum.jsonl) · [Ajan 2 analizi](../runs/20261215T083641670214Z-a7564349/ajan2-t0.json) · [Nihai rapor](../runs/20261215T083641670214Z-a7564349/rapor-t0.json)
+
+Ayrı bir klasörde d4e2992 ile #55 ve #54 düzeltmesini içeren 127b0c4 birleştirilerek 69/69 test geçti. Canlı prova d4e2992 üzerinde yapıldı. [Eşik ve 500 işlem denetimi](../reports/duyuru-14-ajan2/teslim.md)
+
+Kanıt: skills/ajan2-teslim/SKILL.md becerisini kullanarak Codex ACP ve Python ile ürettim.

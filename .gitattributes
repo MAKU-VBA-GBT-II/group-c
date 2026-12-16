@@ -2,3 +2,5 @@
 runs/** -text
 logs/*.jsonl -text
 evidence/duyuru-14/** -text whitespace=cr-at-eol
+runs/ajan3-kanit-20261210-6ea1ecd/** -text whitespace=cr-at-eol
+runs/20261215T083641670214Z-a7564349/** -text whitespace=cr-at-eol

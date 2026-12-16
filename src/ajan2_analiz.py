@@ -1,6 +1,7 @@
 """Ajan 2 veri doğrulama ve piyasa eşleştirmesi."""
 
 import argparse
+from decimal import Decimal
 import csv
 import json
 import math
@@ -151,12 +152,20 @@ def classify(anomaly, basis, currency, reference, market_move, events):
     return "piyasa_ile_uyumlu", f"İşlem tutarı {basis} ulaşmadı."
 
 
+def rate_signal(current, previous, threshold):
+    base = Decimal(str(previous))
+    return abs(Decimal(str(current)) - base) >= base * Decimal(str(threshold))
+
+
 def analyse(bank_path, market, threshold, multiplier, rate_threshold):
     kind, rates, events = market
+    threshold = Decimal(str(threshold))
+    multiplier = Decimal(str(multiplier))
     history = defaultdict(list)
     results = []
     for moment, amount, row in load_transactions(bank_path):
         currency = row["doviz_cinsi"]
+        exact_amount = Decimal(row["islem_tutari_try"])
         customer_history = history[row["musteri_id"]]
         earlier = [value for time, value in customer_history if time < moment]
         limit = max(threshold, median(earlier) * multiplier) if len(earlier) >= 3 else threshold
@@ -170,10 +179,10 @@ def analyse(bank_path, market, threshold, multiplier, rate_threshold):
         ]
         market_move = bool(
             reference and previous
-            and abs(reference["deger"] / max(previous)[1] - 1) >= rate_threshold
+            and rate_signal(reference["deger"], max(previous)[1], rate_threshold)
         )
         candidates = [event for time, event in events if moment - timedelta(hours=24) <= time < moment]
-        outcome, reason = classify(amount >= limit, basis, currency, reference, market_move, candidates)
+        outcome, reason = classify(exact_amount >= limit, basis, currency, reference, market_move, candidates)
         results.append({
             "islem_id": row["islem_id"],
             "islem_zamani": moment.isoformat(),
@@ -188,7 +197,7 @@ def analyse(bank_path, market, threshold, multiplier, rate_threshold):
             "analiz_sonucu": outcome,
             "gerekce": reason,
         })
-        customer_history.append((moment, amount))
+        customer_history.append((moment, exact_amount))
     return {"veri_turu": kind, "islemler": results}
 
 
