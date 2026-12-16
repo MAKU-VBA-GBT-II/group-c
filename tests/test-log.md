@@ -80,3 +80,30 @@ Kanıt: skills/ajan2-teslim/SKILL.md becerisini kullanarak Codex ACP ve Python i
 | 2026-12-16 | FINAL-03 · [İlk CI](https://github.com/MAKU-VBA-GBT-II/group-c/actions/runs/49646439219) | Üç sistemde tam CSV denetimi geçer | Ubuntu geçti. macOS ve Windows üç medyan örneğinde CSV kaynak yolunu eşleştiremedi. | Başarısız | Test artık CLI ile aynı şekilde dosya yolunu çözüyor. |
 
 Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python ve Git ile ürettim.
+
+## 16 Aralık 2026 — Ajan 1 bağımsız final provası
+
+Windows ve Python 3.13.7 üzerinde iki Git arşivini ayrı klasörlere açtım. Mevcut Playwright ortamını kullandım.
+Her kopyada depo kökünden `python -m unittest discover -s tests -v` ve [ek eşik betiğini](../reports/ajan1-prova-1612/check.py) çalıştırdım.
+
+| Tarih | Test | Beklenen | Gözlenen | Durum | Not |
+|---|---|---|---|---|---|
+| 2026-12-16 | A1-58 | Tüm dal testleri geçer | 63/63 | Geçti | #58 b757bd7 |
+| 2026-12-16 | A1-63 | Tüm birleşim testleri geçer | 84/84 | Geçti | #63 32c8407, yerel ACP dahil |
+| 2026-12-16 | A1-ESIK | İki ajan da mutlak %2 ve üstünde sinyal verir | İki sürümde ayrı ayrı 12/12 | Geçti | 40,02 ve 37,15 bazında iki yön, sınır ve ±0,0001 |
+| 2026-12-16 | A1-KUR | USD ve EUR tekil, pozitif ve aynı bültenden | 51,1883 ve 54,885 TRY | Geçti | [Canlı çıktı](../reports/ajan1-prova-1612/ajan1-t0.json) |
+| 2026-12-16 | A1-SAAT | 15.30 öncesinde kur kullanılmaz | 241 boş, 259 doğru değer, kaynak ve zaman | Geçti | 500 benzersiz işlem |
+| 2026-12-16 | A1-CSV | Eşiklerle tam denetim rapor üretir | 500 kayıt, 269 inceleme, 180 uyumlu, 51 yetersiz veri | Geçti | [Onay](../reports/ajan1-prova-1612/yanit.json) |
+
+#63 çekirdeği TCMB kaynağını ve aynı turun piyasa dosyasını iletiyor. #56 ve #61 ile karşılaştırıldığında 18 kanıt dosyasının Git içeriği değişmemiş. Canlı prova üç CLI ile yapıldı. Yeni gerçek ACP oturumu veya final main koşusu yapılmadı.
+
+```sh
+python src/ajan1_topla.py --kaynak tcmb --bekleme-sn 35 --cikti runs/1612/ajan1-t0.json
+python src/banka_veri_uret.py --baslangic 2026-12-16 --bitis 2026-12-16 --doviz-listesi USD,EUR --kayit-sayisi 500 --tohum 42 --cikti runs/1612/banka.csv
+python src/ajan2_analiz.py analiz --canli-zorunlu --piyasa runs/1612/ajan1-t0.json --banka runs/1612/banka.csv --cikti runs/1612/analiz.json
+python src/ajan3_denetim.py --tam-csv --tutar-esigi 500000 --medyan-carpani 3 --kur-degisim-orani 0.02 --piyasa runs/1612/ajan1-t0.json --banka runs/1612/banka.csv --girdi runs/1612/analiz.json --yanit runs/1612/yanit.json --rapor runs/1612/rapor.json
+```
+
+Yeni canlı bültenle çalıştırırken CSV tarihlerini bülten tarihine göre değiştir.
+
+Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python unittest ve Playwright ile ürettim.
