@@ -32,7 +32,7 @@ Havale, EFT, Para yatırma, Para çekme, Fatura ödeme, Kredi taksiti ödeme, Kr
 2. Mevcut `src/banka_veri_uret.py` betiğini kullan; yalnızca veri kuralları değişecekse betiği düzenle. Aynı betik ve Python sürümüyle tekrar üretim yap.
 3. Rastgele veri üretiminde `seed=42` kullan.
 4. Tarih, tutar, kanal ve süre kurallarını veri sözlüğü ve mevcut betikteki sınırlarla uygula; yeni aralıklar uydurma. Şema ile betik çelişiyorsa bunu raporla.
-5. Verileri `data/banka-islemleri.csv` dosyasına UTF-8 (BOM'lu, utf-8-sig) formatında kaydet.
+5. Verileri `data/banka-islemleri.csv` dosyasına BOM’suz UTF-8 olarak kaydet. Excel’de içe aktarırken karakter kodlaması olarak UTF-8 seç.
 6. Dosyanın başlık hariç 500 veri kaydı (başlıkla 501 CSV satırı), 10 sütun ve 7 işlem türü içerdiğini doğrula.
 7. Eksik değerleri, işlem numaralarının benzersizliğini ve veri tiplerini kontrol et.
 8. Aynı kod tekrar çalıştırıldığında aynı verilerin üretildiğini doğrula.
