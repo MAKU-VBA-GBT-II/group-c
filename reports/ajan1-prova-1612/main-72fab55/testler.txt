@@ -1,0 +1,96 @@
+test_izin_reddi (test_acp_uctan_uca.AcpUctanUcaTest.test_izin_reddi) ... ok
+test_kontrollu_geri_gonderme (test_acp_uctan_uca.AcpUctanUcaTest.test_kontrollu_geri_gonderme) ... ok
+test_normal_zincir (test_acp_uctan_uca.AcpUctanUcaTest.test_normal_zincir) ... ok
+test_ust_sinir (test_acp_uctan_uca.AcpUctanUcaTest.test_ust_sinir) ... ok
+test_iki_ajan_ayni_esik_kararini_verir (test_ajan2_esik.RateBoundaryTests.test_iki_ajan_ayni_esik_kararini_verir) ... ok
+test_canli_analiz_ornek_girdiyi_ajan1e_iade_eder (test_ajan2_guncellik.Ajan2GuncellikTesti.test_canli_analiz_ornek_girdiyi_ajan1e_iade_eder) ... ok
+test_karisik_canli_girdi_bayat_kaydin_yoluyla_reddedilir (test_ajan2_guncellik.Ajan2GuncellikTesti.test_karisik_canli_girdi_bayat_kaydin_yoluyla_reddedilir) ... ok
+test_medyan_carpani_kurus_siniri (test_ajan2_medyan.MedianTests.test_medyan_carpani_kurus_siniri) ... ok
+test_tam_csv_medyan_denetimi (test_ajan2_medyan.MedianTests.test_tam_csv_medyan_denetimi) ... ok
+test_ajan2_tam_analiz_ciktisi (test_ajan3_denetim.AuditTests.test_ajan2_tam_analiz_ciktisi) ... ok
+test_bagimsiz_tam_analiz (test_ajan3_denetim.AuditTests.test_bagimsiz_tam_analiz) ... ok
+test_banka_dosyasi_hatasi_red_zarfi_uretmez (test_ajan3_denetim.AuditTests.test_banka_dosyasi_hatasi_red_zarfi_uretmez) ... ok
+test_bayat_canli_kur (test_ajan3_denetim.AuditTests.test_bayat_canli_kur) ... ok
+test_bos_analizi_reddeder (test_ajan3_denetim.AuditTests.test_bos_analizi_reddeder) ... ok
+test_bos_musteri_yanlis_onayi_engeller (test_ajan3_denetim.AuditTests.test_bos_musteri_yanlis_onayi_engeller) ... ok
+test_bosluk_musteri_tam_csv_ve_esik_denetiminde_gecersiz (test_ajan3_denetim.AuditTests.test_bosluk_musteri_tam_csv_ve_esik_denetiminde_gecersiz) ... ok
+test_eksik_islem_ve_yanlis_esik_karari_red (test_ajan3_denetim.AuditTests.test_eksik_islem_ve_yanlis_esik_karari_red) ... ok
+test_gecerli_musteri_gecmissiz_sabit_esik (test_ajan3_denetim.AuditTests.test_gecerli_musteri_gecmissiz_sabit_esik) ... ok
+test_gecersiz_piyasa_verisi_yerel_hata (test_ajan3_denetim.AuditTests.test_gecersiz_piyasa_verisi_yerel_hata) ... ok
+test_gercek_kur_gerekcesi_uyusmazligi_red (test_ajan3_denetim.AuditTests.test_gercek_kur_gerekcesi_uyusmazligi_red) ... ok
+test_islemden_sonra_yayimlanan_kur (test_ajan3_denetim.AuditTests.test_islemden_sonra_yayimlanan_kur) ... ok
+test_islemle_ayni_anda_yayimlanan_olayi_reddeder (test_ajan3_denetim.AuditTests.test_islemle_ayni_anda_yayimlanan_olayi_reddeder) ... ok
+test_kismi_denetim_bos_musteri_sinirini_bildirir (test_ajan3_denetim.AuditTests.test_kismi_denetim_bos_musteri_sinirini_bildirir) ... ok
+test_kur_degisim_esiginin_hemen_alti (test_ajan3_denetim.AuditTests.test_kur_degisim_esiginin_hemen_alti) ... ok
+test_kur_degisim_esiginin_hemen_ustu (test_ajan3_denetim.AuditTests.test_kur_degisim_esiginin_hemen_ustu) ... ok
+test_kur_degisim_orani_sinirlari_ve_gerekce (test_ajan3_denetim.AuditTests.test_kur_degisim_orani_sinirlari_ve_gerekce) ... ok
+test_kur_yayin_ani_siniri (test_ajan3_denetim.AuditTests.test_kur_yayin_ani_siniri) ... ok
+test_medyan_gecmisi_ve_esik_sinirlari (test_ajan3_denetim.AuditTests.test_medyan_gecmisi_ve_esik_sinirlari) ... ok
+test_mevcut_raporu_korur (test_ajan3_denetim.AuditTests.test_mevcut_raporu_korur) ... ok
+test_onay_ve_kaynakli_rapor (test_ajan3_denetim.AuditTests.test_onay_ve_kaynakli_rapor) ... ok
+test_ozgun_kur_degeri_ve_kaynagi_red (test_ajan3_denetim.AuditTests.test_ozgun_kur_degeri_ve_kaynagi_red) ... ok
+test_ozgun_kur_gunu_ve_dovizi_red (test_ajan3_denetim.AuditTests.test_ozgun_kur_gunu_ve_dovizi_red) ... ok
+test_ozgun_olay_kaynagi_red (test_ajan3_denetim.AuditTests.test_ozgun_olay_kaynagi_red) ... ok
+test_red_kaniti (test_ajan3_denetim.AuditTests.test_red_kaniti) ... ok
+test_sonlu_olmayan_json_sayisini_reddeder (test_ajan3_denetim.AuditTests.test_sonlu_olmayan_json_sayisini_reddeder) ... ok
+test_tam_yuzde_iki_artis (test_ajan3_denetim.AuditTests.test_tam_yuzde_iki_artis) ... ok
+test_tam_yuzde_iki_dusus (test_ajan3_denetim.AuditTests.test_tam_yuzde_iki_dusus) ... ok
+test_uyumsuz_banka_tutari (test_ajan3_denetim.AuditTests.test_uyumsuz_banka_tutari) ... ok
+test_uyumsuz_doviz_birimi (test_ajan3_denetim.AuditTests.test_uyumsuz_doviz_birimi) ... ok
+test_yanit_yazilamazsa_raporu_geri_alir (test_ajan3_denetim.AuditTests.test_yanit_yazilamazsa_raporu_geri_alir) ... ok
+test_yetersiz_veri_etiketi_kurla_celisirse_reddeder (test_ajan3_denetim.AuditTests.test_yetersiz_veri_etiketi_kurla_celisirse_reddeder) ... ok
+test_yinelenen_json_anahtarini_reddeder (test_ajan3_denetim.AuditTests.test_yinelenen_json_anahtarini_reddeder) ... ok
+test_ci_linux_sudo_parola_istemeden_dogrulanir (test_baslat.ChromiumKurulumTest.test_ci_linux_sudo_parola_istemeden_dogrulanir) ... Playwright, Chromium için Linux sistem paketlerini paket yöneticisiyle kuracak. Bu işlem yönetici izni gerektirebilir.
+ok
+test_linux_disinda_sistem_paketi_kontrolu_yapilmaz (test_baslat.ChromiumKurulumTest.test_linux_disinda_sistem_paketi_kontrolu_yapilmaz) ... ok
+test_linux_eksik_paketleri_acik_onay_ve_sudo_ile_kurar (test_baslat.ChromiumKurulumTest.test_linux_eksik_paketleri_acik_onay_ve_sudo_ile_kurar) ... Playwright, Chromium için Linux sistem paketlerini paket yöneticisiyle kuracak. Bu işlem yönetici izni gerektirebilir.
+ok
+test_linux_otomatik_izin_yoksa_paketleri_degistirmez (test_baslat.ChromiumKurulumTest.test_linux_otomatik_izin_yoksa_paketleri_degistirmez) ... Playwright, Chromium için Linux sistem paketlerini paket yöneticisiyle kuracak. Bu işlem yönetici izni gerektirebilir.
+ok
+test_acp_ortami_venv_pythonunu_once_cozumler (test_cekirdek.CekirdekTest.test_acp_ortami_venv_pythonunu_once_cozumler) ... ok
+test_ayar_araci_degistirir (test_cekirdek.CekirdekTest.test_ayar_araci_degistirir) ... ok
+test_hazir_profiller_iki_ayar_dosyasinda_da_secilebilir (test_cekirdek.CekirdekTest.test_hazir_profiller_iki_ayar_dosyasinda_da_secilebilir) ... ok
+test_izin_demosu_platforma_ve_araca_uyar (test_cekirdek.CekirdekTest.test_izin_demosu_platforma_ve_araca_uyar) ... ok
+test_kalici_izin_secilmez (test_cekirdek.CekirdekTest.test_kalici_izin_secilmez) ... ok
+test_kayit_maskeleme_yollari_sirlari_ve_url_parametrelerini_kapsar (test_cekirdek.CekirdekTest.test_kayit_maskeleme_yollari_sirlari_ve_url_parametrelerini_kapsar) ... ok
+test_npx_platforma_gore_cozumlenir (test_cekirdek.CekirdekTest.test_npx_platforma_gore_cozumlenir) ... ok
+test_oturum_akisi_ve_izin_kararlari (test_cekirdek.CekirdekTest.test_oturum_akisi_ve_izin_kararlari) ... ok
+test_terminal_menusunden_profil_secimi (test_cekirdek.CekirdekTest.test_terminal_menusunden_profil_secimi) ... ok
+test_acp_arac_izi_ve_red_karari_baglamla_kaydedilir (test_cekirdek_zincir.ZincirTest.test_acp_arac_izi_ve_red_karari_baglamla_kaydedilir) ... ok
+test_arac_cikis_kodu_yalnizca_sayisal_bildirimden_kaydedilir (test_cekirdek_zincir.ZincirTest.test_arac_cikis_kodu_yalnizca_sayisal_bildirimden_kaydedilir) ... ok
+test_ayni_zamandaki_olay_ve_yanlis_hedef_reddedilir (test_cekirdek_zincir.ZincirTest.test_ayni_zamandaki_olay_ve_yanlis_hedef_reddedilir) ... ok
+test_banka_csv_degistiginde_zincir_durur (test_cekirdek_zincir.ZincirTest.test_banka_csv_degistiginde_zincir_durur) ... ok
+test_basarili_aktarim_ve_rapor (test_cekirdek_zincir.ZincirTest.test_basarili_aktarim_ve_rapor) ... ok
+test_belirsiz_veya_farkli_dosya_yolu_eslestirilmez (test_cekirdek_zincir.ZincirTest.test_belirsiz_veya_farkli_dosya_yolu_eslestirilmez) ... ok
+test_eksik_dosya_kontrollu_hata (test_cekirdek_zincir.ZincirTest.test_eksik_dosya_kontrollu_hata) ... ok
+test_end_turn_sonrasi_sifir_disi_cikis_hata_sayilir (test_cekirdek_zincir.ZincirTest.test_end_turn_sonrasi_sifir_disi_cikis_hata_sayilir) ... 
+Oturum sonucu: end_turn
+ok
+test_end_turn_sonrasi_stderr_kapanis_kaydinda_kalir (test_cekirdek_zincir.ZincirTest.test_end_turn_sonrasi_stderr_kapanis_kaydinda_kalir) ... 
+Oturum sonucu: end_turn
+ok
+test_farkli_dovizin_kuru_reddedilir (test_cekirdek_zincir.ZincirTest.test_farkli_dovizin_kuru_reddedilir) ... ok
+test_gecersiz_cikti_aktarilmaz (test_cekirdek_zincir.ZincirTest.test_gecersiz_cikti_aktarilmaz) ... ok
+test_iki_hedefe_red_ve_yeniden_calisma (test_cekirdek_zincir.ZincirTest.test_iki_hedefe_red_ve_yeniden_calisma) ... ok
+test_istanbul_gunu_ve_dovizi_eslesen_kur_kabul_edilir (test_cekirdek_zincir.ZincirTest.test_istanbul_gunu_ve_dovizi_eslesen_kur_kabul_edilir) ... ok
+test_izin_almayan_adim_durur (test_cekirdek_zincir.ZincirTest.test_izin_almayan_adim_durur) ... ok
+test_izin_reddi_sonraki_ajani_baslatmaz (test_cekirdek_zincir.ZincirTest.test_izin_reddi_sonraki_ajani_baslatmaz) ... ok
+test_kontrollu_red_gercek_analiz_ve_denetim_betikleriyle (test_cekirdek_zincir.ZincirTest.test_kontrollu_red_gercek_analiz_ve_denetim_betikleriyle) ... ok
+test_kontrollu_red_tek_sefer_ve_asil_analiz_korunur (test_cekirdek_zincir.ZincirTest.test_kontrollu_red_tek_sefer_ve_asil_analiz_korunur) ... ok
+test_onceki_gunun_kuru_reddedilir (test_cekirdek_zincir.ZincirTest.test_onceki_gunun_kuru_reddedilir) ... ok
+test_oturum_yaniti_oncesi_surec_hatasi_kaybolmaz (test_cekirdek_zincir.ZincirTest.test_oturum_yaniti_oncesi_surec_hatasi_kaybolmaz) ... ok
+test_sifir_eslesmeli_demo_durur (test_cekirdek_zincir.ZincirTest.test_sifir_eslesmeli_demo_durur) ... ok
+test_tam_denetim_izinli_komuttaki_farkli_esigi_reddeder (test_cekirdek_zincir.ZincirTest.test_tam_denetim_izinli_komuttaki_farkli_esigi_reddeder) ... ok
+test_tam_denetim_ozgun_piyasa_ve_ayni_esikleri_kullanir (test_cekirdek_zincir.ZincirTest.test_tam_denetim_ozgun_piyasa_ve_ayni_esikleri_kullanir) ... ok
+test_tam_denetim_piyasa_dosyasi_degistiginde_durur (test_cekirdek_zincir.ZincirTest.test_tam_denetim_piyasa_dosyasi_degistiginde_durur) ... ok
+test_tam_denetim_tam_csv_secenegi_eksikse_durur (test_cekirdek_zincir.ZincirTest.test_tam_denetim_tam_csv_secenegi_eksikse_durur) ... ok
+test_ucuncu_redde_durur (test_cekirdek_zincir.ZincirTest.test_ucuncu_redde_durur) ... ok
+test_yalnizca_onaylanan_betigin_komutu_kabul_edilir (test_cekirdek_zincir.ZincirTest.test_yalnizca_onaylanan_betigin_komutu_kabul_edilir) ... ok
+test_generator_writes_bom_free_csv (test_csv_validation.CsvValidationTests.test_generator_writes_bom_free_csv) ... ok
+test_invalid_values_preserve_report (test_csv_validation.CsvValidationTests.test_invalid_values_preserve_report) ... ok
+test_real_csv_succeeds (test_csv_validation.CsvValidationTests.test_real_csv_succeeds) ... ok
+
+----------------------------------------------------------------------
+Ran 84 tests in 20.502s
+
+OK

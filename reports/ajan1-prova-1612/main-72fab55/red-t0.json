@@ -1,0 +1,8 @@
+{
+  "durum": "red",
+  "hedef_ajan": "ajan1",
+  "gerekce": "Ajan 1'in canlı çıktısı gerekli.",
+  "sorunlu_alanlar": [
+    "$.veri_turu"
+  ]
+}
