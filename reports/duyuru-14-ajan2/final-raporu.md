@@ -29,14 +29,14 @@ Bu kayıtlar o tarihte dosyaların okunduğunu gösterir. Sonraki revizyonların
 
 ## Kurulum ve gizlilik
 
-- İki ayar dosyası aynı. Çekirdek her ikisinden Codex, Vibe ve Claude profillerini okudu. Canlı karşılaştırma Codex ve Vibe ile sınırlı. README’de bulunmayan iki belge yerine mevcut kılavuzlar bağlandı.
+- İki ayar dosyası aynı. Çekirdek her ikisinden Codex, Vibe ve Claude profillerini okudu. Canlı karşılaştırma Codex ve Vibe ile sınırlı. Windows üzerinde izole kurulum ve Chromium açılış kontrolü başarıyla tamamlandı. README’de bulunmayan iki belge yerine mevcut kılavuzlar bağlandı.
 - Adayın 185 dosyasında BOM ve yaygın anahtar kalıpları tarandı. Tek BOM, boş satır içeren UTF-16 `src/.gitkeep` dosyasındaydı. Yerel düzeltmede dosya sıfır bayt. Metinlerde gerçek anahtar veya kişisel makine yolu saptanmadı. Test örnekleri, sayaçlar, özetler ve Actions numaraları ayıklandı.
-- İki PDF’nin çıkarılabilir metni de incelendi. Hiranur’un PDF’sindeki uzun sayılar DOI içinde. Rüveyda’nın PDF’sinin 10. sayfasında örnek kişi için telefon biçimli değer var. Gerçek bir aboneye ait olup olmadığı bilinmiyor. Yayından önce maskelenmiş kopya kullanılması önerilir. Özgün belge korunuyor.
+- İki PDF’nin çıkarılabilir metni de incelendi. Hiranur’un PDF’sindeki uzun sayılar DOI içinde. Rüveyda’nın PDF’sinin 10. sayfasındaki örnek telefon numarası paylaşım kopyasında maskelendi. 11 sayfanın diğer metinleri korundu. Önceki Git sürümlerinde özgün belge bulunuyor.
 - Ekip isimleri ve GitHub kullanıcı adları görünür. Tarama Git geçmişini, PNG içeriğini ve PDF içindeki görselleri kapsamaz.
 
 ## Teslim sırası
 
-1. Açık incelemeleri sonuçlandırın ve gizlilik bulgusunu ele alın. Birleşmiş sürümde [test günlüğünü](../../tests/test-log.md) ve üç sistemin kurulum sonuçlarını doğrulayın.
+1. Açık incelemeleri sonuçlandırın ve maskeli PDF’nin teslim sürümünde olduğunu kontrol edin. Birleşmiş sürümde [test günlüğünü](../../tests/test-log.md) ve üç sistemin kurulum sonuçlarını doğrulayın.
 2. [Prova çizelgesini](demo.md) dört kişiyle tamamlayın. Yeni canlı koşuda Ajan 3 becerilerinin açık dosya izlerini kontrol edin.
 3. Test edilen main commit’ini final olarak etiketleyip Release yayımlayın. [Yorum taslağında](ogretim-elemani-taslak.md) commit ve koşu numarasını doldurun. Bağlantıları kontrol edip öğretim elemanına iletin.
 
