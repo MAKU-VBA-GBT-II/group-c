@@ -15,8 +15,8 @@ Canlı bağlantı yetişmezse [kayıtlı örnekleri](kontrol-16/sonuc.md) açıp
 
 ## Teslim sorumlulukları
 
-1. Gürol #58 revizyonunu inceler. Rüveyda onaydan sonra #54 kapanışını ve #61 farkını kontrol eder.
-2. Melih #56 uyumluluğunu kontrol eder. Rüveyda #63 medyan testi düzeltmesini ve #64 belgelerini birleşmiş ağaçta doğrular.
+1. Gürol #58’i onayladı. Rüveyda #54 kapanışını ve #61 birleşimini doğruladı.
+2. #56 ve #63 main’e alındı. Melih ve Rüveyda son main koşusunu kontrol eder.
 3. Hiranur temiz kurulum ve canlı veri sonucunu kaydeder. Melih ve Rüveyda aynı main commit’inde üç sistemin geçtiğini kontrol eder.
 4. Rüveyda test edilen commit’i etiketler. [Release açıklamasındaki](release.md) final bağlantılarını kontrol eder, ardından [teslim yorumunu](ogretim-elemani-taslak.md) gerçek SHA ve koşu numarasıyla tamamlar.
 
