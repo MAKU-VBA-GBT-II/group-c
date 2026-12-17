@@ -11,7 +11,7 @@ python baslat.py --sadece-kur
 python baslat.py
 ```
 
-İlk komut bağımlılıkları ve Playwright Chromium’u `.venv/` altında kurar ve doğrular. İkinci komut aynı kurulumu kullanır, terminalde araç seçimini açar ve üç ajanlı zincir için iş metnini ister. İlk kurulum için internet erişimi gerekir. Linux’ta Chromium açılamaz ve sistem paketi eksikliği saptanırsa başlatıcı terminalde onay ister. Onaydan sonra Playwright’ın `install-deps chromium` komutu gerekli paketleri kurar ve başlatıcı Chromium’u yeniden açar. Kullanıcı yönetici değilse `sudo` yetkisi gerekir. Eski veya Playwright tarafından desteklenmeyen dağıtımlarda paket yöneticisinin hata çıktısı dikkate alınmalıdır.
+İlk komut bağımlılıkları ve Playwright Chromium’u `.venv/` altında kurar ve doğrular. İkinci komut aynı kurulumu kullanır ve web demosunu `http://localhost:8766/` adresinde açar. Tarayıcı otomatik açılmazsa terminalde yazan adresi aç. Port doluysa `--port 8767` gibi bir port seçebilirsin. İlk kurulum için internet erişimi gerekir. Linux’ta Chromium açılamaz ve sistem paketi eksikliği saptanırsa başlatıcı terminalde onay ister. Onaydan sonra Playwright’ın `install-deps chromium` komutu gerekli paketleri kurar ve başlatıcı Chromium’u yeniden açar. Kullanıcı yönetici değilse `sudo` yetkisi gerekir. Eski veya Playwright tarafından desteklenmeyen dağıtımlarda paket yöneticisinin hata çıktısı dikkate alınmalıdır.
 
 Etkileşimsiz, önceden yetkilendirilmiş CI işi `GRUP_C_LINUX_DEPS_ONAY=1` ayarlar. Bu durumda başlatıcı parola istemeyen `sudo` yetkisini doğrular. İzin verilmeyen koşularda sistem paketi kurulumu durur.
 
@@ -21,12 +21,18 @@ Başlatıcı Codex ve Claude için Node.js ve ACP paketini `.venv/acp/` altında
 
 Vibe’da gerçek ACP izin isteklerini operatöre ileten `ask` politikası ve boş kabuk izin listeleri için [Windows ve POSIX koşu örneklerini](coklu-arac-testi.md#mistral-vibe-izin-ayarları) kullan.
 
+## Tarayıcıda canlı ders demosu
+
+[Başlatma komutunu](#kurulum) çalıştır ve gerekirse terminalde Codex hesabına giriş yap. Tarayıcıda **Canlı simülasyonu başlat** düğmesine bas. Üç rolün her birinde gösterilen gerçek ACP izin isteğini inceleyip **Bir kez izin ver** veya **Reddet** seçeneğini kullan. Kur, işlem, onay veya red ve nihai rapor bu koşunun dosyalarından ekrana gelir. İkinci koşuda **Kontrollü geri gönderme** düğmesi Ajan 3’ün red ve tekrar akışını gösterir. Oturum kaydı bağlantısı o anda üretilen JSONL dosyasını açar.
+
+Codex varsayılan araçtır. Mistral Vibe ve Claude Code seçeneklerini kendi sağlayıcı oturumların hazır olduğunda kullan. Web demosunu durdurmak için bağlı terminalde Ctrl+C tuşlarına bas.
+
 ## Terminal demosu
 
 Depo kökünde şu komutu çalıştır:
 
 ```powershell
-python src/cekirdek.py
+python baslat.py --terminal
 ```
 
 İstemci sırasıyla `initialize`, `session/new` ve `session/prompt` mesajlarını gönderir. Varsayılan görev, `data/ornek-ajan1.json` dosyasını terminal komutuyla okuyup veri türünü, döviz kodlarını ve piyasa olaylarının sayısını özetlemektir. Beklenen özet örnek veri, USD ve EUR, bir piyasa olayıdır.
