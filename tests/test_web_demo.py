@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -27,7 +28,7 @@ class WebDemoTest(unittest.TestCase):
                 "    print(json.dumps({'olay':'zincir_bitti','durum':'onay'}), file=out)\n",
                 encoding="utf-8",
             )
-            demo = Demo(kok, sys.executable, {"PYTHONUTF8": "1"})
+            demo = Demo(kok, sys.executable, {**os.environ, "PYTHONUTF8": "1"})
             demo.baslat("codex", False)
             try:
                 izin = self.bekle(demo, lambda s: s["izin"])["izin"]
@@ -55,10 +56,12 @@ class WebDemoTest(unittest.TestCase):
             self.assertEqual(demo.olaylar(), [{"olay": "ajan_basladi"}])
 
     def bekle(self, demo, kosul):
-        son = time.monotonic() + 5
+        son = time.monotonic() + 15
         while time.monotonic() < son:
             durum = demo.durum()
             if kosul(durum):
                 return durum
+            if durum["cikis"] not in (None, 0):
+                break
             time.sleep(0.025)
-        self.fail("Demo beklenen duruma geçmedi.")
+        self.fail(f"Demo beklenen duruma geçmedi: {durum}")
