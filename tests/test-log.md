@@ -86,3 +86,11 @@ Kanıt: skills/ajan2-teslim/SKILL.md becerisini kullanarak Codex ACP ve Python i
 | 2026-12-16 | PM14-06 · Ayarlar | İki yapılandırmada üç profil okunur | 6/6 | Başarılı | ayarlari_oku ile kontrol edildi |
 
 Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python ve Git ile ürettim.
+
+## 17 Aralık 2026 · Yerel ACP kurulumu
+
+| Tarih | Test | Beklenen | Gerçekleşen | Durum |
+|---|---|---|---|---|
+| 2026-12-17 | ACP-KUR-01 | Windows'ta Node.js ve Codex proje içinde kurulur | Node.js 22.24.0, Codex ACP 2.13.0 ve Codex CLI 0.172.0 kuruldu | Başarılı |
+| 2026-12-17 | ACP-KUR-02 | Tekrar çalıştırmada gerçek adaptör ACP başlangıç yanıtı verir | `--setup-only` kurulu araçları kullandı ve ACP protokol sürümü 1 yanıtını doğruladı | Başarılı |
+| 2026-12-17 | ACP-KUR-03 | Var olan akışlar ve platform eşlemesi geçer | Yerel Windows koşusunda 86 birim ve entegrasyon testi geçti | Başarılı |
