@@ -1,0 +1,14 @@
+{
+  "codex": {
+    "satir": 905,
+    "sha256": "310dedd1d680da0621e4a0eb6e1978f0446166415ac215fd218d542819360c8a",
+    "ayni": true,
+    "dogrulanan_cikti": 4
+  },
+  "vibe": {
+    "satir": 105,
+    "sha256": "121b6540e129ad3f963d10505bf6f50d6e52dde09bc42a1ebdd830cea9de1be1",
+    "ayni": true,
+    "dogrulanan_cikti": 4
+  }
+}
