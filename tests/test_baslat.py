@@ -4,6 +4,25 @@ import unittest
 from unittest.mock import patch
 
 import baslat
+from src.acp_kurulum import node_arsivi
+
+
+class ACPKurulumTest(unittest.TestCase):
+    def test_node_arsivi_platform_ve_mimariye_gore_secilir(self):
+        for sistem, mimari, son in (
+            ("Windows", "AMD64", "-win-x64.zip"),
+            ("Windows", "ARM64", "-win-arm64.zip"),
+            ("Darwin", "arm64", "-darwin-arm64.tar.gz"),
+            ("Darwin", "x86_64", "-darwin-x64.tar.gz"),
+            ("Linux", "aarch64", "-linux-arm64.tar.gz"),
+            ("Linux", "x86_64", "-linux-x64.tar.gz"),
+        ):
+            with self.subTest(sistem=sistem, mimari=mimari):
+                self.assertTrue(node_arsivi(sistem, mimari)[1].endswith(son))
+
+    def test_desteklenmeyen_mimari_acik_hata_verir(self):
+        with self.assertRaisesRegex(ValueError, "ARM64"):
+            node_arsivi("Linux", "i386")
 
 
 class ChromiumKurulumTest(unittest.TestCase):

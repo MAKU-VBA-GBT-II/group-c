@@ -346,8 +346,21 @@ def main():
     kayit_yolu = args.kayit or KOK / "logs" / f"yerel-{zaman}.jsonl"
     try:
         komut, ortam = ayarlari_oku(args.ayar, args.arac, sec=args.arac_sec)
-        program = acp_programini_bul(komut[0], ortam.get("PATH"), os.name == "nt")
         acp_araci = komut[2] if komut[:2] == ["npx", "-y"] and len(komut) == 3 else komut[0]
+        if ortam.get("GRUP_C_ACP_KURULUM") == "1":
+            if __package__:
+                from .acp_kurulum import NPM_PAKETLERI, codex_girisi, npm_komutu, vibe_komutu
+            else:
+                from acp_kurulum import NPM_PAKETLERI, codex_girisi, npm_komutu, vibe_komutu
+
+            kurulum = KOK / ".venv" / "acp"
+            if komut[:2] == ["npx", "-y"] and acp_araci in NPM_PAKETLERI:
+                komut = npm_komutu(kurulum, acp_araci, ortam)
+                if acp_araci == "@agentclientprotocol/codex-acp":
+                    codex_girisi(kurulum, ortam)
+            elif komut == ["vibe-acp"] and not shutil.which("vibe-acp", path=ortam.get("PATH")):
+                komut = vibe_komutu(kurulum, ortam)
+        program = acp_programini_bul(komut[0], ortam.get("PATH"), os.name == "nt")
         if args.zincir:
             if __package__:
                 from .cekirdek_zincir import BETIKLER, TAM_DENETIM_SECENEKLERI, zinciri_calistir
@@ -396,7 +409,7 @@ def main():
                 DEMO_GOREVI if args.gorev is None else args.gorev
             )
             acp_calistir(program, komut[1:], ortam, kayit, istem, {"acp_araci": acp_araci})
-    except (OSError, ValueError, RuntimeError, KeyError, EOFError, subprocess.TimeoutExpired) as hata:
+    except (OSError, ValueError, RuntimeError, KeyError, EOFError, subprocess.SubprocessError) as hata:
         print(f"Hata: {hata}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:

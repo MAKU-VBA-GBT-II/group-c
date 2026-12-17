@@ -27,7 +27,7 @@ Kendi satırınızı başlangıç rolünüzle ekleyin. Lider `PM`'dir; diğer ü
 
 Python 3.10 veya üzeriyle depo kökünde `python baslat.py` çalıştır. Başlatıcı izole Python ortamını ve Chromium'u hazırlar, ardından ACP araç seçimini ve zincir görevini terminalde açar. Yalnızca kurulum için `python baslat.py --sadece-kur` kullan. [ACP kurulum ve kullanım kılavuzu](docs/cekirdek-acp.md)
 
-Depoyu klonla veya ZIP’i aç, ardından bu komutu depo kökünden çalıştır. Seçtiğin ACP aracında yerel oturumun hazır olmalı. Codex ve Claude profilleri Node.js ve `npx`, Vibe profili `vibe-acp` gerektirir. [Anahtarsız örnek yapılandırma](config.example.json)
+Depoyu klonla veya ZIP’i aç, ardından bu komutu depo kökünden çalıştır. Başlatıcı x64 ve ARM64 sistemlerde seçilen ACP aracını hazırlar. Codex ve Claude için Node.js ve ilgili paketler proje içindeki `.venv/acp/` dizinine kurulur. Vibe sistemde bulunamazsa ayrı bir Python ortamına kurulur. İlk Codex kullanımında tarayıcıda kendi hesabınla giriş yap. `--sadece-kur` varsayılan Codex aracını da kurar ve hesap girişi istemeden çıkar. [Anahtarsız örnek yapılandırma](config.example.json)
 
 Hazır profiller **Mistral Vibe**, **Claude Code** ve **Codex**. Anahtarsız yerel zincir testleri ve ekip üyesinin temiz klasör provası için [test ve prova adımlarına](docs/cekirdek-acp.md#testler), gerçek adaptör koşuları için [karşılaştırma belgesine](docs/coklu-arac-testi.md) bak.
 

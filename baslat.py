@@ -9,6 +9,8 @@ import subprocess
 import sys
 import venv
 
+from src.acp_kurulum import codex_kurulumunu_dogrula
+
 
 KOK = Path(__file__).resolve().parent
 ORTAM = KOK / ".venv"
@@ -125,7 +127,7 @@ def main():
         if hasattr(akis, "reconfigure"):
             akis.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sadece-kur", action="store_true", help="Kurulumu doğrula ve çık")
+    parser.add_argument("--sadece-kur", "--setup-only", action="store_true", help="Kurulumu doğrula ve çık")
     args, cekirdek_argumanlari = parser.parse_known_args()
     if args.sadece_kur and cekirdek_argumanlari:
         parser.error("--sadece-kur ile Çekirdek seçenekleri kullanılamaz.")
@@ -136,11 +138,13 @@ def main():
         ortam = kurulum_ortami()
         hazirla(ortam)
         if args.sadece_kur:
+            codex_kurulumunu_dogrula(ORTAM / "acp", ortam)
             print("Kurulum hazır.")
             return 0
+        ortam["GRUP_C_ACP_KURULUM"] = "1"
         arayuz = cekirdek_argumanlari or ["--arac-sec", "--zincir"]
         return python_calistir(ortam, str(KOK / "src" / "cekirdek.py"), *arayuz).returncode
-    except (OSError, ValueError, subprocess.CalledProcessError) as hata:
+    except (OSError, ValueError, subprocess.SubprocessError) as hata:
         print(f"Kurulum veya başlatma hatası: {hata}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:
