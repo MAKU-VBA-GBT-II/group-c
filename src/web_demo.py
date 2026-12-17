@@ -1,0 +1,177 @@
+"""Ders demosu için yerel tarayıcı arayüzü."""
+
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+from pathlib import Path
+import re
+from secrets import token_urlsafe
+import subprocess
+from threading import Lock, Thread
+from urllib.parse import urlsplit
+import webbrowser
+
+from .kayit_gizlilik import kayit_verisini_temizle
+
+
+GOREV = "TCMB USD ve EUR alış kurlarını sentetik banka işlemleriyle analiz edip denetle"
+ARACLAR = {"codex", "vibe", "claude"}
+CIKTI = re.compile(r"(?:ajan[1-3]|rapor)-t[0-2]\.json|oturum\.jsonl")
+
+
+class Demo:
+    def __init__(self, kok, python, ortam):
+        self.kok, self.python, self.ortam = kok, python, ortam
+        self.kilit = Lock()
+        self.surec = None
+        self.oturum = None
+        self.cikis = None
+        self.mesajlar = []
+        self.yanitlanan = 0
+
+    def baslat(self, arac, red):
+        with self.kilit:
+            if self.surec is not None and self.cikis is None:
+                raise ValueError("Bir koşu zaten açık.")
+            komut = [str(self.python), "-u", str(self.kok / "src" / "cekirdek.py"),
+                     "--arac", arac, "--zincir", "--gorev", GOREV]
+            if red:
+                komut.append("--denetim-red-demosu")
+            surec = subprocess.Popen(
+                komut, cwd=self.kok, env=self.ortam, stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                encoding="utf-8", errors="replace",
+            )
+            self.surec, self.oturum, self.cikis = surec, None, None
+            self.mesajlar, self.yanitlanan = [], 0
+            Thread(target=self.oku, args=(surec,), daemon=True).start()
+
+    def oku(self, surec):
+        with surec.stdout:
+            for satir in surec.stdout:
+                with self.kilit:
+                    self.mesajlar.append(kayit_verisini_temizle(satir.rstrip(), self.kok, self.ortam))
+                    self.mesajlar = self.mesajlar[-80:]
+                    if satir.startswith("Oturum kaydı: "):
+                        dosya = (self.kok / satir.split(": ", 1)[1].strip()).resolve()
+                        if dosya.name == "oturum.jsonl" and dosya.parent.parent == self.kok / "runs":
+                            self.oturum = dosya.parent
+        sonuc = surec.wait()
+        with self.kilit:
+            surec.stdin.close()
+            self.cikis = sonuc
+
+    def olaylar(self):
+        if not self.oturum:
+            return []
+        dosya = self.oturum / "oturum.jsonl"
+        if not dosya.is_file():
+            return []
+        metin = dosya.read_text(encoding="utf-8")
+        return [json.loads(satir) for satir in metin.split("\n")[:-1] if satir]
+
+    def bekleyen_izin(self, olaylar):
+        istekler = [olay for olay in olaylar if olay.get("olay") == "izin_istegi"]
+        kararlar = sum(olay.get("olay") == "izin_karari" for olay in olaylar)
+        if self.cikis is None and len(istekler) > max(kararlar, self.yanitlanan):
+            return {**istekler[-1], "sira": len(istekler)}
+
+    def izin_ver(self, sira, onay):
+        with self.kilit:
+            izin = self.bekleyen_izin(self.olaylar())
+            if not izin or izin["sira"] != sira:
+                raise ValueError("Bu izin isteği artık açık değil.")
+            self.surec.stdin.write("e\n" if onay else "h\n")
+            self.surec.stdin.flush()
+            self.yanitlanan = sira
+
+    def durum(self):
+        with self.kilit:
+            olaylar = self.olaylar()
+            ilgili = {"ajan_basladi", "ara_dosya", "red_zarfi", "zincir_bitti"}
+            dosyalar = {}
+            if self.oturum:
+                for dosya in self.oturum.glob("*.json"):
+                    if CIKTI.fullmatch(dosya.name):
+                        try:
+                            dosyalar[dosya.name] = json.loads(dosya.read_text(encoding="utf-8"))
+                        except json.JSONDecodeError:
+                            continue
+            return {"calisiyor": self.surec is not None and self.cikis is None,
+                    "cikis": self.cikis, "izin": self.bekleyen_izin(olaylar),
+                    "olaylar": [olay for olay in olaylar if olay.get("olay") in ilgili],
+                    "dosyalar": dosyalar, "oturum": self.oturum.name if self.oturum else None,
+                    "mesajlar": self.mesajlar[:]}
+
+
+def sun(kok, python, ortam, port, tarayici=True):
+    demo = Demo(kok.resolve(), python, ortam)
+    token = token_urlsafe(32)
+    sayfa = (Path(__file__).with_name("web_demo.html")).read_text(encoding="utf-8")
+    sayfa = sayfa.replace("__DEMO_TOKEN__", token).encode()
+
+    class Istek(BaseHTTPRequestHandler):
+        def yanit(self, veri, tur="application/json; charset=utf-8", kod=200):
+            self.send_response(kod)
+            self.send_header("Content-Type", tur)
+            self.send_header("Content-Length", str(len(veri)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(veri)
+
+        def json_yanit(self, veri, kod=200):
+            self.yanit(json.dumps(veri, ensure_ascii=False).encode(), kod=kod)
+
+        def guvenli(self):
+            return self.headers.get("Host") in {f"localhost:{self.server.server_port}",
+                                                 f"127.0.0.1:{self.server.server_port}"}
+
+        def do_GET(self):
+            if not self.guvenli():
+                return self.send_error(403)
+            yol = urlsplit(self.path).path
+            if yol == "/":
+                return self.yanit(sayfa, "text/html; charset=utf-8")
+            if yol == "/api/durum":
+                return self.json_yanit(demo.durum())
+            if yol == "/api/oturum":
+                with demo.kilit:
+                    if demo.oturum:
+                        return self.yanit((demo.oturum / "oturum.jsonl").read_bytes(),
+                                          "text/plain; charset=utf-8")
+            self.send_error(404)
+
+        def do_POST(self):
+            if not self.guvenli() or self.headers.get("X-Demo-Token") != token:
+                return self.send_error(403)
+            try:
+                boyut = int(self.headers.get("Content-Length", "0"))
+                if not 0 < boyut <= 1024:
+                    raise ValueError("Geçersiz istek boyutu.")
+                veri = json.loads(self.rfile.read(boyut))
+                if not isinstance(veri, dict):
+                    raise ValueError("Geçersiz istek.")
+                if self.path == "/api/baslat" and veri.get("arac") in ARACLAR:
+                    demo.baslat(veri["arac"], veri.get("red") is True)
+                elif self.path == "/api/izin" and type(veri.get("onay")) is bool:
+                    demo.izin_ver(veri.get("sira"), veri["onay"])
+                else:
+                    raise ValueError("Geçersiz demo işlemi.")
+            except (OSError, ValueError, TypeError) as hata:
+                return self.json_yanit({"hata": str(hata)}, 400)
+            self.json_yanit({"tamam": True})
+
+        def log_message(self, *_):
+            pass
+
+    with ThreadingHTTPServer(("127.0.0.1", port), Istek) as sunucu:
+        adres = f"http://localhost:{sunucu.server_port}/"
+        print(f"VBA Bankacılık ders demosu: {adres}", flush=True)
+        if tarayici:
+            webbrowser.open(adres)
+        try:
+            sunucu.serve_forever()
+        finally:
+            with demo.kilit:
+                if demo.surec and demo.cikis is None:
+                    demo.surec.terminate()

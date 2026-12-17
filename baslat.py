@@ -12,7 +12,7 @@ import tempfile
 from urllib.request import urlopen
 import venv
 
-from src.acp_kurulum import codex_kurulumunu_dogrula
+from src.acp_kurulum import codex_girisi, codex_kurulumunu_dogrula
 
 
 KOK = Path(__file__).resolve().parent
@@ -159,9 +159,16 @@ def main():
             akis.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sadece-kur", "--setup-only", action="store_true", help="Kurulumu doğrula ve çık")
+    arayuz_secimi = parser.add_mutually_exclusive_group()
+    arayuz_secimi.add_argument("--web", action="store_true", help="Canlı ders demosunu tarayıcıda aç")
+    arayuz_secimi.add_argument("--terminal", action="store_true", help="Terminal arayüzünü aç")
+    parser.add_argument("--port", type=int, default=8766, help="Web demosunun yerel portu")
+    parser.add_argument("--tarayici-acma", action="store_true", help="Web adresini otomatik açma")
     args, cekirdek_argumanlari = parser.parse_known_args()
-    if args.sadece_kur and cekirdek_argumanlari:
+    if args.sadece_kur and (args.web or args.terminal or cekirdek_argumanlari):
         parser.error("--sadece-kur ile Çekirdek seçenekleri kullanılamaz.")
+    if args.web and cekirdek_argumanlari:
+        parser.error("--web kullanırken ACP aracını sayfada seçin.")
     if sys.version_info < (3, 10):
         print("Python 3.10 veya üzeri gerekli.", file=sys.stderr)
         return 1
@@ -173,6 +180,12 @@ def main():
             print("Kurulum hazır.")
             return 0
         ortam["GRUP_C_ACP_KURULUM"] = "1"
+        if args.web or (not args.terminal and not cekirdek_argumanlari):
+            from src.web_demo import sun
+
+            codex_girisi(ORTAM / "acp", ortam)
+            sun(KOK, PYTHON, ortam, args.port, tarayici=not args.tarayici_acma)
+            return 0
         arayuz = cekirdek_argumanlari or ["--arac-sec", "--zincir"]
         return python_calistir(ortam, str(KOK / "src" / "cekirdek.py"), *arayuz).returncode
     except (OSError, ValueError, subprocess.SubprocessError) as hata:

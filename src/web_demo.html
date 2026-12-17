@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VBA Bankacılık · Canlı ders demosu</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3ef;color:#17352d;font:16px/1.55 "Segoe UI",sans-serif}header{background:#133c31;color:#f3faf6;padding:2.5rem max(1.25rem,calc((100% - 70rem)/2))}h1{font-size:clamp(2.35rem,6vw,4.5rem);margin:0;line-height:1.05}header p{color:#d0e8dd;margin:.65rem 0 0}main{max-width:72.5rem;margin:auto;padding:1.25rem}section,aside{background:white;border:1px solid #d5e3dc;border-radius:1rem;padding:1.2rem;margin:0 0 1rem}h2,h3{margin:0 0 .6rem}a{color:#145d47}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem}.actions{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem}button,select{font:inherit;border-radius:.5rem;padding:.55rem .8rem;border:1px solid #297159}button{cursor:pointer;background:#175c48;color:white;font-weight:600}button.secondary{background:white;color:#175c48}button:disabled{opacity:.45;cursor:default}aside{background:#fff4d7;border-color:#c7a657}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:24rem;overflow:auto;background:#f2f6f3;padding:.65rem;border-radius:.5rem;font-size:.85rem}ul{padding-left:1.3rem}summary{cursor:pointer}p{margin:.45rem 0}.error{color:#a31921}footer{display:flex;flex-wrap:wrap;gap:1rem;margin:.5rem 0 2rem}
+</style>
+<header><h1>VBA Bankacılık</h1><p>Grup C · TCMB verisi, sentetik işlemler ve bağımsız denetim</p></header>
+<main>
+  <section>
+    <h2>Canlı ACP koşusu</h2>
+    <div class="actions">
+      <label for="arac">ACP aracı</label>
+      <select id="arac"><option value="codex">Codex</option><option value="vibe">Mistral Vibe</option><option value="claude">Claude Code</option></select>
+      <button id="normal">Canlı simülasyonu başlat</button>
+      <button id="red" class="secondary">Kontrollü geri gönderme</button>
+    </div>
+    <p id="durum" role="status">Başlatılmayı bekliyor.</p>
+    <p id="hata" class="error" role="alert"></p>
+  </section>
+  <aside id="izin" hidden>
+    <h2>ACP komut izni</h2><p>Komutu inceleyip bu çağrı için karar ver.</p><pre id="komut"></pre>
+    <div class="actions"><button id="evet">Bir kez izin ver</button><button id="hayir" class="secondary">Reddet</button></div>
+  </aside>
+  <div class="grid">
+    <section><h2>Ajan 1 · Piyasa verisi</h2><div id="ajan1">TCMB kaydı bekleniyor.</div></section>
+    <section><h2>Ajan 2 · İşlem analizi</h2><div id="ajan2">Sentetik işlem analizi bekleniyor.</div></section>
+    <section><h2>Ajan 3 · Denetim</h2><div id="ajan3">Denetim kararı bekleniyor.</div></section>
+  </div>
+  <section id="nihaiBolum" hidden><h2>Nihai rapor</h2><div id="rapor"></div></section>
+  <section>
+    <h2>Koşu kaydı</h2>
+    <p><a id="oturum" href="/api/oturum" target="_blank" rel="noopener" hidden>Oturum JSONL kaydını aç</a></p>
+    <ul id="olaylar"></ul>
+    <details><summary>Terminal çıktısı</summary><pre id="gunluk"></pre></details>
+  </section>
+  <footer>
+    <a href="https://github.com/MAKU-VBA-GBT-II/group-c/releases/tag/final">Final Release</a>
+    <a href="https://github.com/MAKU-VBA-GBT-II/group-c/issues/65">Duyuru 14 teslimi ve üç sistemin CI sonucu</a>
+    <a href="https://github.com/MAKU-VBA-GBT-II/group-c/blob/final/docs/coklu-arac-testi.md">Kayıtlı Codex ve Vibe karşılaştırması</a>
+    <a href="https://github.com/MAKU-VBA-GBT-II/group-c/blob/final/reports/duyuru-14-ajan2/prova.md">Dört kişilik ders provası</a>
+    <a href="https://github.com/MAKU-VBA-GBT-II/group-c/blob/final/reports/duyuru-14-ajan2/kontrol-16/sonuc.md">500 işlem ve Ajan 2 red kanıtı</a>
+  </footer>
+</main>
+<script>
+const token = "__DEMO_TOKEN__";
+const el = id => document.getElementById(id);
+const para = new Intl.NumberFormat("tr-TR", {style:"currency",currency:"TRY"});
+const kur = new Intl.NumberFormat("tr-TR", {maximumFractionDigits: 6});
+let istek = null;
+let islemde = false;
+let onceki = "";
+
+function metin(parent, value) {
+  const p = document.createElement("p");
+  p.textContent = value;
+  parent.append(p);
+}
+function dosya(govde, data, tip) {
+  const acik = govde.querySelector("details")?.open;
+  govde.replaceChildren();
+  if (!data) {
+    metin(govde, "Çıktı bekleniyor.");
+    return;
+  }
+  for (const k of data.kurlar || []) {
+    metin(govde, k.doviz_cinsi + " · " + kur.format(k.alis_kuru_try.deger) + " TL · " + k.alis_kuru_try.uretim_zamani);
+  }
+  for (const i of data.islemler || []) {
+    const karar = i.denetim_etiketi || i.analiz_sonucu;
+    const ref = i.referans_kur ? " · Kur " + kur.format(i.referans_kur.deger) : "";
+    metin(govde, i.islem_id + " · " + i.doviz_cinsi + " · " + para.format(i.tutar_try.deger) + ref + " · " + karar.replaceAll("_", " "));
+  }
+  if (data.durum) metin(govde, data.durum.toLocaleUpperCase("tr") + " · " + (data.gerekce || ""));
+  const details = document.createElement("details");
+  const summary = document.createElement("summary");
+  summary.textContent = tip + " JSON çıktısı";
+  const pre = document.createElement("pre");
+  pre.textContent = JSON.stringify(data, null, 2);
+  details.append(summary, pre);
+  details.open = Boolean(acik);
+  govde.append(details);
+}
+function guncelle(s) {
+  istek = s.izin;
+  el("izin").hidden = !istek;
+  el("komut").textContent = istek?.komut || istek?.baslik || "";
+  for (const id of ["normal", "red", "arac"]) el(id).disabled = s.calisiyor || islemde;
+  for (const id of ["evet", "hayir"]) el(id).disabled = islemde;
+  const son = [...s.olaylar].reverse().find(o => o.olay === "zincir_bitti");
+  el("durum").textContent = s.calisiyor ? (istek ? "Komut onayı bekleniyor." : "Canlı koşu sürüyor.") :
+    s.cikis === 0 ? "Koşu tamamlandı · " + (son?.durum || "") :
+    s.cikis !== null ? "Koşu durdu · çıkış kodu " + s.cikis : "Başlatılmayı bekliyor.";
+  const imza = JSON.stringify([s.dosyalar, s.olaylar]);
+  if (imza !== onceki) {
+    onceki = imza;
+    for (const tip of ["ajan1", "ajan2", "ajan3", "rapor"]) {
+      const ad = Object.keys(s.dosyalar).filter(n => n.startsWith(tip + "-")).sort().at(-1);
+      dosya(el(tip), s.dosyalar[ad], tip === "rapor" ? "Rapor" : "Ajan");
+      if (tip === "rapor") el("nihaiBolum").hidden = !ad;
+    }
+    el("olaylar").replaceChildren(...s.olaylar.map(o => {
+      const li = document.createElement("li");
+      li.textContent = "Tur " + o.tur + " · " + o.ajan + " · " + o.olay.replaceAll("_", " ") + (o.gerekce ? " · " + o.gerekce : "");
+      return li;
+    }));
+  }
+  el("gunluk").textContent = s.mesajlar.join("\n");
+  el("oturum").hidden = !s.oturum;
+}
+async function oku() {
+  try {
+    const res = await fetch("/api/durum", {cache:"no-store"});
+    if (!res.ok) throw new Error("Demo sunucusu yanıt vermedi.");
+    guncelle(await res.json());
+  } catch {
+    el("durum").textContent = "Yerel demo sunucusuna ulaşılamıyor.";
+  }
+}
+async function gonder(yol, veri) {
+  if (islemde) return;
+  islemde = true;
+  el("hata").textContent = "";
+  try {
+    const res = await fetch(yol, {method:"POST", headers:{"Content-Type":"application/json","X-Demo-Token":token}, body:JSON.stringify(veri)});
+    if (!res.ok) throw new Error((await res.json()).hata);
+  } catch (hata) {
+    el("hata").textContent = hata.message;
+  } finally {
+    islemde = false;
+    await oku();
+  }
+}
+el("normal").onclick = () => gonder("/api/baslat", {arac:el("arac").value, red:false});
+el("red").onclick = () => gonder("/api/baslat", {arac:el("arac").value, red:true});
+el("evet").onclick = () => istek && gonder("/api/izin", {sira:istek.sira, onay:true});
+el("hayir").onclick = () => istek && gonder("/api/izin", {sira:istek.sira, onay:false});
+oku();
+setInterval(oku, 1000);
+</script>
+</html>
