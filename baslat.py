@@ -2,11 +2,14 @@
 
 import argparse
 import hashlib
+import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
+from urllib.request import urlopen
 import venv
 
 from src.acp_kurulum import codex_kurulumunu_dogrula
@@ -83,10 +86,39 @@ def chromium_dogrula(ortam):
     python_calistir(ortam, *kontrol, check=True)
 
 
+def pip_hazirla(ortam):
+    if python_calistir(ortam, "-I", "-m", "pip", "--version", capture_output=True).returncode == 0:
+        return
+    sonuc = python_calistir(ortam, "-I", "-m", "ensurepip", "--upgrade", capture_output=True)
+    if sonuc.returncode == 0:
+        return
+
+    print("pip izole Python ortamına indiriliyor…", flush=True)
+    with urlopen("https://pypi.org/pypi/pip/25.2/json", timeout=30) as yanit:
+        paket = next((dosya for dosya in json.load(yanit)["urls"]
+                      if dosya["filename"] == "pip-25.2-py3-none-any.whl"), None)
+    if paket is None or not paket["url"].startswith("https://files.pythonhosted.org/"):
+        raise ValueError("pip için resmi PyPI paketi bulunamadı.")
+    with urlopen(paket["url"], timeout=30) as yanit:
+        veri = yanit.read()
+    if hashlib.sha256(veri).hexdigest() != paket["digests"]["sha256"]:
+        raise ValueError("pip paketinin SHA-256 özeti eşleşmedi.")
+    with tempfile.TemporaryDirectory(dir=ORTAM) as gecici:
+        paket_yolu = Path(gecici) / paket["filename"]
+        paket_yolu.write_bytes(veri)
+        python_calistir(
+            ortam, "-I", "-c",
+            "import runpy, sys; sys.path.insert(0, sys.argv[1]); "
+            "sys.argv = ['pip', '--isolated', 'install', '--require-virtualenv', '--no-index', sys.argv[1]]; "
+            "runpy.run_module('pip', run_name='__main__', alter_sys=True)",
+            str(paket_yolu), check=True,
+        )
+
+
 def hazirla(ortam):
     if not (ORTAM / "pyvenv.cfg").is_file() or not PYTHON.is_file():
         print("İzole Python ortamı oluşturuluyor…", flush=True)
-        venv.EnvBuilder(with_pip=True).create(ORTAM)
+        venv.EnvBuilder(with_pip=False).create(ORTAM)
 
     surum = python_calistir(
         ortam, "-I", "-c",
@@ -104,8 +136,7 @@ def hazirla(ortam):
     if not paketler_hazir:
         KURULUM_KAYDI.unlink(missing_ok=True)
         print("Python bağımlılıkları kuruluyor…", flush=True)
-        if python_calistir(ortam, "-I", "-m", "pip", "--version", capture_output=True).returncode:
-            python_calistir(ortam, "-I", "-m", "ensurepip", "--upgrade", check=True)
+        pip_hazirla(ortam)
         python_calistir(ortam, "-I", "-m", "pip", "--isolated", "install", "--require-virtualenv",
                         "--force-reinstall", "-r", str(GEREKSINIMLER), check=True)
         python_calistir(ortam, "-I", "-m", "pip", "check", check=True)

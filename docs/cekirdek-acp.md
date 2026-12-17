@@ -15,6 +15,8 @@ python baslat.py
 
 Etkileşimsiz, önceden yetkilendirilmiş CI işi `GRUP_C_LINUX_DEPS_ONAY=1` ayarlar. Bu durumda başlatıcı parola istemeyen `sudo` yetkisini doğrular. İzin verilmeyen koşularda sistem paketi kurulumu durur.
 
+Python dağıtımında `ensurepip` eksikse başlatıcı pip paketini PyPI’dan indirir, SHA-256 özetini doğrular ve yalnızca `.venv` içine kurar.
+
 Başlatıcı Codex ve Claude için Node.js ve ACP paketini `.venv/acp/` altında hazırlar. Node.js arşivini resmi dağıtım adresindeki SHA-256 özetiyle doğrular. Vibe seçildiğinde mevcut `vibe-acp` kullanılır. Gerektiğinde uv, Vibe ve kendi Python sürümü proje altında kurulur. `--sadece-kur` varsayılan Codex adaptörünü ve giriş uygulamasını hazırlar. Normal Codex açılışında oturum bulunamazsa etkileşimli giriş başlatılır. Claude ve Vibe için sağlayıcının giriş adımlarını tamamla. Ayar dosyasına API anahtarı veya şifre ekleme.
 
 Vibe’da gerçek ACP izin isteklerini operatöre ileten `ask` politikası ve boş kabuk izin listeleri için [Windows ve POSIX koşu örneklerini](coklu-arac-testi.md#mistral-vibe-izin-ayarları) kullan.

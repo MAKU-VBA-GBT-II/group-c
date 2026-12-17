@@ -1,10 +1,34 @@
 import io
+import hashlib
+import json
+from pathlib import Path
 import subprocess
+import tempfile
 import unittest
 from unittest.mock import patch
 
 import baslat
 from src.acp_kurulum import node_arsivi
+
+
+class PipKurulumTest(unittest.TestCase):
+    def test_ensurepip_olmadan_dogrulanmis_paketle_kurulur(self):
+        veri = b"ornek paket"
+        paket = {"filename": "pip-25.2-py3-none-any.whl",
+                 "url": "https://files.pythonhosted.org/pip.whl",
+                 "digests": {"sha256": hashlib.sha256(veri).hexdigest()}}
+        yanitlar = [io.BytesIO(json.dumps({"urls": [paket]}).encode()), io.BytesIO(veri)]
+        eksik = subprocess.CompletedProcess([], 1)
+        with (
+            tempfile.TemporaryDirectory() as dizin,
+            patch.object(baslat, "ORTAM", Path(dizin)),
+            patch.object(baslat, "urlopen", side_effect=yanitlar),
+            patch.object(baslat, "python_calistir",
+                         side_effect=[eksik, eksik, subprocess.CompletedProcess([], 0)]) as python,
+        ):
+            baslat.pip_hazirla({})
+        self.assertIn("--require-virtualenv", python.call_args.args[3])
+        self.assertTrue(python.call_args.kwargs["check"])
 
 
 class ACPKurulumTest(unittest.TestCase):
