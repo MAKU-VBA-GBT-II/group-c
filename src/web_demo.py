@@ -133,6 +133,9 @@ def sun(kok, python, ortam, port, tarayici=True):
     demo = Demo(kok.resolve(), python, ortam)
     token = token_urlsafe(32)
     sayfa = (Path(__file__).with_name("web_demo.html")).read_text(encoding="utf-8")
+    for uzanti in ("css", "js"):
+        parca = Path(__file__).with_name(f"ajan2_panel.{uzanti}").read_text(encoding="utf-8")
+        sayfa = sayfa.replace(f"/* ajan2_panel.{uzanti} */", parca)
     sayfa = sayfa.replace("__DEMO_TOKEN__", token).encode()
 
     class Istek(BaseHTTPRequestHandler):

@@ -35,6 +35,7 @@ main{width:min(100%,1350px);padding:clamp(1rem,4vw,3.2rem);margin:0 auto;min-wid
 .ozet button[data-risk=true][aria-pressed=false]{background:#fff5e4;color:#854708;border-color:#edd0a4}
 .sayfa{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;margin:12px 0}
 @media(max-width:680px){#ayarlar{grid-template-columns:1fr}}
+/* ajan2_panel.css */
 </style>
 </head>
 <body>
@@ -185,6 +186,8 @@ function islemleriGoster(govde, kayitlar) {
   }
   filtre.firstElementChild.click();
 }
+/* ajan2_panel.js */
+
 function dosya(govde, data, tip) {
   const acik = govde.querySelector("details")?.open;
   govde.replaceChildren();
@@ -228,9 +231,14 @@ function guncelle(s) {
     s.cikis !== null ? "Koşu durdu · çıkış kodu " + s.cikis : "Başlatılmayı bekliyor",
     s.calisiyor ? (istek ? "warn" : "active") : s.cikis === 0 ? "ok" : s.cikis !== null ? "error" : "");
   el("tur").textContent = aktif ? "Tur " + aktif.tur + " · En fazla 2 geri gönderme" : "En fazla 2 geri gönderme";
+  const analizAdi = aktif ? "ajan2-t" + aktif.tur + ".json" :
+    Object.keys(s.dosyalar).filter(n => n.startsWith("ajan2-")).sort().at(-1);
+  const analiz = s.dosyalar[analizAdi];
+  const analizHatasi = ajan2Goster(el("ajan2"), analiz, s, aktif);
   for (const ajan of ["ajan1", "ajan2", "ajan3"]) {
-    const file = Object.keys(s.dosyalar).filter(n => n.startsWith(ajan + "-")).sort().at(-1);
-    if (istek?.ajan === ajan) rozet(ajan + "Durum", "İzin bekliyor", "warn");
+    const file = ajan === "ajan2" ? (analiz && analizAdi) : Object.keys(s.dosyalar).filter(n => n.startsWith(ajan + "-")).sort().at(-1);
+    if (ajan === "ajan2" && analizHatasi) rozet("ajan2Durum", "Hata", "error");
+    else if (istek?.ajan === ajan) rozet(ajan + "Durum", "İzin bekliyor", "warn");
     else if (s.calisiyor && aktif?.ajan === ajan) rozet(ajan + "Durum", "Çalışıyor", "active");
     else if (s.dosyalar[file]?.durum === "red") rozet(ajan + "Durum", "Red", "error");
     else if (file) rozet(ajan + "Durum", "Hazır", "ok");
@@ -239,7 +247,7 @@ function guncelle(s) {
   const imza = JSON.stringify([s.dosyalar, s.olaylar]);
   if (imza !== onceki) {
     onceki = imza;
-    for (const tip of ["ajan1", "ajan2", "ajan3", "rapor"]) {
+    for (const tip of ["ajan1", "ajan3", "rapor"]) {
       const ad = Object.keys(s.dosyalar).filter(n => n.startsWith(tip + "-")).sort().at(-1);
       dosya(el(tip), s.dosyalar[ad], tip === "rapor" ? "Rapor" : "Ajan");
       if (tip === "rapor") {
