@@ -1,0 +1,14 @@
+@media(min-width:951px){#piyasa + .grid {grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+#piyasa .section-head {margin-bottom:.8rem}
+#kurNotu {margin-left:auto; font-size:.86rem; color:var(--muted)}
+.kurlar {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr)); gap:14px}
+.kurlar:empty {display:none}
+.kur-karti {background:linear-gradient(115deg,#fff,#f3f7ff); border:1px solid #ccdaee; border-radius:12px; padding:18px 20px; font-variant-numeric:tabular-nums}
+.kur-karti h4 {display:flex; align-items:center; gap:10px; margin:0; font-size:1rem; color:var(--navy)}
+.kur-karti h4::before {content:"$"; display:grid; place-items:center; background:#e1edff; color:var(--blue); border-radius:50%; width:32px; height:32px; font-size:1.15rem}
+.kur-karti + .kur-karti h4::before {content:"€"; color:#5147aa; background:#ebe9ff}
+.kur-karti strong {display:block; font-size:1.85rem; letter-spacing:-.035em; color:var(--navy); margin-top:6px}
+.kur-karti p {font-size:.9rem; color:var(--muted); margin:0 0 12px}
+.kur-karti .kur-uyari {margin-top:14px; color:#874400; background:#fff4dc; padding:10px; border-radius:7px}
+.kur-karti a {font-size:.88rem; font-weight:650; text-underline-offset:4px}
+@media(max-width:680px){#kurNotu {order:3; width:100%}.kur-karti{padding:14px 16px}}

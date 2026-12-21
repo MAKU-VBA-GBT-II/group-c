@@ -36,6 +36,7 @@ main{width:min(100%,1350px);padding:clamp(1rem,4vw,3.2rem);margin:0 auto;min-wid
 .sayfa{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;margin:12px 0}
 @media(max-width:680px){#ayarlar{grid-template-columns:1fr}}
 </style>
+<style>__tcmb.css__</style>
 </head>
 <body>
 <div class="shell">
@@ -75,8 +76,13 @@ main{width:min(100%,1350px);padding:clamp(1rem,4vw,3.2rem);margin:0 auto;min-wid
     </section>
     <section class="flow" id="akis" aria-labelledby="akisBaslik">
       <div class="section-head"><h2 id="akisBaslik">Ajan akışı</h2><span class="caption" id="tur">Koşu başladığında tur numarası burada görünür.</span></div>
+      <article class="panel stage" id="piyasa">
+        <div class="section-head"><div><span class="stage-label">Ajan 1</span><h3>TCMB alış kurları</h3></div>
+          <span id="kurNotu"></span><span id="ajan1Durum" class="pill" role="status">Bekliyor</span>
+        </div>
+        <div id="ajan1"></div>
+      </article>
       <div class="grid">
-        <article class="panel stage"><div class="section-head"><div><span class="stage-label">Ajan 1</span><h3>Piyasa verisi</h3></div><span id="ajan1Durum" class="pill">Bekliyor</span></div><div id="ajan1"></div></article>
         <article class="panel stage"><div class="section-head"><div><span class="stage-label">Ajan 2</span><h3>İşlem analizi</h3></div><span id="ajan2Durum" class="pill">Bekliyor</span></div><div id="ajan2"></div></article>
         <article class="panel stage"><div class="section-head"><div><span class="stage-label">Ajan 3</span><h3>Bağımsız denetim</h3></div><span id="ajan3Durum" class="pill">Bekliyor</span></div><div id="ajan3"></div></article>
       </div>
@@ -103,6 +109,7 @@ main{width:min(100%,1350px);padding:clamp(1rem,4vw,3.2rem);margin:0 auto;min-wid
   </main>
 </div>
 <script>
+__tcmb.js__
 const token = "__DEMO_TOKEN__";
 const el = id => document.getElementById(id);
 const para = new Intl.NumberFormat("tr-TR", {style:"currency",currency:"TRY"});
@@ -192,11 +199,6 @@ function dosya(govde, data, tip) {
     metin(govde, "Çıktı bekleniyor.").className = "empty";
     return;
   }
-  for (const k of data.kurlar || []) {
-    const fiyat = k.alis_kuru_try;
-    const tarih = fiyat.uretim_zamani.replace("T", " ").replace("+03:00", " TSİ");
-    satir(govde, k.doviz_cinsi + " alış", kur.format(fiyat.deger) + " TL", tarih, fiyat.kaynak);
-  }
   if (data.islemler?.length) islemleriGoster(govde, data.islemler);
   if (data.durum) metin(govde, data.durum.toLocaleUpperCase("tr") + " · " + (data.gerekce || ""));
   const details = document.createElement("details");
@@ -228,7 +230,7 @@ function guncelle(s) {
     s.cikis !== null ? "Koşu durdu · çıkış kodu " + s.cikis : "Başlatılmayı bekliyor",
     s.calisiyor ? (istek ? "warn" : "active") : s.cikis === 0 ? "ok" : s.cikis !== null ? "error" : "");
   el("tur").textContent = aktif ? "Tur " + aktif.tur + " · En fazla 2 geri gönderme" : "En fazla 2 geri gönderme";
-  for (const ajan of ["ajan1", "ajan2", "ajan3"]) {
+  for (const ajan of ["ajan2", "ajan3"]) {
     const file = Object.keys(s.dosyalar).filter(n => n.startsWith(ajan + "-")).sort().at(-1);
     if (istek?.ajan === ajan) rozet(ajan + "Durum", "İzin bekliyor", "warn");
     else if (s.calisiyor && aktif?.ajan === ajan) rozet(ajan + "Durum", "Çalışıyor", "active");
@@ -236,10 +238,17 @@ function guncelle(s) {
     else if (file) rozet(ajan + "Durum", "Hazır", "ok");
     else rozet(ajan + "Durum", "Bekliyor", "");
   }
-  const imza = JSON.stringify([s.dosyalar, s.olaylar]);
+  const piyasa = piyasaOzeti(s);
+  const imza = JSON.stringify([s.oturum, s.dosyalar, s.olaylar, piyasa.baslik]);
   if (imza !== onceki) {
     onceki = imza;
-    for (const tip of ["ajan1", "ajan2", "ajan3", "rapor"]) {
+    rozet("ajan1Durum", piyasa.baslik, piyasa.renk);
+    el("kurNotu").textContent = piyasa.mesaj;
+    if (piyasa.veri) {
+      dosya(el("ajan1"), piyasa.veri, "Ajan 1");
+      kurKartlari(el("ajan1"), piyasa);
+    } else el("ajan1").replaceChildren();
+    for (const tip of ["ajan2", "ajan3", "rapor"]) {
       const ad = Object.keys(s.dosyalar).filter(n => n.startsWith(tip + "-")).sort().at(-1);
       dosya(el(tip), s.dosyalar[ad], tip === "rapor" ? "Rapor" : "Ajan");
       if (tip === "rapor") {
@@ -259,18 +268,33 @@ function guncelle(s) {
   el("gunluk").textContent = s.mesajlar.join("\n");
   el("oturum").hidden = !s.oturum;
 }
+let sorgu = 0;
 async function oku() {
+  const no = ++sorgu;
   try {
     const res = await fetch("/api/durum", {cache:"no-store"});
     if (!res.ok) throw new Error("Demo sunucusu yanıt vermedi.");
-    guncelle(await res.json());
+    const veri = await res.json();
+    if (no === sorgu) guncelle(veri);
   } catch {
+    if (no !== sorgu) return;
+    onceki = "";
+    el("ajan1").replaceChildren();
+    el("kurNotu").textContent = "Bağlantı kesildi.";
+    rozet("ajan1Durum", "Hata", "error");
     el("durum").textContent = "Yerel demo sunucusuna ulaşılamıyor.";
   }
 }
 async function gonder(yol, veri) {
   if (islemde) return;
   islemde = true;
+  if (yol === "/api/baslat") {
+    sorgu++;
+    onceki = "";
+    el("ajan1").replaceChildren();
+    el("kurNotu").textContent = "Yeni koşu başlatılıyor…";
+    rozet("ajan1Durum", "Yükleniyor", "active");
+  }
   el("hata").textContent = "";
   try {
     const res = await fetch(yol, {method:"POST", headers:{"Content-Type":"application/json","X-Demo-Token":token}, body:JSON.stringify(veri)});
@@ -293,7 +317,7 @@ el("arac").onchange = () => { el("aracNotu").textContent = aracNotlari[el("arac"
 el("evet").onclick = () => istek && gonder("/api/izin", {sira:istek.sira, onay:true});
 el("hayir").onclick = () => istek && gonder("/api/izin", {sira:istek.sira, onay:false});
 oku();
-setInterval(oku, 1000);
+setInterval(() => { if (!islemde) oku(); }, 1000);
 </script>
 </body>
 </html>
