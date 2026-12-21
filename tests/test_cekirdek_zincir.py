@@ -14,7 +14,7 @@ from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 from src.cekirdek import AcpOturumu, acp_calistir, olay_yaz
-from src.cekirdek_zincir import analiz_dogrula, dosya_arac_baglantisi, piyasa_dogrula, zinciri_calistir, zarf_dogrula
+from src.cekirdek_zincir import banka_uret, try_tutari, analiz_dogrula, dosya_arac_baglantisi, piyasa_dogrula, zinciri_calistir, zarf_dogrula
 
 
 class ZincirTest(unittest.TestCase):
@@ -82,6 +82,44 @@ class ZincirTest(unittest.TestCase):
         olaylar = [json.loads(line) for line in kayit.read_text(encoding="utf-8").splitlines()]
         return sonuc, olaylar
 
+    def test_kurus_yuvarlama(self):
+        self.assertEqual(str(try_tutari("100", 55.053)), "5505.30")
+        self.assertEqual(str(try_tutari("1", 1.005)), "1.01")
+
+    def test_saml_tam_denetim(self):
+        self.piyasa["veri_turu"] = "ornek"
+        self.piyasa["kurlar"].append(dict(self.bulten, doviz_cinsi="USD",
+                                           alis_kuru_try=dict(self.kur, deger=35.1234)))
+        piyasa = self.kok / "piyasa.json"
+        piyasa.write_text(json.dumps(self.piyasa), encoding="utf-8")
+        banka = self.kok / "banka.csv"
+        banka_uret(banka, self.piyasa)
+        with banka.open(encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(len(rows), 500)
+        self.assertEqual(len({r["islem_id"] for r in rows}), 500)
+        self.assertEqual(len({r["musteri_id"] for r in rows}), 161)
+        self.assertEqual(sum(r["doviz_cinsi"] == "USD" for r in rows), 250)
+        for row in rows:
+            self.assertRegex(row["islem_tutari_try"], r"^\d+\.\d{2}$")
+        analiz = self.kok / "analiz.json"
+        rapor = self.kok / "rapor.json"
+        src = Path(__file__).resolve().parents[1] / "src"
+        ortak = ["--piyasa", piyasa, "--banka", banka, "--tutar-esigi", "500000",
+                 "--medyan-carpani", "3", "--kur-degisim-orani", "0.02"]
+        subprocess.run([sys.executable, src / "ajan2_analiz.py", "analiz",
+                        "--cikti", analiz, *ortak], check=True)
+        islemler = json.loads(analiz.read_text(encoding="utf-8"))["islemler"]
+        self.assertEqual({r["analiz_sonucu"] for r in islemler},
+                         {"inceleme_gerekli", "piyasa_ile_uyumlu"})
+        self.assertTrue(any("müşteri geçmişine" in r["gerekce"] for r in islemler))
+        subprocess.run([sys.executable, src / "ajan3_denetim.py", "--girdi", analiz,
+                        "--yanit", self.kok / "yanit.json", "--rapor", rapor,
+                        "--tam-csv", *ortak], check=True)
+        sonuc = json.loads(rapor.read_text(encoding="utf-8"))
+        self.assertEqual(len(sonuc["islemler"]), 500)
+        self.assertEqual(sonuc["hesaplama_sinirlari"], [])
+
     def test_tam_denetim_ozgun_piyasa_ve_ayni_esikleri_kullanir(self):
         kod, olaylar = self.calistir([self.piyasa, self.analiz, self.onay], tam_denetim=True)
         self.assertEqual(kod, 0, self.ekran)
@@ -139,11 +177,12 @@ class ZincirTest(unittest.TestCase):
         ozet = hashlib.sha256((self.kok / banka).read_bytes()).hexdigest()
         self.assertEqual([giris[1]["banka_sha256"], giris[2]["banka_sha256"]], [ozet, ozet])
         with (self.kok / banka).open(newline="", encoding="utf-8") as dosya:
-            satir, *digerleri = csv.DictReader(dosya)
-            self.assertEqual(len(digerleri), 5)
+            satirlar = list(csv.DictReader(dosya))
+        self.assertEqual(len(satirlar), 250)
+        satir = satirlar[0]
         self.assertEqual(satir["tarih"], self.bulten["tarih"])
         self.assertEqual(satir["doviz_cinsi"], self.bulten["doviz_cinsi"])
-        self.assertEqual(float(satir["islem_tutari_try"]), 100 * self.kur["deger"])
+        self.assertEqual(satir["islem_tutari_try"], "184766.80")
         self.assertEqual(len(dosyalar), 4)
         self.assertEqual([o["arac_id"] for o in dosyalar],
                          ["ajan1-0-arac", "ajan2-0-arac", "ajan3-0-arac", "ajan3-0-arac"])

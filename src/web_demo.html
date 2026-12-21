@@ -20,6 +20,21 @@ main{width:min(100%,1350px);padding:clamp(1rem,4vw,3.2rem);margin:0 auto;min-wid
 #ayarlar input,#ayarlar textarea{font:inherit;font-weight:400;padding:10px;color:inherit;border:1px solid var(--line);border-radius:8px;min-width:0;width:100%}
 #ayarlar label:first-child{grid-column:1/-1}
 #durdur{background:#9f303a}
+#ayarlar{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#ayarlar label:last-child{grid-column:1/-1}
+#ayarlar input,#ayarlar textarea{background:#f8fafc;border-color:#cbd7e6;padding:11px 13px;font-weight:500}
+#ayarlar :is(input,textarea):focus{outline:3px solid #cde9ff;border-color:#1768ae}
+#ayarlar textarea{resize:vertical;min-height:64px}
+#ayarlar small{color:#506782;font-weight:400}
+.actions{align-items:center}
+#durdur{background:white;color:#9c303a;border:1px solid #dfb2b6;order:4}
+#durdur:disabled{display:none}
+.ozet{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.ozet button,.sayfa button{font-size:.8rem;min-height:34px;padding:6px 10px;border:1px solid #cad8e8;background:white;color:#254568;border-radius:8px}
+.ozet button[aria-pressed=true]{background:#123a61;color:white;border-color:#123a61}
+.ozet button[data-risk=true][aria-pressed=false]{background:#fff5e4;color:#854708;border-color:#edd0a4}
+.sayfa{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;margin:12px 0}
+@media(max-width:680px){#ayarlar{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -35,17 +50,17 @@ main{width:min(100%,1350px);padding:clamp(1rem,4vw,3.2rem);margin:0 auto;min-wid
   <main id="ust">
     <header class="page-top"><div><p class="eyebrow">Duyuru 14 · Grup C</p><h1>Canlı işlem denetimi</h1><p class="lede">TCMB alış kurlarıyla sentetik banka işlemlerini analiz et ve bağımsız denetim sonucunu izle.</p></div><a class="quiet-link" href="https://github.com/MAKU-VBA-GBT-II/group-c/releases/tag/final">Final sürümünü aç ↗</a></header>
     <section class="panel command" id="kosu">
-      <div class="section-head"><h2>ACP koşusu</h2><span class="pill" id="durum" role="status">Başlatılmayı bekliyor</span></div>
+      <div class="section-head"><h2>Analiz ayarları</h2><span class="pill" id="durum" role="status">Başlatılmayı bekliyor</span></div>
       <fieldset id="ayarlar">
         <label>Görev<input id="gorev" maxlength="1000" value="TCMB USD ve EUR alış kurlarını sentetik banka işlemleriyle analiz edip denetle"></label>
         <label>Tutar eşiği (TL)<input id="tutar" type="number" min="0.01" step="0.01" value="500000"></label>
         <label>Medyan çarpanı<input id="carpan" type="number" min="0.01" step="0.01" value="3"></label>
         <label>Kur değişimi (%)<input id="oran" type="number" min="0.01" step="0.01" value="2"></label>
-        <label>Ek işlemler (döviz ve TL)<textarea id="ekler" rows="2" placeholder="USD 650000.50&#10;EUR 25000"></textarea></label>
+        <label>Ek işlemler (isteğe bağlı)<small>500 SAML-D işlemine en fazla 20 satır ekleyebilirsin. Her satıra döviz kodu ve TL tutarı yaz.</small><textarea id="ekler" rows="2" placeholder="USD 650000.50&#10;EUR 25000"></textarea></label>
       </fieldset>
       <div class="actions">
         <div class="field"><label for="arac">ACP aracı</label><select id="arac"><option value="codex">Codex</option><option value="vibe">Mistral Vibe</option><option value="claude">Claude Code</option></select></div>
-        <button id="normal">Canlı simülasyonu başlat</button>
+        <button id="normal">Analizi başlat</button>
         <button id="durdur" disabled>Durdur</button>
         <button id="red" class="secondary">Kontrollü geri gönderme</button>
       </div>
@@ -130,6 +145,46 @@ function satir(parent, label, value, detail, source) {
   }
   parent.append(row);
 }
+function islemleriGoster(govde, kayitlar) {
+  const filtre = document.createElement("div");
+  filtre.className = "ozet";
+  const liste = document.createElement("div");
+  const sayfa = document.createElement("div");
+  sayfa.className = "sayfa";
+  govde.append(filtre, liste, sayfa);
+  const gruplar = [
+    ["Tümü", kayitlar],
+    ["İnceleme", kayitlar.filter(i => i.analiz_sonucu === "inceleme_gerekli")],
+    ["Uyumlu", kayitlar.filter(i => i.analiz_sonucu === "piyasa_ile_uyumlu")],
+    ["Yetersiz veri", kayitlar.filter(i => i.analiz_sonucu === "yetersiz_veri")]
+  ];
+  function goster(kayit, bas, secim) {
+    for (const btn of filtre.children) btn.setAttribute("aria-pressed", String(btn === secim));
+    liste.replaceChildren();
+    for (const i of kayit.slice(bas, bas + 5)) {
+      const karar = i.denetim_etiketi || i.analiz_sonucu;
+      const ref = i.referans_kur ? " · Kur " + kur.format(i.referans_kur.deger) : "";
+      satir(liste, i.islem_id + " · " + i.doviz_cinsi, para.format(i.tutar_try.deger), karar.replaceAll("_", " ") + ref);
+    }
+    const geri = document.createElement("button"), ileri = document.createElement("button");
+    geri.textContent = "Önceki";
+    ileri.textContent = "Sonraki";
+    geri.disabled = bas === 0;
+    ileri.disabled = bas + 5 >= kayit.length;
+    geri.onclick = () => goster(kayit, bas - 5, secim);
+    ileri.onclick = () => goster(kayit, bas + 5, secim);
+    sayfa.replaceChildren(geri, (bas + 1) + "–" + Math.min(bas + 5, kayit.length) + " / " + kayit.length, ileri);
+  }
+  for (const [ad, grup] of gruplar) {
+    if (!grup.length) continue;
+    const btn = document.createElement("button");
+    btn.textContent = ad + " · " + grup.length;
+    btn.dataset.risk = String(ad === "İnceleme");
+    btn.onclick = () => goster(grup, 0, btn);
+    filtre.append(btn);
+  }
+  filtre.firstElementChild.click();
+}
 function dosya(govde, data, tip) {
   const acik = govde.querySelector("details")?.open;
   govde.replaceChildren();
@@ -142,11 +197,7 @@ function dosya(govde, data, tip) {
     const tarih = fiyat.uretim_zamani.replace("T", " ").replace("+03:00", " TSİ");
     satir(govde, k.doviz_cinsi + " alış", kur.format(fiyat.deger) + " TL", tarih, fiyat.kaynak);
   }
-  for (const i of data.islemler || []) {
-    const karar = i.denetim_etiketi || i.analiz_sonucu;
-    const ref = i.referans_kur ? " · Kur " + kur.format(i.referans_kur.deger) : "";
-    satir(govde, i.islem_id + " · " + i.doviz_cinsi, para.format(i.tutar_try.deger), karar.replaceAll("_", " ") + ref);
-  }
+  if (data.islemler?.length) islemleriGoster(govde, data.islemler);
   if (data.durum) metin(govde, data.durum.toLocaleUpperCase("tr") + " · " + (data.gerekce || ""));
   const details = document.createElement("details");
   const summary = document.createElement("summary");

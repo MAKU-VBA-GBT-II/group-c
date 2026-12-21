@@ -1,4 +1,3 @@
-import csv
 import io
 import json
 import os
@@ -11,21 +10,14 @@ from unittest.mock import patch
 
 import baslat
 from src.cekirdek import AcpOturumu, KOK, ayarlari_oku
-from src.cekirdek_zincir import banka_uret
+from src.cekirdek_zincir import try_tutari
 from src.senaryo import senaryo
 from src.web_demo import Demo
 
 
 class SenaryoTest(unittest.TestCase):
     def test_kurus(self):
-        kur = {"deger": 55.053, "uretim_zamani": "2026-12-03T15:30:00+03:00",
-               "kaynak": "https://www.tcmb.gov.tr/kurlar/202612/03122026.xml"}
-        with tempfile.TemporaryDirectory() as dizin:
-            yol = Path(dizin) / "test.csv"
-            banka_uret(yol, {"kurlar": [{"tarih": "2026-12-03", "doviz_cinsi": "EUR",
-                                         "alis_kuru_try": kur}]})
-            with yol.open(encoding="utf-8") as f:
-                self.assertEqual(next(csv.DictReader(f))["islem_tutari_try"], "5505.30")
+        self.assertEqual(str(try_tutari("100", 55.053)), "5505.30")
 
     def test_gecersiz(self):
         for veri in ({"oran": "NaN"}, {"carpan": 0}, {"ekler": "USD 1.333"}, {"ekler": "GBP 5"}):

@@ -19,6 +19,8 @@ class AcpUctanUcaTest(unittest.TestCase):
         self.addCleanup(gecici.cleanup)
         kok = Path(gecici.name)
         shutil.copytree(KOK / "src", kok / "src", ignore=shutil.ignore_patterns("__pycache__"))
+        (kok / "data").mkdir()
+        shutil.copy(KOK / "data/saml-d-500.csv", kok / "data")
         ayar = kok / "ayar.json"
         ayar.write_text(json.dumps({
             "komut": sys.executable,
@@ -48,7 +50,7 @@ class AcpUctanUcaTest(unittest.TestCase):
         self.dogrula(sonuc, olaylar, 0, [("ajan1", 0), ("ajan2", 0), ("ajan3", 0)])
         self.assertIn("Çevrimdışı adım tamamlandı.", sonuc.stdout)
         self.assertEqual(olaylar[-1]["durum"], "onay")
-        self.assertEqual(len(json.loads((oturum / "rapor-t0.json").read_bytes())["islemler"]), 12)
+        self.assertEqual(len(json.loads((oturum / "rapor-t0.json").read_bytes())["islemler"]), 500)
         satirlar = json.loads((oturum / "ajan2-t0.json").read_bytes())["islemler"]
         self.assertEqual({s["analiz_sonucu"] for s in satirlar},
                          {"inceleme_gerekli", "piyasa_ile_uyumlu"})
@@ -60,9 +62,13 @@ class AcpUctanUcaTest(unittest.TestCase):
         sonuc, olaylar, oturum = self.kos(ek=("--senaryo", json.dumps(ayar)))
         self.dogrula(sonuc, olaylar, 0, [("ajan1", 0), ("ajan2", 0), ("ajan3", 0)])
         satirlar = json.loads((oturum / "ajan2-t0.json").read_bytes())["islemler"]
-        self.assertEqual(len(satirlar), 13)
+        self.assertEqual(len(satirlar), 501)
+        rapor = json.loads((oturum / "rapor-t0.json").read_bytes())
+        self.assertEqual(rapor["hesaplama_sinirlari"], [])
+        self.assertEqual(len(rapor["islemler"]), 501)
+        self.assertTrue(all(i["hesaplama_denetimi"] for i in rapor["islemler"]))
         self.assertEqual([s["tutar_try"]["deger"] for s in satirlar
-                          if s["analiz_sonucu"] == "inceleme_gerekli"], [2500000.25])
+                          if s["islem_id"] == "EK-1" and s["analiz_sonucu"] == "inceleme_gerekli"], [2500000.25])
         self.assertEqual(olaylar[-1]["durum"], "onay")
 
     def test_kontrollu_geri_gonderme(self):

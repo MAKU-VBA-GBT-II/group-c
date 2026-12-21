@@ -1,6 +1,14 @@
+## 21 Aralık 2026 · PR #77 ve #78 birlikte
+
+Windows üzerinde 98 test geçti. Varsayılan çevrimdışı zincirde 500 SAML-D işlemi, değişen eşikler ve ek USD satırıyla 501 işlem denetlendi. Chromium’da inceleme filtresi, ikinci sayfa ve 390 / 1440 piksel ekran genişlikleri doğrulandı.
+
+[TCMB ile bağımsız kontrol](../reports/duyuru-14-ajan2/21-aralik/kontrol.json) · 21 Aralık bülteni Ajan 1 betiğiyle alındı. Ajan 2, 500 benzersiz kimliği ve 500 referans kuru eşleştirdi. 433 işlem piyasayla uyumlu, 67 işlem inceleme gerektiriyor. Ajan 3 tam CSV ve hesaplama denetimini onayladı. Tek bültenden önceki kur değişimi hesaplanamaz. Üretim zamanı çıkarılan kopya kod 2 ile reddedildi. Bu doğrudan Python koşusu, #75 için gerekli birleşim sonrası canlı ACP kaydından ayrıdır.
+
+Kanıt: skills/ajan2-teslim/SKILL.md becerisini kullanarak Python ve Playwright ile ürettim.
+
 ## 21 Aralık 2026 · Ajan 2 · #71–#74
 
-Windows, Python 3.13.7. Yerel düzeltme dalında 96 test geçti. Çevrimdışı ACP testinde iki kurdan 12 işlem ve iki farklı analiz sonucu üretildi. Ek USD işlemi ve değiştirilmiş üç eşikle 13 satırın tamamı Ajan 3 denetiminden geçti. Ayrıca kuruş yuvarlaması, girişsiz panel açılışı, durdurma, anahtar temizliği ve sessiz adaptörün zaman aşımı sınandı.
+Windows, Python 3.13.7. İlk sürümde (5431b0a) 96 test geçti. Çevrimdışı ACP testinde iki kurdan 12 işlem ve iki farklı analiz sonucu üretildi. Ek USD işlemi ve değiştirilmiş üç eşikle 13 satırın tamamı Ajan 3 denetiminden geçti. Ayrıca kuruş yuvarlaması, girişsiz panel açılışı, durdurma, anahtar temizliği ve sessiz adaptörün zaman aşımı sınandı.
 
 Bu koşu sahte ACP adaptörü kullanır. #75 için birleşim sonrası temiz klonda gerçek Web GUI oturumu gereklidir.
 
@@ -102,3 +110,6 @@ Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python ve Git ile ürettim
 | 2026-12-17 | ACP-KUR-01 | Windows'ta Node.js ve Codex proje içinde kurulur | Node.js 22.24.0, Codex ACP 2.13.0 ve Codex CLI 0.172.0 kuruldu | Başarılı |
 | 2026-12-17 | ACP-KUR-02 | Tekrar çalıştırmada gerçek adaptör ACP başlangıç yanıtı verir | `--setup-only` kurulu araçları kullandı ve ACP protokol sürümü 1 yanıtını doğruladı | Başarılı |
 | 2026-12-17 | ACP-KUR-03 | Var olan akışlar ve platform eşlemesi geçer | Yerel Windows koşusunda 86 birim ve entegrasyon testi geçti | Başarılı |
+| 2026-12-21 | #71 SAML-D | 250 USD ve 250 EUR işlemi, iki karar türü ve tam denetim | Sabit EUR 40 ve USD 35,1234 kurlarıyla 161 müşteri, 456 uyumlu ve 44 inceleme gerektiren işlem. Ajan 3 tümünü doğruladı. | Başarılı |
+| 2026-12-21 | #71 Kuruş | 100 × 55,053 ve 1 × 1,005 kuruşa yuvarlanır | CSV biçiminde 5505.30 ve 1.01 | Başarılı |
+| 2026-12-21 | #71 ACP | Geçici proje kopyasıyla zincir çalışır | İlk çalıştırmada üç testte örneklem dosyası eksikti. Test kurulumuna eklendikten sonra 91 test geçti. | Başarılı |

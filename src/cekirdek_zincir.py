@@ -8,7 +8,7 @@ import os
 import re
 import shlex
 import subprocess
-from datetime import date, datetime, timezone, timedelta
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -147,9 +147,13 @@ def json_oku(yol):
     return nesne(veri, yol.name), hashlib.sha256(ham).hexdigest()
 
 
+def try_tutari(tutar, kur):
+    return (Decimal(tutar) * Decimal(str(kur))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
 def banka_uret(yol, piyasa, ekler=()):
     istanbul = ZoneInfo("Europe/Istanbul")
-    satirlar = []
+    kurlar = {}
     for kayit in piyasa["kurlar"]:
         kur = kayit["alis_kuru_try"]
         an = zaman(kur["uretim_zamani"], "$.kurlar.alis_kuru_try.uretim_zamani").astimezone(istanbul)
@@ -157,25 +161,41 @@ def banka_uret(yol, piyasa, ekler=()):
         kosul(adres.scheme == "https" and adres.hostname == "www.tcmb.gov.tr"
               and adres.path == f"/kurlar/{an:%Y%m}/{an:%d%m%Y}.xml"
               and an.date().isoformat() == kayit["tarih"], "TCMB bülteni tarihi ve kaynağı")
-        doviz = kayit["doviz_cinsi"]
-        yuz_birim = (Decimal(str(kur["deger"])) * 100).quantize(Decimal("0.01"), ROUND_HALF_UP)
-        # İlk üç ticari işlemden sonra medyan eşiği 600.000 TL olur.
-        tutarlar = [yuz_birim, "180000.00", "200000.00", "220000.00", "550000.00", "850000.00"]
-        tutarlar.extend(tutar for kod, tutar in ekler if kod == doviz)
-        for i, tutar in enumerate(tutarlar):
-            anlik = an + timedelta(seconds=i * 30)
-            kosul(anlik.date() == an.date(), "işlemler bülten gününde olmalı")
-            satirlar.append({
-                "islem_id": f"DEMO-{len(satirlar) + 1}",
-                "tarih": kayit["tarih"],
-                "islem_saati": anlik.strftime("%H:%M:%S"),
-                "doviz_cinsi": doviz,
-                "musteri_id": f"{doviz}-" + ("BIREY" if i == 0 else "TICARI"),
-                "islem_tutari_try": tutar,
-            })
-    kosul(all(any(s["doviz_cinsi"] == kod for s in satirlar) for kod, _ in ekler),
-          "ek işlem için bülten kuru bulunamadı")
-    kosul(bool(satirlar), "demo CSV için TCMB kur kayıtları")
+        kod = kayit["doviz_cinsi"]
+        if kod not in kurlar or an > kurlar[kod][0]:
+            kurlar[kod] = an, kur["deger"]
+
+    kaynak = Path(__file__).resolve().parents[1] / "data/saml-d-500.csv"
+    with kaynak.open(encoding="utf-8", newline="") as dosya:
+        islemler = [r for r in csv.DictReader(dosya) if r["doviz_cinsi"] in kurlar]
+    kosul(bool(islemler), "SAML-D için USD veya EUR TCMB kuru gerekli")
+    satirlar = []
+    for sira, islem in enumerate(islemler):
+        kod = islem["doviz_cinsi"]
+        an, kur = kurlar[kod]
+        zaman_damgasi = an + timedelta(seconds=sira)
+        kosul(zaman_damgasi.date() == an.date(), "İşlem bülten gününü aşıyor")
+        satirlar.append({
+            "islem_id": "SAML-" + islem["kaynak_sira"],
+            "tarih": an.date().isoformat(),
+            "islem_saati": zaman_damgasi.time().isoformat(),
+            "doviz_cinsi": kod,
+            "musteri_id": islem["musteri_id"],
+            "islem_tutari_try": try_tutari(islem["doviz_tutari"], kur),
+        })
+    for i, (kod, tutar) in enumerate(ekler, 1):
+        kosul(kod in kurlar, "Ek işlem için TCMB kuru bulunamadı")
+        an = kurlar[kod][0]
+        damga = an + timedelta(seconds=len(satirlar))
+        kosul(damga.date() == an.date(), "Ek işlem bülten gününü aşıyor")
+        satirlar.append({
+            "islem_id": f"EK-{i}",
+            "tarih": damga.date().isoformat(),
+            "islem_saati": damga.time().isoformat(),
+            "doviz_cinsi": kod,
+            "musteri_id": f"EK-MUSTERI-{kod}",
+            "islem_tutari_try": tutar,
+        })
     with yol.open("x", encoding="utf-8", newline="") as dosya:
         yazici = csv.DictWriter(dosya, fieldnames=list(satirlar[0]))
         yazici.writeheader()
