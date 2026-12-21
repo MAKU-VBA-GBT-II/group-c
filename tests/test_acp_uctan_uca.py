@@ -19,6 +19,8 @@ class AcpUctanUcaTest(unittest.TestCase):
         self.addCleanup(gecici.cleanup)
         kok = Path(gecici.name)
         shutil.copytree(KOK / "src", kok / "src", ignore=shutil.ignore_patterns("__pycache__"))
+        (kok / "data").mkdir()
+        shutil.copy(KOK / "data/saml-d-500.csv", kok / "data")
         ayar = kok / "ayar.json"
         ayar.write_text(json.dumps({
             "komut": sys.executable,
@@ -48,7 +50,7 @@ class AcpUctanUcaTest(unittest.TestCase):
         self.dogrula(sonuc, olaylar, 0, [("ajan1", 0), ("ajan2", 0), ("ajan3", 0)])
         self.assertIn("Çevrimdışı adım tamamlandı.", sonuc.stdout)
         self.assertEqual(olaylar[-1]["durum"], "onay")
-        self.assertEqual(len(json.loads((oturum / "rapor-t0.json").read_bytes())["islemler"]), 2)
+        self.assertEqual(len(json.loads((oturum / "rapor-t0.json").read_bytes())["islemler"]), 500)
         self.assertTrue(all("arac_id" in o for o in olaylar if o["olay"] == "ara_dosya"))
 
     def test_kontrollu_geri_gonderme(self):

@@ -94,3 +94,6 @@ Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python ve Git ile ürettim
 | 2026-12-17 | ACP-KUR-01 | Windows'ta Node.js ve Codex proje içinde kurulur | Node.js 22.24.0, Codex ACP 2.13.0 ve Codex CLI 0.172.0 kuruldu | Başarılı |
 | 2026-12-17 | ACP-KUR-02 | Tekrar çalıştırmada gerçek adaptör ACP başlangıç yanıtı verir | `--setup-only` kurulu araçları kullandı ve ACP protokol sürümü 1 yanıtını doğruladı | Başarılı |
 | 2026-12-17 | ACP-KUR-03 | Var olan akışlar ve platform eşlemesi geçer | Yerel Windows koşusunda 86 birim ve entegrasyon testi geçti | Başarılı |
+| 2026-12-21 | #71 SAML-D | 250 USD ve 250 EUR işlemi, iki karar türü ve tam denetim | Sabit EUR 40 ve USD 35,1234 kurlarıyla 161 müşteri, 456 uyumlu ve 44 inceleme gerektiren işlem. Ajan 3 tümünü doğruladı. | Başarılı |
+| 2026-12-21 | #71 Kuruş | 100 × 55,053 ve 1 × 1,005 kuruşa yuvarlanır | CSV biçiminde 5505.30 ve 1.01 | Başarılı |
+| 2026-12-21 | #71 ACP | Geçici proje kopyasıyla zincir çalışır | İlk çalıştırmada üç testte örneklem dosyası eksikti. Test kurulumuna eklendikten sonra 91 test geçti. | Başarılı |

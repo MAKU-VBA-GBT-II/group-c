@@ -8,7 +8,8 @@ import os
 import re
 import shlex
 import subprocess
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
@@ -146,9 +147,13 @@ def json_oku(yol):
     return nesne(veri, yol.name), hashlib.sha256(ham).hexdigest()
 
 
+def try_tutari(tutar, kur):
+    return (Decimal(tutar) * Decimal(str(kur))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
 def banka_uret(yol, piyasa):
     istanbul = ZoneInfo("Europe/Istanbul")
-    satirlar = []
+    kurlar = {}
     for kayit in piyasa["kurlar"]:
         kur = kayit["alis_kuru_try"]
         an = zaman(kur["uretim_zamani"], "$.kurlar.alis_kuru_try.uretim_zamani").astimezone(istanbul)
@@ -156,15 +161,28 @@ def banka_uret(yol, piyasa):
         kosul(adres.scheme == "https" and adres.hostname == "www.tcmb.gov.tr"
               and adres.path == f"/kurlar/{an:%Y%m}/{an:%d%m%Y}.xml"
               and an.date().isoformat() == kayit["tarih"], "TCMB bülteni tarihi ve kaynağı")
+        kod = kayit["doviz_cinsi"]
+        if kod not in kurlar or an > kurlar[kod][0]:
+            kurlar[kod] = an, kur["deger"]
+
+    kaynak = Path(__file__).resolve().parents[1] / "data/saml-d-500.csv"
+    with kaynak.open(encoding="utf-8", newline="") as dosya:
+        islemler = [r for r in csv.DictReader(dosya) if r["doviz_cinsi"] in kurlar]
+    kosul(bool(islemler), "SAML-D için USD veya EUR TCMB kuru gerekli")
+    satirlar = []
+    for sira, islem in enumerate(islemler):
+        kod = islem["doviz_cinsi"]
+        an, kur = kurlar[kod]
+        zaman_damgasi = an + timedelta(seconds=sira)
+        kosul(zaman_damgasi.date() == an.date(), "İşlem bülten gününü aşıyor")
         satirlar.append({
-            "islem_id": f"DEMO-{len(satirlar) + 1}",
-            "tarih": kayit["tarih"],
-            "islem_saati": an.time().isoformat(),
-            "doviz_cinsi": kayit["doviz_cinsi"],
-            "musteri_id": "SENTETIK-DEMO",
-            "islem_tutari_try": kur["deger"] * 100,
+            "islem_id": "SAML-" + islem["kaynak_sira"],
+            "tarih": an.date().isoformat(),
+            "islem_saati": zaman_damgasi.time().isoformat(),
+            "doviz_cinsi": kod,
+            "musteri_id": islem["musteri_id"],
+            "islem_tutari_try": try_tutari(islem["doviz_tutari"], kur),
         })
-    kosul(bool(satirlar), "demo CSV için TCMB kur kayıtları")
     with yol.open("x", encoding="utf-8", newline="") as dosya:
         yazici = csv.DictWriter(dosya, fieldnames=list(satirlar[0]))
         yazici.writeheader()
