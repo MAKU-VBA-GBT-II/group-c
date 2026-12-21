@@ -12,7 +12,7 @@ import tempfile
 from urllib.request import urlopen
 import venv
 
-from src.acp_kurulum import codex_girisi, codex_kurulumunu_dogrula
+from src.acp_kurulum import codex_kurulumunu_dogrula
 
 
 KOK = Path(__file__).resolve().parent
@@ -183,7 +183,6 @@ def main():
         if args.web or (not args.terminal and not cekirdek_argumanlari):
             from src.web_demo import sun
 
-            codex_girisi(ORTAM / "acp", ortam)
             sun(KOK, PYTHON, ortam, args.port, tarayici=not args.tarayici_acma)
             return 0
         arayuz = cekirdek_argumanlari or ["--arac-sec", "--zincir"]

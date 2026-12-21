@@ -2,6 +2,8 @@
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
+import signal
 from pathlib import Path
 import re
 from secrets import token_urlsafe
@@ -11,6 +13,7 @@ from urllib.parse import urlsplit
 import webbrowser
 
 from .kayit_gizlilik import kayit_verisini_temizle
+from .senaryo import senaryo
 
 
 GOREV = "TCMB USD ve EUR alış kurlarını sentetik banka işlemleriyle analiz edip denetle"
@@ -28,22 +31,45 @@ class Demo:
         self.mesajlar = []
         self.yanitlanan = 0
 
-    def baslat(self, arac, red):
+    def baslat(self, arac, red, gorev=GOREV, ayarlar=None):
+        if not isinstance(gorev, str) or not 1 <= len(gorev.strip()) <= 1000 or "\0" in gorev:
+            raise ValueError("Görev 1–1000 karakter olmalı.")
+        if ayarlar is None:
+            ayarlar = {}
+        senaryo(ayarlar)
         with self.kilit:
             if self.surec is not None and self.cikis is None:
                 raise ValueError("Bir koşu zaten açık.")
             komut = [str(self.python), "-u", str(self.kok / "src" / "cekirdek.py"),
-                     "--arac", arac, "--zincir", "--gorev", GOREV]
+                     "--arac", arac, "--zincir", "--gorev=" + gorev.strip(),
+                     "--senaryo", json.dumps(ayarlar, ensure_ascii=True)]
             if red:
                 komut.append("--denetim-red-demosu")
             surec = subprocess.Popen(
-                komut, cwd=self.kok, env=self.ortam, stdin=subprocess.PIPE,
+                komut, cwd=self.kok, start_new_session=os.name != "nt", env=self.ortam, stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                 encoding="utf-8", errors="replace",
             )
             self.surec, self.oturum, self.cikis = surec, None, None
             self.mesajlar, self.yanitlanan = [], 0
             Thread(target=self.oku, args=(surec,), daemon=True).start()
+
+    def durdur(self):
+        with self.kilit:
+            if not self.surec or self.surec.poll() is not None:
+                return
+            if os.name == "nt":
+                sonuc = subprocess.run(["taskkill", "/PID", str(self.surec.pid), "/T", "/F"],
+                                       capture_output=True, timeout=10)
+                if sonuc.returncode and self.surec.poll() is None:
+                    raise ValueError("Zincir durdurulamadı.")
+            else:
+                os.killpg(self.surec.pid, signal.SIGTERM)
+                try:
+                    self.surec.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    os.killpg(self.surec.pid, signal.SIGKILL)
+            self.mesajlar.append("Koşu kullanıcı tarafından durduruldu.")
 
     def oku(self, surec):
         with surec.stdout:
@@ -146,18 +172,21 @@ def sun(kok, python, ortam, port, tarayici=True):
                 return self.send_error(403)
             try:
                 boyut = int(self.headers.get("Content-Length", "0"))
-                if not 0 < boyut <= 1024:
+                if not 0 < boyut <= 16384:
                     raise ValueError("Geçersiz istek boyutu.")
                 veri = json.loads(self.rfile.read(boyut))
                 if not isinstance(veri, dict):
                     raise ValueError("Geçersiz istek.")
                 if self.path == "/api/baslat" and veri.get("arac") in ARACLAR:
-                    demo.baslat(veri["arac"], veri.get("red") is True)
+                    demo.baslat(veri["arac"], veri.get("red") is True,
+                                veri.get("gorev", GOREV), veri.get("ayarlar"))
+                elif self.path == "/api/durdur":
+                    demo.durdur()
                 elif self.path == "/api/izin" and type(veri.get("onay")) is bool:
                     demo.izin_ver(veri.get("sira"), veri["onay"])
                 else:
                     raise ValueError("Geçersiz demo işlemi.")
-            except (OSError, ValueError, TypeError) as hata:
+            except (OSError, ValueError, TypeError, subprocess.TimeoutExpired) as hata:
                 return self.json_yanit({"hata": str(hata)}, 400)
             self.json_yanit({"tamam": True})
 
@@ -172,6 +201,4 @@ def sun(kok, python, ortam, port, tarayici=True):
         try:
             sunucu.serve_forever()
         finally:
-            with demo.kilit:
-                if demo.surec and demo.cikis is None:
-                    demo.surec.terminate()
+            demo.durdur()

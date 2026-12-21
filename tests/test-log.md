@@ -1,3 +1,11 @@
+## 21 Aralık 2026 · Ajan 2 · #71–#74
+
+Windows, Python 3.13.7. Yerel düzeltme dalında 96 test geçti. Çevrimdışı ACP testinde iki kurdan 12 işlem ve iki farklı analiz sonucu üretildi. Ek USD işlemi ve değiştirilmiş üç eşikle 13 satırın tamamı Ajan 3 denetiminden geçti. Ayrıca kuruş yuvarlaması, girişsiz panel açılışı, durdurma, anahtar temizliği ve sessiz adaptörün zaman aşımı sınandı.
+
+Bu koşu sahte ACP adaptörü kullanır. #75 için birleşim sonrası temiz klonda gerçek Web GUI oturumu gereklidir.
+
+Kanıt: skills/ajan2-teslim/SKILL.md becerisini kullanarak Python unittest ile ürettim.
+
 # 15 Aralık 2026 — Ajan 3 final provası
 
 Windows 11 (26100), Python 3.13.7. Temiz `main` klonunda (`2dc7486`) başlatıcı ve matris yok. README kurulum adımları için ayrıca [#56](https://github.com/MAKU-VBA-GBT-II/group-c/pull/56) temiz klonu kullanıldı.

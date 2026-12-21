@@ -23,7 +23,7 @@ Vibe’da gerçek ACP izin isteklerini operatöre ileten `ask` politikası ve bo
 
 ## Tarayıcıda canlı ders demosu
 
-[Başlatma komutunu](#kurulum) çalıştır ve gerekirse terminalde Codex hesabına giriş yap. Tarayıcıda **Canlı simülasyonu başlat** düğmesine bas. Üç rolün her birinde gösterilen gerçek ACP izin isteğini inceleyip **Bir kez izin ver** veya **Reddet** seçeneğini kullan. Kur, işlem, onay veya red ve nihai rapor bu koşunun dosyalarından ekrana gelir. İkinci koşuda **Kontrollü geri gönderme** düğmesi Ajan 3’ün red ve tekrar akışını gösterir. Oturum kaydı bağlantısı o anda üretilen JSONL dosyasını açar.
+[Başlatma komutunu](#kurulum) çalıştır. Panelde aracı seç, görevi ve eşikleri kontrol et. **Canlı simülasyonu başlat** düğmesine bastığında yalnızca seçilen araç hazırlanır. Gerekirse açılan hesap girişini tamamla. Üç rolün her birinde gösterilen gerçek ACP izin isteğini inceleyip **Bir kez izin ver** veya **Reddet** seçeneğini kullan. Kur, işlem, onay veya red ve nihai rapor bu koşunun dosyalarından ekrana gelir. İkinci koşuda **Kontrollü geri gönderme** düğmesi Ajan 3’ün red ve tekrar akışını gösterir. Oturum kaydı bağlantısı o anda üretilen JSONL dosyasını açar.
 
 Codex varsayılan araçtır. Mistral Vibe ve Claude Code seçeneklerini kendi sağlayıcı oturumların hazır olduğunda kullan. Web demosunu durdurmak için bağlı terminalde Ctrl+C tuşlarına bas.
 
@@ -110,7 +110,7 @@ Her rol yeni bir ACP oturumunda çalışır. Terminal ACP aracını, rolü, geri
 
 Çekirdek Ajan 1'i `--kaynak tcmb` ile başlatır ve her çağrıya o oturumun ve turun çıktı yolunu verir. Ajan 1'e geri gönderildiğinde komuta red zarfının yolu da eklenir.
 
-Çekirdek, Ajan 1'in aynı koşuda ürettiği canlı kur kayıtlarından `sentetik-demo-banka-t<N>.csv` dosyasını oluşturur. Her bülten kaydı bir sentetik işlem üretir. Tarih, döviz kodu ve işlem saati bülten kaydından gelir. Sentetik TRY tutarı, 100 birim dövizin bültendeki alış kuru üzerinden hesaplanır. Dosya oturum dizinindedir. Orijinal banka CSV'si bu akışta kullanılmaz.
+Çekirdek, Ajan 1'in aynı koşuda ürettiği canlı kur kayıtlarından `sentetik-demo-banka-t<N>.csv` dosyasını oluşturur. Her döviz için bülten saatinden itibaren 30 saniye arayla altı işlem üretilir. İlk işlem 100 birim dövizin kuruşa yuvarlanmış TL karşılığıdır. Ticari müşteri için 180.000, 200.000, 220.000, 550.000 ve 850.000 TL tutarları kullanılır. Paneldeki ek satırlar aynı dövizin ticari müşterisine eklenir. Dosya oturum dizinindedir. Orijinal banka CSV'si bu akışta kullanılmaz.
 
 Ajan 2, `analiz --canli-zorunlu` ile çalışır. Çekirdek, analizdeki her referans kur için Ajan 1 kaydının içeriğini, İstanbul takvimindeki işlem gününü, döviz kodunu ve yayım zamanını doğrular. En az bir eşleşme gerekir. Ajan 2 ile Ajan 3'e aynı CSV yolu verilir. Çekirdek, her çağrıdan önce ve sonra CSV'nin ve önceki ajandan gelen JSON girdisinin SHA-256 özetini karşılaştırır. Ajan 3 onayında nihai rapor gösterilir.
 

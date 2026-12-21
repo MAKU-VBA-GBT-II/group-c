@@ -15,6 +15,11 @@ main{width:min(100%,1350px);padding:clamp(1rem,4vw,3.2rem);margin:0 auto;min-wid
 .permission{background:#fffbf2;border-color:#e6c37e;border-left:5px solid #c4841b}.permission p{color:#684818}.split{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:.85rem}.split>*{min-width:0}.evidence{list-style:none;padding:0;margin:0}.evidence li{border-top:1px solid var(--line);padding:.6rem 0}.evidence a{font-weight:650;text-decoration:none}.evidence a:hover{text-decoration:underline}.evidence small{display:block;color:var(--muted);font-size:.8rem}.timeline{padding:0;margin:.2rem 0 .8rem;list-style:none;max-height:18rem;overflow:auto}.timeline li{padding:.55rem 0;border-top:1px solid var(--line);font-size:.86rem;overflow-wrap:anywhere}.timeline li[data-red="true"]{color:#90252e;font-weight:650}details{margin-top:.75rem}summary{color:#23477d;cursor:pointer;font-size:.86rem;font-weight:650}pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:22rem;background:#eef3fb;border:1px solid #e0e8f4;border-radius:8px;padding:.75rem;font: .83rem/1.5 Consolas,monospace}.caption{color:var(--muted);font-size:.86rem}
 @media(max-width:950px){.shell{grid-template-columns:170px minmax(0,1fr)}.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}.split{grid-template-columns:1fr}}
 @media(max-width:680px){.shell{display:block}.sidebar{padding:.8rem 1rem}.side-inner{position:static}.side-label,.side-foot{display:none}.sidebar nav{display:flex;flex-wrap:wrap;margin-top:.4rem}.sidebar nav a{padding:.4rem .6rem}.page-top{align-items:start;flex-direction:column;gap:.65rem}}
+#ayarlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:12px;margin:16px 0;border:0;padding:0;min-width:0}
+#ayarlar label{display:grid;gap:6px;font-size:.9rem;font-weight:600}
+#ayarlar input,#ayarlar textarea{font:inherit;font-weight:400;padding:10px;color:inherit;border:1px solid var(--line);border-radius:8px;min-width:0;width:100%}
+#ayarlar label:first-child{grid-column:1/-1}
+#durdur{background:#9f303a}
 </style>
 </head>
 <body>
@@ -31,12 +36,20 @@ main{width:min(100%,1350px);padding:clamp(1rem,4vw,3.2rem);margin:0 auto;min-wid
     <header class="page-top"><div><p class="eyebrow">Duyuru 14 · Grup C</p><h1>Canlı işlem denetimi</h1><p class="lede">TCMB alış kurlarıyla sentetik banka işlemlerini analiz et ve bağımsız denetim sonucunu izle.</p></div><a class="quiet-link" href="https://github.com/MAKU-VBA-GBT-II/group-c/releases/tag/final">Final sürümünü aç ↗</a></header>
     <section class="panel command" id="kosu">
       <div class="section-head"><h2>ACP koşusu</h2><span class="pill" id="durum" role="status">Başlatılmayı bekliyor</span></div>
+      <fieldset id="ayarlar">
+        <label>Görev<input id="gorev" maxlength="1000" value="TCMB USD ve EUR alış kurlarını sentetik banka işlemleriyle analiz edip denetle"></label>
+        <label>Tutar eşiği (TL)<input id="tutar" type="number" min="0.01" step="0.01" value="500000"></label>
+        <label>Medyan çarpanı<input id="carpan" type="number" min="0.01" step="0.01" value="3"></label>
+        <label>Kur değişimi (%)<input id="oran" type="number" min="0.01" step="0.01" value="2"></label>
+        <label>Ek işlemler (döviz ve TL)<textarea id="ekler" rows="2" placeholder="USD 650000.50&#10;EUR 25000"></textarea></label>
+      </fieldset>
       <div class="actions">
         <div class="field"><label for="arac">ACP aracı</label><select id="arac"><option value="codex">Codex</option><option value="vibe">Mistral Vibe</option><option value="claude">Claude Code</option></select></div>
         <button id="normal">Canlı simülasyonu başlat</button>
+        <button id="durdur" disabled>Durdur</button>
         <button id="red" class="secondary">Kontrollü geri gönderme</button>
       </div>
-      <p id="aracNotu" class="caption">Codex, başlatıcıda doğrulanan yerel hesap oturumunu kullanır.</p>
+      <p id="aracNotu" class="caption">Codex hesap kontrolü koşuyu başlattığında yapılır.</p>
       <p id="hata" class="error" role="alert"></p>
       <p id="kosuHatasi" class="error" role="status"></p>
     </section>
@@ -83,7 +96,7 @@ let istek = null;
 let islemde = false;
 let onceki = "";
 const aracNotlari = {
-  codex: "Codex, başlatıcıda doğrulanan yerel hesap oturumunu kullanır.",
+  codex: "Codex hesap kontrolü koşuyu başlattığında yapılır.",
   vibe: "Vibe ile canlı koşu için önce Mistral hesabını Vibe CLI’da etkinleştir. Kayıtlı karşılaştırma Duyuru 14 kanıtlarında.",
   claude: "Claude Code ile canlı koşu için önce seçilen sağlayıcıda oturum aç."
 };
@@ -149,7 +162,8 @@ function guncelle(s) {
   el("izin").hidden = !istek;
   el("komut").textContent = istek?.komut || istek?.baslik || "";
   el("izinAjan").textContent = istek ? "Ajan " + istek.ajan.slice(-1) + " · Tur " + istek.tur : "";
-  for (const id of ["normal", "red", "arac"]) el(id).disabled = s.calisiyor || islemde;
+  for (const id of ["normal", "red", "arac", "ayarlar"]) el(id).disabled = s.calisiyor || islemde;
+  el("durdur").disabled = !s.calisiyor || islemde;
   for (const id of ["evet", "hayir"]) el(id).disabled = islemde;
   const son = [...s.olaylar].reverse().find(o => o.olay === "zincir_bitti");
   const aktif = [...s.olaylar].reverse().find(o => o.olay === "ajan_basladi");
@@ -217,8 +231,13 @@ async function gonder(yol, veri) {
     await oku();
   }
 }
-el("normal").onclick = () => gonder("/api/baslat", {arac:el("arac").value, red:false});
-el("red").onclick = () => gonder("/api/baslat", {arac:el("arac").value, red:true});
+function baslat(red) {
+  const ayarlar = Object.fromEntries(["tutar","carpan","oran","ekler"].map(id => [id, el(id).value]));
+  return gonder("/api/baslat", {arac:el("arac").value, gorev:el("gorev").value, red, ayarlar});
+}
+el("normal").onclick = () => baslat(false);
+el("red").onclick = () => baslat(true);
+el("durdur").onclick = () => gonder("/api/durdur", {});
 el("arac").onchange = () => { el("aracNotu").textContent = aracNotlari[el("arac").value]; };
 el("evet").onclick = () => istek && gonder("/api/izin", {sira:istek.sira, onay:true});
 el("hayir").onclick = () => istek && gonder("/api/izin", {sira:istek.sira, onay:false});

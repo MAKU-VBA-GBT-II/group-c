@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -9,10 +10,15 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
+from queue import Queue, Empty
+from threading import Thread
+from time import monotonic
 
 if __package__:
+    from .senaryo import senaryo
     from .kayit_gizlilik import depo_yolunu_kisalt, kayit_verisini_temizle
 else:
+    from senaryo import senaryo
     from kayit_gizlilik import depo_yolunu_kisalt, kayit_verisini_temizle
 
 
@@ -96,7 +102,7 @@ def ayarlari_oku(yol, arac=None, *, sec=False):
         raise ValueError("'ortam' değerleri metin olmalı.")
     ortam = {**os.environ, **ortam}
     for anahtar in tuple(ortam):
-        if anahtar.upper() in {"OPENAI_API_KEY", "CODEX_API_KEY"}:
+        if anahtar.upper().endswith(("API_KEY", "APIKEY", "AUTH_TOKEN", "ACCESS_TOKEN", "API_TOKEN")):
             del ortam[anahtar]
     ortam["PYTHONUTF8"] = "1"
     ortam["PYTHONIOENCODING"] = "utf-8"
@@ -158,7 +164,13 @@ class AcpOturumu:
         self.kayit = kayit
         self.oku = oku
         self.ekran = ekran
+        self.zaman_asimi = False
         self.son_id = 0
+        self.sure = float((ortam or {}).get("GRUP_C_ACP_TIMEOUT", "300"))
+        if not math.isfinite(self.sure) or not 0 < self.sure <= 86400:
+            raise ValueError("GRUP_C_ACP_TIMEOUT 0 ile 86400 saniye arasında olmalı.")
+        self.satirlar = Queue()
+        self.okuyucu = Thread(target=self.akis_oku, daemon=True)
         self.baglam = baglam or {}
         self.ortam = ortam
         self.izin_reddi = False
@@ -171,11 +183,38 @@ class AcpOturumu:
     def gonder(self, mesaj):
         print(json.dumps({"jsonrpc": "2.0", **mesaj}), file=self.surec.stdin, flush=True)
 
+    def akis_oku(self):
+        try:
+            for satir in self.surec.stdout:
+                self.satirlar.put(satir)
+        finally:
+            self.satirlar.put(None)
+
     def istek(self, metot, parametreler):
+        if not self.son_id:
+            self.okuyucu.start()
         self.son_id += 1
         istek_id = self.son_id
         self.gonder({"id": istek_id, "method": metot, "params": parametreler})
-        for satir in self.surec.stdout:
+        bitis = monotonic() + self.sure
+        while True:
+            try:
+                kalan = bitis - monotonic()
+                if kalan <= 0:
+                    raise Empty
+                satir = self.satirlar.get(timeout=kalan)
+            except Empty:
+                self.zaman_asimi = True
+                self.yaz("acp_zaman_asimi", metot=metot, saniye=self.sure)
+                self.surec.terminate()
+                try:
+                    self.surec.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    self.surec.kill()
+                    self.surec.wait()
+                raise TimeoutError(f"{metot} zaman aşımına uğradı.") from None
+            if satir is None:
+                break
             mesaj = json.loads(satir)
             if "method" in mesaj:
                 self.gelen_mesaj(mesaj)
@@ -296,7 +335,7 @@ def acp_calistir(program, argumanlar, ortam, kayit, gorev, baglam=None, beklenen
                 surec.stdin.close()
             except BrokenPipeError:
                 pass
-            zaman_asimi = False
+            zaman_asimi = oturum.zaman_asimi
             try:
                 surec.wait(timeout=5)
             except subprocess.TimeoutExpired:
@@ -336,6 +375,7 @@ def main():
     parser.add_argument("--denetim-red-demosu", action="store_true",
                         help="Ajan 3'e bir defalık kontrollü red girdisi gönder")
     parser.add_argument("--kayit", type=Path, help="Yeni JSONL dosyasının yolu")
+    parser.add_argument("--senaryo", type=json.loads, default={})
     args = parser.parse_args()
     if args.denetim_red_demosu and not args.zincir:
         parser.error("--denetim-red-demosu için --zincir gerekir.")
@@ -398,9 +438,11 @@ def main():
                     raise RuntimeError("Ajan 3 tam denetim komut sözleşmesi eksik.")
                 print("Ajan 3 temel denetim modunda. Bağımsız tam hesaplama için PR #55 sürümü gerekli.",
                       flush=True)
+            esikler, ekler = senaryo(args.senaryo)
             return zinciri_calistir(KOK, is_metni.strip(), ajan_calistir, kayda_yaz,
                                     denetim_red_demosu=args.denetim_red_demosu,
-                                    python_komutu=python_komutu, tam_denetim=tam_denetim)
+                                    python_komutu=python_komutu, tam_denetim=tam_denetim,
+                                    esikler=esikler, ekler=ekler)
 
         kayit_yolu.parent.mkdir(parents=True, exist_ok=True)
         with kayit_yolu.open("x", encoding="utf-8") as kayit:

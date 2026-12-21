@@ -8,7 +8,8 @@ import os
 import re
 import shlex
 import subprocess
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timezone, timedelta
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
@@ -146,7 +147,7 @@ def json_oku(yol):
     return nesne(veri, yol.name), hashlib.sha256(ham).hexdigest()
 
 
-def banka_uret(yol, piyasa):
+def banka_uret(yol, piyasa, ekler=()):
     istanbul = ZoneInfo("Europe/Istanbul")
     satirlar = []
     for kayit in piyasa["kurlar"]:
@@ -156,14 +157,24 @@ def banka_uret(yol, piyasa):
         kosul(adres.scheme == "https" and adres.hostname == "www.tcmb.gov.tr"
               and adres.path == f"/kurlar/{an:%Y%m}/{an:%d%m%Y}.xml"
               and an.date().isoformat() == kayit["tarih"], "TCMB bülteni tarihi ve kaynağı")
-        satirlar.append({
-            "islem_id": f"DEMO-{len(satirlar) + 1}",
-            "tarih": kayit["tarih"],
-            "islem_saati": an.time().isoformat(),
-            "doviz_cinsi": kayit["doviz_cinsi"],
-            "musteri_id": "SENTETIK-DEMO",
-            "islem_tutari_try": kur["deger"] * 100,
-        })
+        doviz = kayit["doviz_cinsi"]
+        yuz_birim = (Decimal(str(kur["deger"])) * 100).quantize(Decimal("0.01"), ROUND_HALF_UP)
+        # İlk üç ticari işlemden sonra medyan eşiği 600.000 TL olur.
+        tutarlar = [yuz_birim, "180000.00", "200000.00", "220000.00", "550000.00", "850000.00"]
+        tutarlar.extend(tutar for kod, tutar in ekler if kod == doviz)
+        for i, tutar in enumerate(tutarlar):
+            anlik = an + timedelta(seconds=i * 30)
+            kosul(anlik.date() == an.date(), "işlemler bülten gününde olmalı")
+            satirlar.append({
+                "islem_id": f"DEMO-{len(satirlar) + 1}",
+                "tarih": kayit["tarih"],
+                "islem_saati": anlik.strftime("%H:%M:%S"),
+                "doviz_cinsi": doviz,
+                "musteri_id": f"{doviz}-" + ("BIREY" if i == 0 else "TICARI"),
+                "islem_tutari_try": tutar,
+            })
+    kosul(all(any(s["doviz_cinsi"] == kod for s in satirlar) for kod, _ in ekler),
+          "ek işlem için bülten kuru bulunamadı")
     kosul(bool(satirlar), "demo CSV için TCMB kur kayıtları")
     with yol.open("x", encoding="utf-8", newline="") as dosya:
         yazici = csv.DictWriter(dosya, fieldnames=list(satirlar[0]))
@@ -186,7 +197,7 @@ TAM_DENETIM_SECENEKLERI = {"--piyasa", "--tam-csv", *(ad for ad, _ in HESAPLAMA_
 
 
 def istek_metni(is_metni, rol, tur, cikti, onceki_girdi, red, rapor, banka, python_komutu,
-                piyasa=None):
+                piyasa=None, esikler=HESAPLAMA_ESIKLERI):
     komutlar = {
         "ajan1": [python_komutu, BETIKLER["ajan1"], "--kaynak", "tcmb", "--cikti", cikti],
         "ajan2": [python_komutu, BETIKLER["ajan2"], "analiz", "--canli-zorunlu",
@@ -197,7 +208,7 @@ def istek_metni(is_metni, rol, tur, cikti, onceki_girdi, red, rapor, banka, pyth
     if rol == "ajan1" and red:
         komutlar[rol].extend(["--red", red["yol"]])
     if rol == "ajan2" or (rol == "ajan3" and piyasa):
-        komutlar[rol].extend(parca for cift in HESAPLAMA_ESIKLERI for parca in cift)
+        komutlar[rol].extend(parca for cift in esikler for parca in cift)
     if rol == "ajan3" and piyasa:
         komutlar[rol].extend(["--piyasa", piyasa, "--tam-csv"])
     parcalar = [
@@ -233,8 +244,8 @@ def dosya_arac_baglantisi(yol, komutlar):
     return {"arac_id": kimlikler[0]} if len(kimlikler) == 1 else {}
 
 
-def hesaplama_secenekleri_dogrula(komut, piyasa=None):
-    secenekler = HESAPLAMA_ESIKLERI
+def hesaplama_secenekleri_dogrula(komut, piyasa=None, esikler=HESAPLAMA_ESIKLERI):
+    secenekler = esikler
     if piyasa:
         secenekler += (("--piyasa", piyasa), ("--tam-csv", None))
     sinir = r"(?:^|[\s'\x22])"
@@ -251,23 +262,24 @@ def hesaplama_secenekleri_dogrula(komut, piyasa=None):
 
 
 def zinciri_calistir(kok, is_metni, calistir, yaz, ekran=print, *,
-                     denetim_red_demosu=False, python_komutu="python", tam_denetim=False):
+                     denetim_red_demosu=False, python_komutu="python", tam_denetim=False,
+                     esikler=HESAPLAMA_ESIKLERI, ekler=()):
     zaman_kodu = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     oturum = Path("runs") / f"{zaman_kodu}-{uuid4().hex[:8]}"
     (kok / oturum).mkdir(parents=True, exist_ok=False)
     return _akisi_calistir(kok, oturum, is_metni, calistir, yaz, ekran,
-                           denetim_red_demosu, python_komutu, tam_denetim)
+                           denetim_red_demosu, python_komutu, tam_denetim, esikler, ekler)
 
 
 def _akisi_calistir(kok, oturum, is_metni, calistir, olay_yaz, ekran, denetim_red_demosu,
-                    python_komutu, tam_denetim):
+                    python_komutu, tam_denetim, esikler, ekler):
     with (kok / oturum / "oturum.jsonl").open("x", encoding="utf-8") as kayit:
         def yaz(olay_adi, **alanlar):
             olay_yaz(kayit, olay_adi, **alanlar)
 
         ekran(f"Oturum kaydı: {oturum / 'oturum.jsonl'}")
         yaz("zincir_basladi", oturum=oturum.name, denetim_red_demosu=denetim_red_demosu,
-            tam_hesaplama_denetimi=tam_denetim)
+            tam_hesaplama_denetimi=tam_denetim, esikler=dict(esikler))
         tur, sira = 0, 0
         ciktilar = {}
         red = None
@@ -294,7 +306,7 @@ def _akisi_calistir(kok, oturum, is_metni, calistir, olay_yaz, ekran, denetim_re
                     beklenen_betik=BETIKLER[rol], beklenen_cikti=cikti,
                     piyasa=piyasa, piyasa_sha256=piyasa_ozeti)
                 istem = istek_metni(is_metni, rol, tur, cikti, girdi, red, rapor, banka,
-                                    python_komutu, piyasa)
+                                    python_komutu, piyasa, esikler)
                 if onceki:
                     kosul(dosya_ozeti(kok / girdi) == girdi_ozeti, girdi)
                     kosul(dosya_ozeti(kok / banka) == banka_ozeti, banka)
@@ -317,7 +329,7 @@ def _akisi_calistir(kok, oturum, is_metni, calistir, olay_yaz, ekran, denetim_re
                         and (rol != "ajan2" or re.search(
                             r"(?:^|[\s'\x22])--canli-zorunlu(?=$|[\s'\x22;])", komut))
                         and (rol != "ajan2" and not piyasa
-                             or hesaplama_secenekleri_dogrula(komut, piyasa))
+                             or hesaplama_secenekleri_dogrula(komut, piyasa, esikler))
                     }
                     kosul(bool(komutlar), "izinli komutta oturum girdileri ve zorunlu seçenekler")
                 veri, ozet = json_oku(kok / cikti)
@@ -376,7 +388,7 @@ def _akisi_calistir(kok, oturum, is_metni, calistir, olay_yaz, ekran, denetim_re
                               "canlı kaynak adresi")
                         yaz("piyasa_kaynagi", ajan=rol, tur=tur, kaynak=kaynak, dosya=cikti)
                     banka = (oturum / f"sentetik-demo-banka-t{tur}.csv").as_posix()
-                    banka_ozeti = banka_uret(kok / banka, veri)
+                    banka_ozeti = banka_uret(kok / banka, veri, ekler)
                     yaz("sentetik_demo_banka", tur=tur, yol=banka, sha256=banka_ozeti,
                         piyasa=cikti, piyasa_sha256=ozet)
                     ekran(f"Sentetik demo CSV: {banka}")

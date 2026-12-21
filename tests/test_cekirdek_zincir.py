@@ -139,7 +139,8 @@ class ZincirTest(unittest.TestCase):
         ozet = hashlib.sha256((self.kok / banka).read_bytes()).hexdigest()
         self.assertEqual([giris[1]["banka_sha256"], giris[2]["banka_sha256"]], [ozet, ozet])
         with (self.kok / banka).open(newline="", encoding="utf-8") as dosya:
-            satir, = csv.DictReader(dosya)
+            satir, *digerleri = csv.DictReader(dosya)
+            self.assertEqual(len(digerleri), 5)
         self.assertEqual(satir["tarih"], self.bulten["tarih"])
         self.assertEqual(satir["doviz_cinsi"], self.bulten["doviz_cinsi"])
         self.assertEqual(float(satir["islem_tutari_try"]), 100 * self.kur["deger"])
