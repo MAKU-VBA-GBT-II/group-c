@@ -2,7 +2,7 @@
 
 VBA II (Veri Bilimi ve Analitik) dersi kapsamındaki **veri şirketi simülasyonu** çalışma deposu.
 
-Ajan 1 TCMB piyasa verisini toplar. Ajan 2 bu veriyi sentetik banka işlemleriyle eşleştirir. Ajan 3 analizi denetler ve nihai rapor ya da gerekçeli red üretir. [Gerçek koşu örnekleri](docs/coklu-arac-testi.md)
+Ajan 1 TCMB piyasa verisini toplar. Ajan 2 bu veriyi sentetik banka işlemleriyle eşleştirir. Ajan 3 analizi denetler ve nihai rapor ya da gerekçeli red üretir. [Canlı zincirin banka verisi](#kaggle-saml-d) · [Gerçek koşu örnekleri](docs/coklu-arac-testi.md)
 
 ## Şirket
 
@@ -44,3 +44,15 @@ Linux’ta `python3 baslat.py --sadece-kur` Chromium için eksik sistem paketler
 | `tests/` | `test-cases.md`, `test-log.md` |
 | `reports/` | Haftalık sprint raporları (`report-wXX.md`) |
 | `exchange/` | Görev 3 veri değişimi (`output.csv`) |
+
+## Kaggle SAML-D
+
+Canlı zincir [SAML-D](https://www.kaggle.com/datasets/berkanoztas/synthetic-transaction-monitoring-dataset-aml) sentetik banka işlemlerinden oluşturulan [500 kayıtlık örneklemi](data/saml-d-500.csv) kullanır. Çalıştırmak için Kaggle hesabı veya ek indirme gerekmez. Görev 1 verisi ayrı tutulur.
+
+Kaynak CSV sırasıyla ilk 250 Euro ve ilk 250 US dollar ödemesi seçildi. `Payment_currency` kodları EUR ve USD olarak değiştirildi. `Amount` korundu. `Sender_account` değerleri ilk görülme sırasıyla 161 müşteri koduna eşlendi. İşlem kimliğindeki sayı başlıktan sonraki kaynak kayıt sırasıdır. Kaynak etiketleri kullanılmaz. Örneklem, genel işlem dağılımını temsil etmez.
+
+Demo için tarihler ve saatler [TCMB bültenine uyarlanır](docs/cekirdek-acp.md). Ajan 2, TRY tutarını ve müşteri geçmişini değerlendirir. İnceleme kararı suç tespiti anlamına gelmez.
+
+Örneklemi yeniden üretmek için Kaggle ZIP dosyasını indirip depo kökünde `python src/saml_ornekle.py "SAML-D.zip"` çalıştırın. Dosya adını indirdiğiniz arşive göre düzenleyin.
+
+Kaynak ve uyarlanmış veri [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) kapsamındadır. B. Oztas, D. Cetinkaya, F. Adedoyin, M. Budka, H. Dogan ve G. Aksu, [Enhancing Anti-Money Laundering: Development of a Synthetic Transaction Monitoring Dataset](https://doi.org/10.1109/ICEBE59045.2023.00028), ICEBE 2023, s. 47–54.

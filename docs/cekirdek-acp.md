@@ -110,7 +110,7 @@ Her rol yeni bir ACP oturumunda çalışır. Terminal ACP aracını, rolü, geri
 
 Çekirdek Ajan 1'i `--kaynak tcmb` ile başlatır ve her çağrıya o oturumun ve turun çıktı yolunu verir. Ajan 1'e geri gönderildiğinde komuta red zarfının yolu da eklenir.
 
-Çekirdek, Ajan 1'in aynı koşuda ürettiği canlı kur kayıtlarından `sentetik-demo-banka-t<N>.csv` dosyasını oluşturur. Her bülten kaydı bir sentetik işlem üretir. Tarih, döviz kodu ve işlem saati bülten kaydından gelir. Sentetik TRY tutarı, 100 birim dövizin bültendeki alış kuru üzerinden hesaplanır. Dosya oturum dizinindedir. Orijinal banka CSV'si bu akışta kullanılmaz.
+Çekirdek, [SAML-D örneklemini](../README.md#kaggle-saml-d) Ajan 1'in aynı koşuda ürettiği en son USD ve EUR alış kurlarıyla TL'ye çevirir. Oturumdaki `sentetik-demo-banka-t<N>.csv` her mevcut döviz için 250 işlem içerir. İki kur da yoksa üretim durur. İşlem saatleri bülten saatinden başlayarak örneklem sırasına göre birer saniye ilerler. Bu saatler ve tarihler demo içindir. Tutarlar `Decimal` ile hesaplanır ve yarım kuruş yukarı yuvarlanır.
 
 Ajan 2, `analiz --canli-zorunlu` ile çalışır. Çekirdek, analizdeki her referans kur için Ajan 1 kaydının içeriğini, İstanbul takvimindeki işlem gününü, döviz kodunu ve yayım zamanını doğrular. En az bir eşleşme gerekir. Ajan 2 ile Ajan 3'e aynı CSV yolu verilir. Çekirdek, her çağrıdan önce ve sonra CSV'nin ve önceki ajandan gelen JSON girdisinin SHA-256 özetini karşılaştırır. Ajan 3 onayında nihai rapor gösterilir.
 
