@@ -11,20 +11,20 @@ Ajan 3’e doğrulanabilir analiz dosyasını ve Ajan 1’e yönelik red kanıt�
 
 ## Adımlar
 
-1. İşleme becerisindeki komutu çalıştır. Çıkış kodu 0 ise `ajan2.json` dosyasını Ajan 3'e ilet. Kod 2 ise aynı dosyadaki red zarfını Çekirdeğe ilet. Kod 1 yerel CSV veya çıktı hatasıdır. Bu durumda terminaldeki hatayı bildir.
+1. İşleme becerisindeki komutu çalıştır. Çıkış kodu 0 ise Çekirdeğin belirttiği `ajan2-t<N>.json` dosyasını Ajan 3'e ilet. Kod 2 ise aynı dosyadaki red zarfını Çekirdeğe ilet. Kod 1 yerel CSV veya çıktı hatasıdır. Bu durumda terminaldeki hatayı bildir.
 2. JSON dosyasını aç. İşlem kimliklerinin benzersiz olduğunu, her girdinin bir çıktı satırı olduğunu ve sayısal verilerin kaynak ile üretim zamanını taşıdığını kontrol et.
 3. Almanın red senaryosundaki çıkış kodunu, sorunlu alanı ve gerekçeyi kontrol et. Rol Issue’suna normal çıktı, red kanıtı, PR ve kullanılan beceri bağlantılarını ekle.
 
 ## Dosyalar
 
-`docs/mesaj-bicimi.md`, `data/ajan2-analiz.json` ve `data/ajan2-red.json`.
+`docs/mesaj-bicimi.md`, oturumun `oturum.jsonl` kaydı, Ajan 2 çağrısındaki banka CSV’si ve `beklenen_cikti` yolundaki analiz veya red zarfı.
 
 ## Çalıştırma
 
-Depo kökünde Python 3 ile çalıştır.
+Bağımsız kontrolde [işleme](../ajan2-isleme/SKILL.md) adımından sonra aynı PowerShell oturumunda çalıştır. Canlı teslimde özgün çıktıyı kontrol etmek için `$adim.beklenen_cikti` yolunu kullan.
 
 ```powershell
-python -m json.tool "$oturum/ajan2.json" > $null
+python -m json.tool "$prova/ajan2.json" > $null
 ```
 
 ## Bağımsız doğrulama

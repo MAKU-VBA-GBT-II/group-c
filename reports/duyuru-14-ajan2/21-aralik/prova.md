@@ -2,7 +2,7 @@
 
 ## Bir dakikalık anlatım
 
-Ajan 1’in TCMB bültenini alıp önce kaynak, tarih, kur ve üretim zamanı alanlarını kontrol ediyorum. SAML-D’deki 500 işlem sentetik. Bülten gününe uyarlanan bu işlemlerin her birinde yalnızca o anda yayımlanmış kuru kullanıyorum. İlk eşik 500 bin TL. Müşterinin en az üç önceki işlemi varsa geçmiş tutarların medyanını üçle çarpıp iki eşiğin yüksek olanını seçiyorum. Eşiğe ulaşan işlemleri incelemeye ayırıyorum. Bu karar tek başına suistimal kanıtı oluşturmaz. Ajan 3 aynı verilerle hesapları bağımsız olarak kontrol ediyor.
+Ajan 1’in TCMB bültenini alıp önce kaynak, tarih, kur ve üretim zamanı alanlarını kontrol ediyorum. Kaggle’daki SAML-D veri setinden seçtiğimiz 250 USD ve 250 EUR işlemi sentetik. Alış kurları TCMB’nin gerçek bülteninden geliyor. Çekirdek döviz tutarlarını TL’ye çevirip kuruşa yuvarlıyor. Bülten gününe uyarlanan bu işlemlerin her birinde yalnızca o anda yayımlanmış kuru kullanıyorum. İlk eşik 500 bin TL. Müşterinin en az üç önceki işlemi varsa geçmiş tutarların medyanını üçle çarpıp iki eşiğin yüksek olanını seçiyorum. Eşiğe ulaşan işlemleri incelemeye ayırıyorum. Bu karar tek başına suistimal kanıtı oluşturmaz. Ajan 3 aynı verilerle hesapları bağımsız olarak kontrol ediyor.
 
 ## Panelde sınama
 
