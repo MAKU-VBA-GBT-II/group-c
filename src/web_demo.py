@@ -30,6 +30,7 @@ class Demo:
         self.cikis = None
         self.mesajlar = []
         self.yanitlanan = 0
+        self.ayar = None
 
     def baslat(self, arac, red, gorev=GOREV, ayarlar=None):
         if not isinstance(gorev, str) or not 1 <= len(gorev.strip()) <= 1000 or "\0" in gorev:
@@ -50,6 +51,8 @@ class Demo:
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                 encoding="utf-8", errors="replace",
             )
+            self.ayar = {k: ayarlar[k] for k in ("tutar","carpan","oran","ekler") if k in ayarlar}
+            self.ayar.update(arac=arac, gorev=gorev.strip())
             self.surec, self.oturum, self.cikis = surec, None, None
             self.mesajlar, self.yanitlanan = [], 0
             Thread(target=self.oku, args=(surec,), daemon=True).start()
@@ -122,7 +125,9 @@ class Demo:
                             dosyalar[dosya.name] = json.loads(dosya.read_text(encoding="utf-8"))
                         except json.JSONDecodeError:
                             continue
-            return {"calisiyor": self.surec is not None and self.cikis is None,
+            baslangic = next((o for o in olaylar if o.get("olay") == "zincir_basladi"), {})
+            return {"ayar": self.ayar, "tamDenetim": baslangic.get("tam_hesaplama_denetimi") is True,
+                    "calisiyor": self.surec is not None and self.cikis is None,
                     "cikis": self.cikis, "izin": self.bekleyen_izin(olaylar),
                     "olaylar": [olay for olay in olaylar if olay.get("olay") in ilgili],
                     "dosyalar": dosyalar, "oturum": self.oturum.name if self.oturum else None,
@@ -136,6 +141,9 @@ def sun(kok, python, ortam, port, tarayici=True):
     for uzanti in ("css", "js"):
         parca = Path(__file__).with_name(f"ajan2_panel.{uzanti}").read_text(encoding="utf-8")
         sayfa = sayfa.replace(f"/* ajan2_panel.{uzanti} */", parca)
+    for dosya in ("tcmb.css", "tcmb.js", "sunum.css", "denetim.js"):
+        icerik = Path(__file__).with_name(dosya).read_text(encoding="utf-8")
+        sayfa = sayfa.replace("__" + dosya + "__", icerik)
     sayfa = sayfa.replace("__DEMO_TOKEN__", token).encode()
 
     class Istek(BaseHTTPRequestHandler):

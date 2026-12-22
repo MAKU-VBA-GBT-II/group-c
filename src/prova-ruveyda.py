@@ -9,4 +9,4 @@ with open('data/prova-ruveyda.csv', 'w', encoding='utf-8') as f:
     for s in sayilar:
         f.write(f'{s}\n')
 
-print('Hazýr!')
+print('HazÄ±r!')

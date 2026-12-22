@@ -130,3 +130,20 @@ Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python ve Git ile ürettim
 | 2026-12-21 | #71 SAML-D | 250 USD ve 250 EUR işlemi, iki karar türü ve tam denetim | Sabit EUR 40 ve USD 35,1234 kurlarıyla 161 müşteri, 456 uyumlu ve 44 inceleme gerektiren işlem. Ajan 3 tümünü doğruladı. | Başarılı |
 | 2026-12-21 | #71 Kuruş | 100 × 55,053 ve 1 × 1,005 kuruşa yuvarlanır | CSV biçiminde 5505.30 ve 1.01 | Başarılı |
 | 2026-12-21 | #71 ACP | Geçici proje kopyasıyla zincir çalışır | İlk çalıştırmada üç testte örneklem dosyası eksikti. Test kurulumuna eklendikten sonra 91 test geçti. | Başarılı |
+
+## 22 Aralık 2026 · Duyuru 14 canlı panel adayı
+
+Windows üzerinde yerel entegrasyon dalında Web GUI ile Codex ACP çalıştırıldı. Her komut tarayıcıdaki tek kullanımlık izin ekranından onaylandı. İki koşuda da 21 Aralık TCMB bülteni, 500 SAML-D işlemi ve aynı müşterinin beş ek işlemi kullanıldı. Tutar eşiği 500.000 TL, medyan çarpanı 3 ve kur değişim eşiği %2 idi. Önceki kur bulunmadığından yüzde değişim ölçülemedi.
+
+| Deneme | Sonuç |
+|---|---|
+| [Normal oturum](../runs/20261222T115708672728Z-ab485538/oturum.jsonl) ve [rapor](../runs/20261222T115708672728Z-ab485538/rapor-t0.json) | Tur 0 onay. 437 uyumlu, 68 inceleme. |
+| [Kontrollü oturum](../runs/20261222T120328853737Z-538c07ea/oturum.jsonl) ve [rapor](../runs/20261222T120328853737Z-538c07ea/rapor-t1.json) | Ajan 3 ilk işlemin analiz sonucunu reddetti. Ajan 2 yeniden çalıştı. Tur 1 onay. JSON ve JSONL indirmeleri kaynaklarıyla eşleşti. |
+| Hesaplama kanıtı | Her iki oturumda `tam_hesaplama_denetimi=true`. Her raporda 505 benzersiz işlem, 505 hesaplama denetimi ve boş sınırlamalar listesi. Ara dosyaların araç kimlikleri ve SHA-256 özetleri doğrulandı. |
+| Mistral Vibe | Yerel hesap anahtarı bulunmadığından session/new aşamasında durdu. Bu sürüm için ikinci araç başarısı sayılmadı. |
+| Windows kurulumu | Aday ZIP boş klasöre açıldı. `python baslat.py --sadece-kur` başarılı. 98 test geçti. Panel açıldı ve Durdur işlemi kontrol edildi. |
+| Tarayıcı | `tests/canli_panel_kontrol.py` ile gerçek koşunun dosyaları, 390 ve 1440 piksel ekranlar, eksik denetim, yeni tur temizliği, eşik karşılaştırması ve rapor indirme doğrulandı. TCMB tarayıcı testi geçti. |
+
+Bu denemeler birleşim öncesidir. #75 için birleşim sonrası temiz klon, canlı çalıştırma, güncel CI ve final sürümü gerekiyor. #76 için dört kişilik prova bekleniyor.
+
+Kanıt: skills/ajan2-teslim/SKILL.md becerisini kullanarak Codex ACP, Python ve Playwright ile ürettim.

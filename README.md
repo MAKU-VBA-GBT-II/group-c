@@ -31,6 +31,16 @@ Depoyu klonla veya ZIP’i aç, ardından bu komutu depo kökünden çalıştır
 
 ![Canlı işlem denetimi paneli](docs/web-demo.png)
 
+### Derste canlı gösterim
+
+1. ZIP'i bir klasöre çıkar. Windows'ta `python baslat.py` veya `Baslat-Windows.cmd`, macOS ve Linux'ta `python3 baslat.py` kullan. İlk kurulum ve canlı veri için internet gerekir. Açılan terminali açık tut.
+2. Öğretim elemanının kendi hesabıyla kullanacağı ACP aracını seç. **+ 5 örnek işlem** ile aynı müşteriye beş işlem ekle. **Analiz eşikleri** bölümünde 500.000 TL, 3× ve %2 değerlerini kontrol et.
+3. **Analizi başlat** ile çalıştır. Her izin ekranında ajanı, betiği, girdi ve çıktı yollarını doğrula. Beklenmeyen komuta izin verme. **Durdur** koşuyu sonlandırır.
+4. Piyasa kartlarında TCMB tarihini ve kaynak bağlantılarını göster. **İşlem analizi** bölümünde `EK-` ara. Nihai raporda EK-4 ve EK-5'i seçerek tutarları eşikle ve iki ajanın gerekçeleriyle karşılaştır. Tek bültende önceki kur yoksa değişim oranı hesaplanamaz.
+5. Onaylanan JSON raporunu ve JSONL oturumunu indir. **Kontrollü geri gönderme** ile ayrı bir koşu başlat. Ajan 3'ün gerekçeli reddini ve Ajan 2'nin yeni turunu koşu kaydında göster. Her koşunun kanıtı kendi `runs/` dizinindedir.
+
+[Mobil görünüm](docs/web-demo-390.png) · [Gerçek koşunun 505 işlemi](docs/web-sonuc.png) · [İşlem karşılaştırması](docs/web-denetim.png) · [Duyuru 14](https://github.com/MAKU-VBA-GBT-II/ders/blob/HEAD/Duyuru-14_2026-12-10.md)
+
 Panel hesap girişi istemeden açılır. Araç kurulumu koşu başlatıldığında yapılır. Görevi ve eşikleri düzenleyebilir, her satıra döviz kodu ve TL tutarı yazarak en çok 20 sentetik işlem ekleyebilirsin (örneğin USD 650000.50). Gerçek müşteri verisi girme. İki kurla 500 SAML-D işlemi üretilir. Ek tutarlar zaten TL cinsindedir. Her döviz için ayrı bir sentetik müşteri kullanılır. Aynı dövizden en az dört satır ekleyerek medyan eşiğini sınayabilirsin. Sonuçlarda **İnceleme** filtresi yalnızca takip gerektiren satırları gösterir. Her sayfada beş işlem yer alır. **Durdur** çalışan zinciri ve alt süreçlerini sonlandırır.
 
 GRUP_C_ACP_TIMEOUT her ACP isteği için yanıt bekleme süresini saniye olarak belirler (varsayılan 300). Süre aşılırsa çekirdek adaptörü kapatır ve oturuma acp_zaman_asimi yazar.
