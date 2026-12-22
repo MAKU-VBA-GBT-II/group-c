@@ -15,7 +15,7 @@ from threading import Lock, Thread
 from urllib.parse import urlsplit
 import webbrowser
 
-from .kayit_gizlilik import kayit_verisini_temizle
+from .kayit_gizlilik import guvenli_ortam, kayit_verisini_temizle
 from .senaryo import senaryo
 
 
@@ -59,7 +59,8 @@ class Demo:
             if red:
                 komut.append("--denetim-red-demosu")
             surec = subprocess.Popen(
-                komut, cwd=self.kok, start_new_session=os.name != "nt", env=self.ortam, stdin=subprocess.PIPE,
+                komut, cwd=self.kok, start_new_session=os.name != "nt", env={**guvenli_ortam(self.ortam), "GRUP_C_WEB": "1"},
+                stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                 encoding="utf-8", errors="replace",
             )

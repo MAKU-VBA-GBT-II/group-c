@@ -121,12 +121,16 @@ def vibe_komutu(kurulum, ortam):
 
 def codex_girisi(kurulum, ortam):
     komut = npm_komutu(kurulum, "@openai/codex", ortam)
-    durum = subprocess.run([*komut, "login", "status"], env=ortam, timeout=30)
+    durum = subprocess.run([*komut, "login", "status"], env=ortam, timeout=30,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     if durum.returncode:
-        if not sys.stdin.isatty():
+        web = ortam.get("GRUP_C_WEB") == "1" and not ortam.get("CI")
+        if not web and not sys.stdin.isatty():
             raise ValueError("Codex hesabına giriş için başlatıcıyı etkileşimli terminalde çalıştırın.")
         print("Codex hesabınıza açılan tarayıcıdan giriş yapın.", flush=True)
-        subprocess.run([*komut, "login"], env=ortam, check=True, timeout=600)
+        gizli = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL) if web else {}
+        subprocess.run([*komut, "login"], env=ortam, check=True, timeout=180, **gizli)
 
 
 def codex_kurulumunu_dogrula(kurulum, ortam):

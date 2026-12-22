@@ -151,6 +151,23 @@ def try_tutari(tutar, kur):
     return (Decimal(tutar) * Decimal(str(kur))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
+def tam_rapor_dogrula(rapor, banka):
+    kosul(rapor.get("hesaplama_sinirlari") == [], "hesaplama_sinirlari")
+    with banka.open(encoding="utf-8", newline="") as dosya:
+        beklenen = [r["islem_id"] for r in csv.DictReader(dosya)]
+    kimlikler = [r["islem_id"] for r in rapor["islemler"]]
+    kosul(beklenen and len(set(kimlikler)) == len(kimlikler) == len(beklenen)
+          and set(kimlikler) == set(beklenen), "tam CSV kapsamı")
+    for satir in rapor["islemler"]:
+        veri = satir.get("hesaplama_denetimi")
+        kosul(isinstance(veri, dict), "hesaplama_denetimi")
+        sayi = veri.get("onceki_islem_sayisi")
+        esik = veri.get("islem_esigi_try")
+        kosul(type(sayi) is int and sayi >= 0 and not isinstance(esik, bool)
+              and esik is not None and math.isfinite(float(esik)) and float(esik) > 0,
+              "hesaplama_denetimi: " + satir["islem_id"])
+
+
 def banka_uret(yol, piyasa, ekler=()):
     istanbul = ZoneInfo("Europe/Istanbul")
     kurlar = {}
@@ -379,6 +396,8 @@ def _akisi_calistir(kok, oturum, is_metni, calistir, olay_yaz, ekran, denetim_re
                     kosul(denetim_girdisi is None, "Ajan 3 kontrollü girdiyi reddetmeliydi")
                     nihai, rapor_ozeti = json_oku(kok / rapor)
                     analiz_dogrula(nihai, ciktilar["ajan1"][1])
+                    if tam_denetim:
+                        tam_rapor_dogrula(nihai, kok / banka)
                     analiz_satirlari = ciktilar["ajan2"][1]["islemler"]
                     rapor_satirlari = nihai["islemler"]
                     kosul(

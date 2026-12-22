@@ -25,3 +25,4 @@
 - Bekleyen izin varsa önce komutu inceleyin. Adaptör yanıt vermiyorsa **Durdur** ile koşuyu bitirin. Aktif terminali kapatmadan tanıyı ve oturum kimliğini alın.
 - TCMB erişimi yoksa kayıtlı ekranları yalnızca geçmiş kanıt olarak gösterin. Canlı başarı beyan etmeyin.
 - Dört kişilik provada her üye kendi rolü dışındaki bir bölümü anlatıp bir soru yanıtlasın. Katılımcı teyidi ve gerçek kanıtlar geldikten sonra #76 ve #65 güncellensin. #75 için birleşimden sonra temiz klonla yeniden çalıştırın.
+- Her ajan için İzin Merkezi’ni takip edin. Geri sayım her istek için ayrı başlar (varsayılan 300 saniye). Süre dolarsa komut çalışmaz. Görevi yeniden başlatın. İlk Codex girişinde tarayıcıda hesap doğrulamasını tamamlayın.

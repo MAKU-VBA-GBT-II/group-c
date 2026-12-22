@@ -12,6 +12,7 @@ import tempfile
 from urllib.request import urlopen
 import venv
 
+from src.kayit_gizlilik import guvenli_ortam
 from src.acp_kurulum import codex_kurulumunu_dogrula
 
 
@@ -41,7 +42,7 @@ with sync_playwright() as playwright:
 
 
 def kurulum_ortami():
-    ortam = os.environ.copy()
+    ortam = guvenli_ortam(os.environ)
     for anahtar in ("PYTHONHOME", "PYTHONPATH", "PYTHONUSERBASE", "PIP_TARGET", "PIP_PREFIX", "PIP_USER"):
         ortam.pop(anahtar, None)
     ortam["PYTHONUTF8"] = "1"

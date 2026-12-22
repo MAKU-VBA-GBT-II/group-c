@@ -58,6 +58,11 @@ class ZincirTest(unittest.TestCase):
             if rol == "ajan2":
                 banka = re.search(r"--banka (runs/\S+)", istem)[1]
                 self.analiz["islemler"][0]["tutar_try"]["kaynak"] = banka
+                if tam_denetim:
+                    with (self.kok / banka).open(encoding="utf-8") as dosya:
+                        self.analiz["islemler"] = [
+                            dict(self.analiz["islemler"][0], islem_id=r["islem_id"])
+                            for r in csv.DictReader(dosya)]
                 if banka_degistir:
                     with (self.kok / banka).open("a", encoding="utf-8") as dosya:
                         dosya.write("\n")
@@ -66,7 +71,10 @@ class ZincirTest(unittest.TestCase):
                 (self.kok / yol).write_text(json.dumps(yanit), encoding="utf-8")
             if yanit == self.onay:
                 yol = re.search(r"--rapor (runs/\S+)", istem)[1]
-                (self.kok / yol).write_text(json.dumps(self.analiz), encoding="utf-8")
+                rapor = dict(self.analiz, hesaplama_sinirlari=[], islemler=[
+                    dict(r, hesaplama_denetimi={"onceki_islem_sayisi": 0, "islem_esigi_try": 500000})
+                    for r in self.analiz["islemler"]])
+                (self.kok / yol).write_text(json.dumps(rapor), encoding="utf-8")
             komut = next(satir for satir in istem.splitlines() if satir.startswith("python "))
             if rol == "ajan3" and piyasa_degistir:
                 piyasa = re.search(r"--piyasa (runs/\S+)", istem)[1]

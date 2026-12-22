@@ -4,6 +4,11 @@ import os
 import re
 
 
+def guvenli_ortam(ortam):
+    sonlar = ("API_KEY", "APIKEY", "AUTH_TOKEN", "ACCESS_TOKEN", "API_TOKEN")
+    return {k: v for k, v in ortam.items() if not k.upper().endswith(sonlar)}
+
+
 GIZLI_AD = re.compile(
     r"(?i)(?:api[_-]?key|access[_-]?key|private[_-]?key|credential|token|secret|password|passwd|authorization|cookie)"
 )

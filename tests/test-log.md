@@ -174,3 +174,7 @@ Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python unittest, Playwrigh
 ### İzin zaman aşımı düzeltmesi
 
 22 Aralık 2026 Windows tekrarında mevcut izole ortam kullanıldı. 107 test 21,534 saniyede geçti. Tarayıcı kontrolü başarılı oldu. İzin süresi dolunca `cancelled` yanıtı verildiği, komutun onaylanmadığı ve `izin_zaman_asimi` olayı yazıldığı birim testiyle doğrulandı. Test süreci için 75, panel kontrolü için 35 saniye sınırı uygulandı. Bu tekrar yeni bir sağlayıcı koşusu değildir.
+
+### 22 Aralık 2026 — Windows yerel aday kontrolü
+
+110 birim testi ve Chromium panel kontrolü geçti. İlk Codex giriş akışı taklit edilmiş alt süreçle sınandı. İki kayıtlı Codex raporunun her birinde 505 işlem CSV ile eşleşti. Son canlı deneme 20261222T203521591222Z-7b4bd759 Ajan 2 izin zaman aşımıyla durdu. Bu kontrol temiz klon, ikinci sağlayıcı veya üç işletim sistemi CI kanıtı değildir.

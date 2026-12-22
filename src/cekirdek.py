@@ -17,10 +17,10 @@ from time import monotonic
 
 if __package__:
     from .senaryo import senaryo
-    from .kayit_gizlilik import depo_yolunu_kisalt, kayit_verisini_temizle
+    from .kayit_gizlilik import guvenli_ortam, depo_yolunu_kisalt, kayit_verisini_temizle
 else:
     from senaryo import senaryo
-    from kayit_gizlilik import depo_yolunu_kisalt, kayit_verisini_temizle
+    from kayit_gizlilik import guvenli_ortam, depo_yolunu_kisalt, kayit_verisini_temizle
 
 
 KOK = Path(__file__).resolve().parents[1]
@@ -101,10 +101,7 @@ def ayarlari_oku(yol, arac=None, *, sec=False):
         raise ValueError("Komut boş olamaz ve 'argumanlar' metin listesi olmalı.")
     if not isinstance(ortam, dict) or not all(isinstance(v, str) for v in ortam.values()):
         raise ValueError("'ortam' değerleri metin olmalı.")
-    ortam = {**os.environ, **ortam}
-    for anahtar in tuple(ortam):
-        if anahtar.upper().endswith(("API_KEY", "APIKEY", "AUTH_TOKEN", "ACCESS_TOKEN", "API_TOKEN")):
-            del ortam[anahtar]
+    ortam = guvenli_ortam({**os.environ, **ortam})
     ortam["PYTHONUTF8"] = "1"
     ortam["PYTHONIOENCODING"] = "utf-8"
     python = venv_python()

@@ -218,13 +218,16 @@ function merkeziGuncelle(s,aktif,son){
   const mevcut=s.izin?.secenekler;
   el("evet").disabled=islemde||!mevcut?.includes("allow_once");
   yaz("hayir",mevcut?.includes("reject_once")?"Bir kez reddet":"İsteği iptal et");
-  yaz("izinBilgi",s.izin?"1 istek yanıt bekliyor"+(s.izin.saniye?" · Süre sınırı "+s.izin.saniye+" sn":""):"Bekleyen istek yok");
+  const kalan=Math.ceil((Date.parse(s.izin?.zaman)-Date.now())/1000+Number(s.izin?.saniye));
+  const izinSuresi=Number.isFinite(kalan)?" · Kalan süre "+Math.max(0,kalan)+" sn":"";
+  const izinDoldu=iz.some(o=>o.olay==="izin_zaman_asimi");
+  yaz("izinBilgi",s.izin?"1 istek yanıt bekliyor"+izinSuresi:izinDoldu?"İzin süresi doldu. Komut çalıştırılmadı.":"Bekleyen istek yok");
   if(s.izin)yaz("amac",(arac||s.izin.acp_araci)+" · "+(s.izin.arac_turu||"Araç çağrısı")+" · "+(isler[roller.indexOf(s.izin.ajan)]||"Komutu inceleyin"));
   const karar=iz.filter(o=>o.olay==="izin_karari").at(-1);
   yaz("sonIzin",karar?"Son karar · "+rolAdi(karar.ajan)+" · "+karar.karar+" · "+saatTSI(karar.zaman)+" TSİ":"");
   yaz("coreStep",s.calisiyor?(arac||"ACP")+" · "+(s.baglantilar?.[s.ayar?.arac]||"Hazırlanıyor"):s.iptal?"Görev durduruldu":s.oturum?"Oturum kapandı":"Görev bekleniyor");
   yaz("resultStep",tamam?"Rapor onaylandı":s.cikis?"Rapor üretilemedi":"Rapor bekleniyor");
-  yaz("sonucNot",tamam?"Son turun raporu doğrulandı.":s.iptal?"Görev durduruldu.":s.cikis?"Koşu onaylanmadı. Oturum kayıtlarını kontrol edin.":"Henüz onaylanmış rapor yok.");
+  yaz("sonucNot",tamam?"Son turun raporu doğrulandı.":s.iptal?"Görev durduruldu.":s.cikis&&izinDoldu?"İzin süresi doldu. Görevi yeniden başlatıp her ajanın isteğini İzin Merkezi’nde inceleyin.":s.cikis?"Koşu onaylanmadı. Oturum kayıtlarını kontrol edin.":"Henüz onaylanmış rapor yok.");
   if(s.iptal)rozet("durum","Görev durduruldu","warn");
   const index=aktif?roller.indexOf(aktif.ajan)+2:s.calisiyor?1:0;
   document.querySelectorAll(".steps a").forEach((a,i)=>{
