@@ -1,8 +1,22 @@
-# VBA BANKACILIK— Grup C
+# GROUP C | AI COMPANY
+
+**Çok Ajanlı Şirket Yönetim Merkezi · VBA Bankacılık**
+
+[Ders demosu rehberi](docs/demo-rehberi.md) · [Ortak mesaj sözleşmesi](docs/mesaj-bicimi.md) · [Test günlüğü](tests/test-log.md)
 
 VBA II (Veri Bilimi ve Analitik) dersi kapsamındaki **veri şirketi simülasyonu** çalışma deposu.
 
 Ajan 1 TCMB piyasa verisini toplar. Ajan 2 bu veriyi sentetik banka işlemleriyle eşleştirir. Ajan 3 analizi denetler ve nihai rapor ya da gerekçeli red üretir. [Canlı zincirin banka verisi](#kaggle-saml-d) · [Gerçek koşu örnekleri](docs/coklu-arac-testi.md)
+
+## Çekirdek mimarisi ve ortak mesaj sözleşmesi
+
+Yerel tarayıcı paneli görev metnini ve eşikleri Çekirdek'e iletir. Çekirdek her rol için seçilen ACP adaptörünü çalıştırır, rolün üç beceri dosyasını okur, özetlerini kaydeder ve içeriklerini rol istemine ekler. Okuma izi dosyanın isteme eklendiğini gösterir. Ajanın ne yaptığını doğrulamak için araç kimliği ve çıktı kayıtlarını da kontrol edin.
+
+1. **Ajan 1** TCMB bültenini tarayıcıyla alır, kurun kaynak adresini ve üretim zamanını ortak JSON'a yazar.
+2. **Ajan 2** piyasa girdisini ve Çekirdek'in hazırladığı banka CSV'sini okur. Tutar, medyan ve kur değişim eşiği üzerinden gerekçeli işlem etiketi üretir.
+3. **Ajan 3** CSV kapsamını ve hesapları kaynak verilerle yeniden denetler. Onay zarfı ile rapor ya da hedef ajan, gerekçe ve sorunlu alanları içeren red zarfı üretir.
+
+Çekirdek dosyaları oturum kimliği ve tur numarasıyla ayırır. İş kuralı reddi önceki ajana gider. İkinci geri göndermeden sonra hata sürerse zincir durur. İzin reddi o koşuyu durdurur. Bu durumda otomatik izin veya yeniden deneme uygulanmaz.
 
 ## Şirket
 
@@ -23,7 +37,9 @@ Kendi satırınızı başlangıç rolünüzle ekleyin. Lider `PM`'dir; diğer ü
 - Melih Yavuk — FE (başlangıç rolü)
 - Gürol Pekmezci — DQ (başlangıç rolü, veri analisti ve kalite)
 
-## Kurulum
+## Sistem gereksinimleri ve kurulum
+
+Python 3.10+, internet, yazılabilir bir klasör ve gerçek görev için seçilen araçta doğrulanmış hesap gerekir. Windows'ta `python baslat.py`, macOS ve Linux'ta `python3 baslat.py` kullanın. Codex ve Claude için Node.js, npm ve ACP paketlerini başlatıcı proje içinde hazırlar. Mistral Vibe kendi ACP çalıştırıcısını kullanır. Anahtarları görev metnine veya JSON dosyalarına koymayın. Araç profilleri `config.json` ve `config.example.json` içinde tanımlıdır. Hesap bilgileri sağlayıcının kendi uygulamasında kalır.
 
 Python 3.10 veya üzeriyle depo kökünde `python baslat.py` çalıştır. Başlatıcı izole Python ortamını ve Chromium'u hazırlar, ardından canlı ders demosunu tarayıcıda açar. Yalnızca kurulum için `python baslat.py --sadece-kur`, terminal arayüzü için `python baslat.py --terminal` kullan. [ACP kurulum ve kullanım kılavuzu](docs/cekirdek-acp.md)
 
@@ -35,7 +51,7 @@ Depoyu klonla veya ZIP’i aç, ardından bu komutu depo kökünden çalıştır
 
 1. ZIP'i bir klasöre çıkar. Windows'ta `python baslat.py` veya `Baslat-Windows.cmd`, macOS ve Linux'ta `python3 baslat.py` kullan. İlk kurulum ve canlı veri için internet gerekir. Açılan terminali açık tut.
 2. Öğretim elemanının kendi hesabıyla kullanacağı ACP aracını seç. **+ 5 örnek işlem** ile aynı müşteriye beş işlem ekle. **Analiz eşikleri** bölümünde 500.000 TL, 3× ve %2 değerlerini kontrol et.
-3. **Analizi başlat** ile çalıştır. Her izin ekranında ajanı, betiği, girdi ve çıktı yollarını doğrula. Beklenmeyen komuta izin verme. **Durdur** koşuyu sonlandırır.
+3. **Görevi Başlat** ile çalıştır. Her izin ekranında ajanı, betiği, girdi ve çıktı yollarını doğrula. Beklenmeyen komuta izin verme. **Durdur** koşuyu sonlandırır.
 4. Piyasa kartlarında TCMB tarihini ve kaynak bağlantılarını göster. **İşlem analizi** bölümünde `EK-` ara. Nihai raporda EK-4 ve EK-5'i seçerek tutarları eşikle ve iki ajanın gerekçeleriyle karşılaştır. Tek bültende önceki kur yoksa değişim oranı hesaplanamaz.
 5. Onaylanan JSON raporunu ve JSONL oturumunu indir. **Kontrollü geri gönderme** ile ayrı bir koşu başlat. Ajan 3'ün gerekçeli reddini ve Ajan 2'nin yeni turunu koşu kaydında göster. Her koşunun kanıtı kendi `runs/` dizinindedir.
 
@@ -43,11 +59,30 @@ Depoyu klonla veya ZIP’i aç, ardından bu komutu depo kökünden çalıştır
 
 Panel hesap girişi istemeden açılır. Araç kurulumu koşu başlatıldığında yapılır. Görevi ve eşikleri düzenleyebilir, her satıra döviz kodu ve TL tutarı yazarak en çok 20 sentetik işlem ekleyebilirsin (örneğin USD 650000.50). Gerçek müşteri verisi girme. İki kurla 500 SAML-D işlemi üretilir. Ek tutarlar zaten TL cinsindedir. Her döviz için ayrı bir sentetik müşteri kullanılır. Aynı dövizden en az dört satır ekleyerek medyan eşiğini sınayabilirsin. Sonuçlarda **İnceleme** filtresi yalnızca takip gerektiren satırları gösterir. Her sayfada beş işlem yer alır. **Durdur** çalışan zinciri ve alt süreçlerini sonlandırır.
 
-GRUP_C_ACP_TIMEOUT her ACP isteği için yanıt bekleme süresini saniye olarak belirler (varsayılan 300). Süre aşılırsa çekirdek adaptörü kapatır ve oturuma acp_zaman_asimi yazar.
+`GRUP_C_ACP_TIMEOUT` her ACP isteği için adaptör süresini, `GRUP_C_IZIN_TIMEOUT` ise ayrı olarak kullanıcı karar süresini saniye cinsinden belirler. İkisi de varsayılan olarak 300 saniyedir. Süresinde yanıtlanmayan izin iptal edilir ve `izin_zaman_asimi` kaydedilir. Adaptör yanıt vermezse Çekirdek onu kapatır ve `acp_zaman_asimi` yazar. Başlatıcıda kısa ortam kontrolleri için 90 saniye, bağımlılık ve Chromium kurulum adımları için 600 saniye sınırı vardır.
 
 Hazır profiller **Mistral Vibe**, **Claude Code** ve **Codex**. Anahtarsız yerel zincir testleri ve ekip üyesinin temiz klasör provası için [test ve prova adımlarına](docs/cekirdek-acp.md#testler), gerçek adaptör koşuları için [karşılaştırma belgesine](docs/coklu-arac-testi.md) bak.
 
 Linux’ta `python3 baslat.py --sadece-kur` Chromium için eksik sistem paketleri bulunursa kurulum onayı ister. Onaydan sonra Playwright gerekli paketleri kurar ve Chromium’u yeniden açarak doğrular. macOS ve Windows aynı başlatıcıyla tarayıcı kurulumunu tamamlar.
+
+## Gerçek sonuçlar ve doğrulama
+
+22 Aralık bülteninde 505 işlemin 437'si uyumlu, 68'i inceleme gerektiren işlem olarak etiketlendi. EK-5 için 850.000 TL tutar, 630.000 TL eşiğini 220.000 TL aştı. Önceki kur bulunmadığı için kur değişim oranı hesaplanamadı.
+
+[Normal Codex oturumu](runs/20261222T200813406161Z-72d5b1ab/oturum.jsonl) · [Rapor](runs/20261222T200813406161Z-72d5b1ab/rapor-t0.json) · [Geri gönderme oturumu](runs/20261222T123430931529Z-c309636d/oturum.jsonl) · [Denetim ekranı](docs/web-denetim.png)
+
+Görev sayaçları yalnızca o panel sunucusu açıkken başlatılan görevleri kapsar. İptaller ayrı sayılır. Hazır durumu yerel çalıştırıcıyı, Bağlandı durumu gerçek ACP oturumunu gösterir. Kayıtlı testler geçmiş kanıtlardır. Her canlı görev kendi verisini üretir.
+
+## Testler ve GitHub Actions
+
+`python baslat.py --sadece-kur` sonrasında Windows'ta aşağıdaki komutları çalıştırın. Linux veya macOS'ta çalıştırıcı olarak `.venv/bin/python` kullanın.
+
+```powershell
+.venv/Scripts/python.exe -B -m unittest discover -s tests -v
+.venv/Scripts/python.exe -B tests/canli_panel_kontrol.py
+```
+
+[Çapraz işletim sistemi iş akışı](.github/workflows/capraz-os-test.yml) PR ve main push olaylarında Windows, macOS ve Ubuntu üzerinde çalışır. Yerel test adaptörü gerçek sağlayıcı kullanmaz. Test kayıtları geçici klasördedir ve `mod=yerel_test` taşır. Tarayıcı testi gerçek kayıtları test bağlamında okur. Web panelindeki GitHub CI kontrolü sadece aynı commit'e ait çalışma sonuçlarını kabul eder. Yerel değişiklik, ağ hatası veya eşleşmeyen sürüm varsa doğrulanmamış olarak kalır.
 
 ## Klasör Yapısı
 

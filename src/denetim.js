@@ -4,6 +4,7 @@ function hazirla() {
   const kutu = el("ekler");
   function say() {
     const n = kutu.value.split(/\r?\n/).filter(s=>s.trim()).length;
+    el("ekOzet").textContent=n+" satır";
     el("adet").textContent = "İki kurla beklenen toplam: " + (500+n) + " işlem";
     el("standart").setAttribute("aria-pressed", String(!n));
     el("bes").setAttribute("aria-pressed", String(kutu.value===ornek));
@@ -17,13 +18,14 @@ function hazirla() {
   function sec(deger) {
     if(kutu.value.trim() && kutu.value!==ornek && !confirm("Yazdığınız ek işlemler değiştirilsin mi?")) return;
     kutu.value=deger;
+    el("ekAlan").open=Boolean(deger);
     say();
   }
   el("standart").onclick=()=>sec("");
   el("bes").onclick=()=>sec(ornek);
   el("tamEkran").hidden=!document.fullscreenEnabled;
   el("tamEkran").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
-  document.onfullscreenchange=()=>el("tamEkran").textContent=document.fullscreenElement?"Tam ekrandan çık":"⛶　Tam ekran";
+  document.onfullscreenchange=()=>el("tamEkran").textContent=document.fullscreenElement?"Tam ekrandan çık":"Tam ekran";
   say();
 }
 
@@ -33,21 +35,6 @@ function temizle(){
   el("nihaiBolum").hidden=el("oturum").hidden=el("izin").hidden=true;
   el("raporIndir").removeAttribute("href");
   for(let i=1;i<=3;i++) rozet("ajan"+i+"Durum","Bekliyor","");
-}
-
-function adimlar(s,aktif,son){
-  const no=son?+son.ajan.slice(-1):aktif?+aktif.ajan.slice(-1):s.calisiyor?1:0;
-  document.querySelectorAll(".steps a").forEach((a,i)=>{
-    const current=i===no;
-    if(current && son?.durum==="onay" && i===3 && !s.tamDenetim) {
-      a.dataset.phase="error";
-      return;
-    }
-    a.dataset.phase=current && son ? (son.durum==="onay"?"done":"error") :
-      current && s.cikis ? "error" : current?"active":i<no?"done":"";
-    if(i && current && s.calisiyor) el("step"+i).textContent=s.izin?"İzin bekliyor":"Çalışıyor…";
-    else if(i) el("step"+i).textContent=["","Ajan 1 · TCMB","Ajan 2 · Sınıflandırma","Ajan 3 · Karar"][i];
-  });
 }
 
 function denetimGoster(s, aktif, analiz, son) {

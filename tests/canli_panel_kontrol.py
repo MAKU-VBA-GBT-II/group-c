@@ -7,14 +7,15 @@ import sys
 
 from playwright.sync_api import sync_playwright
 
-RUN = Path("runs/20261222T115708672728Z-ab485538")
+RUN = Path("runs/20261222T200813406161Z-72d5b1ab")
 
 
 def kontrol(page):
     olaylar = [json.loads(line) for line in (RUN / "oturum.jsonl").read_text(encoding="utf8").splitlines()]
     assert olaylar[-1]["durum"] == "onay"
     assert next(e for e in olaylar if e["olay"] == "zincir_basladi")["tam_hesaplama_denetimi"]
-    durum = dict(oturum=RUN.name, tamDenetim=True, calisiyor=False, cikis=0, izin=None, mesajlar=[],
+    assert len({o["beceri"] for o in olaylar if o["olay"]=="beceri_okundu"})==9
+    durum = dict(oturum=RUN.name, tamDenetim=True, calisiyor=False, cikis=0, izin=None, mesajlar=[],izler=olaylar,
                  olaylar=[e for e in olaylar if e["olay"] in ("ajan_basladi","ara_dosya","zincir_bitti")],
                  dosyalar={p.name:json.loads(p.read_text(encoding="utf8")) for p in RUN.glob("*.json")})
     def goster():
@@ -26,22 +27,30 @@ def kontrol(page):
     assert "4×" in page.inner_text("#limits")
     page.fill("#carpan","3")
     page.click(".advanced summary")
-    page.screenshot(path="docs/web-demo.png")
+    ekran = Path("docs" if "--ekran" in sys.argv else "runs/panel-test")
+    ekran.mkdir(parents=True,exist_ok=True)
+    page.screenshot(path=ekran/"web-demo.png")
     page.set_viewport_size(dict(width=390,height=844))
-    page.screenshot(path="docs/web-demo-390.png",full_page=True)
+    page.screenshot(path=ekran/"web-demo-390.png",full_page=True)
     assert page.evaluate("document.body.scrollWidth") == 390
     goster()
     assert page.evaluate("document.body.scrollWidth") == 390
+    page.select_option("#ajanFiltre","ajan2")
+    page.select_option("#olayFiltre","beceri_okundu")
+    assert page.locator("#terminal .line").count()==3
+    for genislik in (768,1024,1280):
+        page.set_viewport_size(dict(width=genislik,height=900))
+        assert page.evaluate("document.body.scrollWidth")==genislik
     page.set_viewport_size(dict(width=1440,height=950))
     assert page.is_visible("#nihaiBolum"), page.inner_text("#karar")
     assert "505 / 505" in page.inner_text("#karar")
     page.locator("#ajan2 input").fill("EK-")
     assert page.locator("#ajan2 tbody tr").count() == 5
-    page.locator("#akis").screenshot(path="docs/web-sonuc.png")
+    page.locator("#akis").screenshot(path=ekran/"web-sonuc.png")
     for key,limit in [("EK-4","600.000"),("EK-5","630.000")]:
         page.select_option("#karsilastir select",key)
         assert limit in page.inner_text(".audit")
-    page.locator("#nihaiBolum").screenshot(path="docs/web-denetim.png")
+    page.locator("#nihaiBolum").screenshot(path=ekran/"web-denetim.png")
     with page.expect_download() as download:
         page.click("#raporIndir")
     assert json.loads(download.value.path().read_text(encoding="utf8")) == durum["dosyalar"]["rapor-t0.json"]

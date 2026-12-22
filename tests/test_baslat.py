@@ -68,7 +68,7 @@ class ChromiumKurulumTest(unittest.TestCase):
         ):
             baslat.chromium_dogrula({})
         onay.assert_called_once()
-        sudo.assert_called_once_with(["/usr/bin/sudo", "-v"], env={})
+        sudo.assert_called_once_with(["/usr/bin/sudo", "-v"], env={}, timeout=90)
         self.assertIn("--dry-run", python.call_args_list[1].args)
         self.assertEqual(python.call_args_list[2].args[3:], ("playwright", "install-deps", "chromium"))
         self.assertEqual(python.call_args_list[-1].args[-1], baslat.TARAYICI_KONTROLU)
@@ -97,7 +97,7 @@ class ChromiumKurulumTest(unittest.TestCase):
         ):
             with self.assertRaisesRegex(ValueError, "sudo yetkisi"):
                 baslat.chromium_dogrula(ortam)
-        sudo.assert_called_once_with(["/usr/bin/sudo", "-n", "-v"], env=ortam)
+        sudo.assert_called_once_with(["/usr/bin/sudo", "-n", "-v"], env=ortam, timeout=90)
         python.assert_called_once()
 
     def test_linux_disinda_sistem_paketi_kontrolu_yapilmaz(self):

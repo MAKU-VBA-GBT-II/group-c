@@ -50,6 +50,10 @@ def kurulum_ortami():
 
 
 def python_calistir(ortam, *argumanlar, **secenekler):
+    # -I yalnız kurulum ve doğrulama komutlarında kullanılır.
+    if argumanlar and argumanlar[0] == "-I":
+        uzun = any(a in ("install", "install-deps", "ensurepip") for a in argumanlar)
+        secenekler.setdefault("timeout", 600 if uzun else 90)
     return subprocess.run([str(PYTHON), *argumanlar], cwd=KOK, env=ortam, **secenekler)
 
 
@@ -78,7 +82,7 @@ def chromium_dogrula(ortam):
                 if not sudo:
                     raise ValueError("Linux sistem paketi kurulumu için sudo veya yönetici desteği gerekli.")
                 denetim = [sudo, *(["-n"] if otomatik_izin else []), "-v"]
-                if subprocess.run(denetim, env=ortam).returncode:
+                if subprocess.run(denetim, env=ortam, timeout=90).returncode:
                     raise ValueError("Linux sistem paketi kurulumu için sudo yetkisi doğrulanamadı.")
             python_calistir(ortam, *deps, check=True)
         else:
@@ -187,6 +191,9 @@ def main():
             return 0
         arayuz = cekirdek_argumanlari or ["--arac-sec", "--zincir"]
         return python_calistir(ortam, str(KOK / "src" / "cekirdek.py"), *arayuz).returncode
+    except subprocess.TimeoutExpired as hata:
+        print(f"Kurulum veya doğrulama {hata.timeout} saniyede tamamlanamadı. Ağ ve izinleri kontrol edin.", file=sys.stderr)
+        return 1
     except (OSError, ValueError, subprocess.SubprocessError) as hata:
         print(f"Kurulum veya başlatma hatası: {hata}", file=sys.stderr)
         return 1

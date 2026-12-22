@@ -147,3 +147,30 @@ Windows üzerinde yerel entegrasyon dalında Web GUI ile Codex ACP çalıştır�
 Bu denemeler birleşim öncesidir. #75 için birleşim sonrası temiz klon, canlı çalıştırma, güncel CI ve final sürümü gerekiyor. #76 için dört kişilik prova bekleniyor.
 
 Kanıt: skills/ajan2-teslim/SKILL.md becerisini kullanarak Codex ACP, Python ve Playwright ile ürettim.
+
+## 22 Aralık · Yönetim merkezi
+
+| Tarih | Test | Beklenen | Gözlenen | Durum |
+|---|---|---|---|---|
+| 2026-12-22 | Windows, Python 3.13.7 | İzole kurulum ve birim testleri | `python baslat.py --sadece-kur` tamamlandı. 106 test geçti. | Başarılı |
+| 2026-12-22 | Web ve mobil panel | Yatay taşma olmadan veri, filtre ve rapor | Chromium'da 390, 768, 1024, 1280, 1440 px. Kimlik ve beceri filtresi, EK-4 ve EK-5 eşikleri, JSON indirme, eksik raporu gizleme ve tur temizliği geçti. | Başarılı |
+| 2026-12-22 | Gerçek normal ACP | Üç ajan, 505 işlem | Önceki iki deneme zaman aşımında durdu. İzin beklemesini ayıran düzeltmeden sonra Codex tur 0 onayı ve 9 beceri izi doğrulandı. | Tekrarda başarılı |
+| 2026-12-22 | Kontrollü geri gönderme | Hatalı sınıfın reddi | Ajan 3 ilk kararı reddetti, Ajan 2 düzeltti. Tur 1'de 505 satır onaylandı. | Başarılı |
+| 2026-12-22 | Claude Code ve Vibe | İkinci sağlayıcıda uçtan uca onay | Yerel kimlik doğrulaması eksik. [Ayrıntılar](../docs/coklu-arac-testi.md) | Başarısız |
+| 2026-12-22 | Üç işletim sistemi CI | Aynı commit'te üç başarılı iş | Yerel aday için GitHub Actions sonucu yok. | Doğrulanmadı |
+
+### Başka ekip üyesinin temiz klasör provası
+
+Durum **bekliyor**. Çekirdek geliştiricisi dışındaki kişi bu tabloyu gerçek koşu sonunda doldurur.
+
+| Tarih ve katılımcı | İşletim sistemi ve Python | Commit veya etiket | Kurulum ve test sonucu | ACP aracı | Oturum ve rapor yolu | Red ve son karar | Sorunlar |
+|---|---|---|---|---|---|---|---|
+| — | — | — | — | — | — | — | — |
+
+#75 için birleşimden sonra yeni bir temiz klon ve canlı kayıt gerekir. #76 için dört kişinin katılımı ayrıca doğrulanmalıdır.
+
+Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python unittest, Playwright ve Codex ACP ile ürettim.
+
+### İzin zaman aşımı düzeltmesi
+
+22 Aralık 2026 Windows tekrarında mevcut izole ortam kullanıldı. 107 test 21,534 saniyede geçti. Tarayıcı kontrolü başarılı oldu. İzin süresi dolunca `cancelled` yanıtı verildiği, komutun onaylanmadığı ve `izin_zaman_asimi` olayı yazıldığı birim testiyle doğrulandı. Test süreci için 75, panel kontrolü için 35 saniye sınırı uygulandı. Bu tekrar yeni bir sağlayıcı koşusu değildir.

@@ -4,6 +4,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 import signal
+from time import monotonic
+from .panel_durum import denetle, baglanti, izler
+from .ci_durum import ci_durum
 from pathlib import Path
 import re
 from secrets import token_urlsafe
@@ -31,6 +34,11 @@ class Demo:
         self.mesajlar = []
         self.yanitlanan = 0
         self.ayar = None
+        self.baslangic = self.bitis = None
+        self.sayac = {"toplam":0, "tamam":0, "hata":0, "iptal":0}
+        self.arac_durum = {}
+        self.iptal = False
+        self.sistem = denetle(self.kok)
 
     def baslat(self, arac, red, gorev=GOREV, ayarlar=None):
         if not isinstance(gorev, str) or not 1 <= len(gorev.strip()) <= 1000 or "\0" in gorev:
@@ -38,6 +46,10 @@ class Demo:
         if ayarlar is None:
             ayarlar = {}
         senaryo(ayarlar)
+        if arac not in ARACLAR:
+            raise ValueError("Geçersiz ACP aracı.")
+        if kayit_verisini_temizle(gorev, self.kok, self.ortam) != gorev:
+            raise ValueError("Görev kişisel yol veya gizli bilgi içeriyor. Bu alanları kaldırın.")
         with self.kilit:
             if self.surec is not None and self.cikis is None:
                 raise ValueError("Bir koşu zaten açık.")
@@ -51,6 +63,9 @@ class Demo:
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                 encoding="utf-8", errors="replace",
             )
+            self.baslangic, self.bitis = monotonic(), None
+            self.iptal = False
+            self.sayac["toplam"] += 1
             self.ayar = {k: ayarlar[k] for k in ("tutar","carpan","oran","ekler") if k in ayarlar}
             self.ayar.update(arac=arac, gorev=gorev.strip())
             self.surec, self.oturum, self.cikis = surec, None, None
@@ -72,6 +87,7 @@ class Demo:
                     self.surec.wait(timeout=3)
                 except subprocess.TimeoutExpired:
                     os.killpg(self.surec.pid, signal.SIGKILL)
+            self.iptal = True
             self.mesajlar.append("Koşu kullanıcı tarafından durduruldu.")
 
     def oku(self, surec):
@@ -88,6 +104,14 @@ class Demo:
         with self.kilit:
             surec.stdin.close()
             self.cikis = sonuc
+            self.bitis = monotonic()
+            olaylar = self.olaylar()
+            onay = any(o.get("olay")=="zincir_bitti" and o.get("durum")=="onay" for o in olaylar)
+            hedef = "iptal" if self.iptal else "tamam" if sonuc==0 and onay else "hata"
+            self.sayac[hedef] += 1
+            arac = self.ayar["arac"]
+            self.arac_durum[arac] = ("Hazır" if self.iptal else
+                baglanti(olaylar,self.mesajlar,False,sonuc))
 
     def olaylar(self):
         if not self.oturum:
@@ -95,20 +119,22 @@ class Demo:
         dosya = self.oturum / "oturum.jsonl"
         if not dosya.is_file():
             return []
-        metin = dosya.read_text(encoding="utf-8")
-        return [json.loads(satir) for satir in metin.split("\n")[:-1] if satir]
+        # Son satır UTF-8 karakterinin ortasında bile olabilir.
+        return [json.loads(satir) for satir in dosya.read_bytes().split(b"\n")[:-1] if satir]
 
     def bekleyen_izin(self, olaylar):
         istekler = [olay for olay in olaylar if olay.get("olay") == "izin_istegi"]
         kararlar = sum(olay.get("olay") == "izin_karari" for olay in olaylar)
         if self.cikis is None and len(istekler) > max(kararlar, self.yanitlanan):
-            return {**istekler[-1], "sira": len(istekler)}
+            return {**istekler[-1], "sira": len(istekler), "oturum":self.oturum.name}
 
-    def izin_ver(self, sira, onay):
+    def izin_ver(self, sira, onay, oturum=None):
         with self.kilit:
             izin = self.bekleyen_izin(self.olaylar())
-            if not izin or izin["sira"] != sira:
+            if not izin or izin["sira"] != sira or (oturum is not None and izin["oturum"] != oturum):
                 raise ValueError("Bu izin isteği artık açık değil.")
+            if onay and "secenekler" in izin and "allow_once" not in izin["secenekler"]:
+                raise ValueError("Araç tek kullanımlık izin sunmadı.")
             self.surec.stdin.write("e\n" if onay else "h\n")
             self.surec.stdin.flush()
             self.yanitlanan = sira
@@ -123,10 +149,17 @@ class Demo:
                     if CIKTI.fullmatch(dosya.name):
                         try:
                             dosyalar[dosya.name] = json.loads(dosya.read_text(encoding="utf-8"))
-                        except json.JSONDecodeError:
+                        except (json.JSONDecodeError, UnicodeDecodeError):
                             continue
             baslangic = next((o for o in olaylar if o.get("olay") == "zincir_basladi"), {})
-            return {"ayar": self.ayar, "tamDenetim": baslangic.get("tam_hesaplama_denetimi") is True,
+            calisiyor = self.surec is not None and self.cikis is None
+            durumlar = self.arac_durum.copy()
+            if calisiyor:
+                durumlar[self.ayar["arac"]] = baglanti(olaylar,self.mesajlar,True,None)
+            sure = int((self.bitis or monotonic())-self.baslangic) if self.baslangic else 0
+            return {"sistem": self.sistem, "sayac":self.sayac.copy(), "sure":sure,
+                    "baglantilar":durumlar,"izler":izler(olaylar),"iptal":self.iptal,
+                    "mod":baslangic.get("mod"), "ayar": self.ayar, "tamDenetim": baslangic.get("tam_hesaplama_denetimi") is True,
                     "calisiyor": self.surec is not None and self.cikis is None,
                     "cikis": self.cikis, "izin": self.bekleyen_izin(olaylar),
                     "olaylar": [olay for olay in olaylar if olay.get("olay") in ilgili],
@@ -141,7 +174,7 @@ def sun(kok, python, ortam, port, tarayici=True):
     for uzanti in ("css", "js"):
         parca = Path(__file__).with_name(f"ajan2_panel.{uzanti}").read_text(encoding="utf-8")
         sayfa = sayfa.replace(f"/* ajan2_panel.{uzanti} */", parca)
-    for dosya in ("tcmb.css", "tcmb.js", "sunum.css", "denetim.js"):
+    for dosya in ("tcmb.css", "tcmb.js", "sunum.css", "denetim.js", "merkez.css", "merkez.js"):
         icerik = Path(__file__).with_name(dosya).read_text(encoding="utf-8")
         sayfa = sayfa.replace("__" + dosya + "__", icerik)
     sayfa = sayfa.replace("__DEMO_TOKEN__", token).encode()
@@ -152,6 +185,8 @@ def sun(kok, python, ortam, port, tarayici=True):
             self.send_header("Content-Type", tur)
             self.send_header("Content-Length", str(len(veri)))
             self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "no-referrer")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             self.wfile.write(veri)
@@ -188,17 +223,20 @@ def sun(kok, python, ortam, port, tarayici=True):
                 veri = json.loads(self.rfile.read(boyut))
                 if not isinstance(veri, dict):
                     raise ValueError("Geçersiz istek.")
+                if self.path == "/api/ci":
+                    return self.json_yanit(ci_durum(demo.kok))
                 if self.path == "/api/baslat" and veri.get("arac") in ARACLAR:
                     demo.baslat(veri["arac"], veri.get("red") is True,
                                 veri.get("gorev", GOREV), veri.get("ayarlar"))
                 elif self.path == "/api/durdur":
                     demo.durdur()
-                elif self.path == "/api/izin" and type(veri.get("onay")) is bool:
-                    demo.izin_ver(veri.get("sira"), veri["onay"])
+                elif (self.path == "/api/izin" and type(veri.get("onay")) is bool
+                      and isinstance(veri.get("oturum"), str) and type(veri.get("sira")) is int):
+                    demo.izin_ver(veri["sira"], veri["onay"], veri["oturum"])
                 else:
                     raise ValueError("Geçersiz demo işlemi.")
             except (OSError, ValueError, TypeError, subprocess.TimeoutExpired) as hata:
-                return self.json_yanit({"hata": str(hata)}, 400)
+                return self.json_yanit({"hata": kayit_verisini_temizle(str(hata),demo.kok,demo.ortam)}, 400)
             self.json_yanit({"tamam": True})
 
         def log_message(self, *_):

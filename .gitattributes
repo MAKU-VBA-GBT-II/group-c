@@ -1,4 +1,5 @@
 
 runs/** -text whitespace=cr-at-eol
+docs/surum.txt export-subst
 logs/*.jsonl -text
 evidence/duyuru-14/** -text whitespace=cr-at-eol
