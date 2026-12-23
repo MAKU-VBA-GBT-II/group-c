@@ -283,3 +283,19 @@ Windows, Python sanal ortamı. #85 tabanı 3460b2d7ebc80748c392c94d9db1467f50e61
 [Filtrelenmiş oturum kayıtları ve test özeti](../reports/cekirdek-74/)
 
 Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python unittest ile ürettim.
+
+## 24 Aralık 2026 · #75 güncel main temiz klonunda canlı ACP zinciri
+
+Temiz klon: `d5594377c2110908872d06c91459ac6d846c09be`. Codex CLI 0.174.0 ve Codex ACP 2.15.0 kullanıldı. Gerçek ACP oturumu `runs/20261223T222119276120Z-578e1de4/oturum.jsonl` içinde `mod=acp` ve `tam_hesaplama_denetimi=true` olarak kaydedildi. Üç ajan komutu da tek seferlik izinle çalıştı; tur 0’da Ajan 3 onay verdi.
+
+| Kontrol | Sonuç |
+|---|---|
+| Ajan 1 canlı TCMB | 23.12.2026 bülteni; USD 51,3992 TL, EUR 54,9107 TL; ikisi de 15.30 TSİ. Çıktı resmi XML ile ve depo normalleştiricisiyle eşleşti. |
+| Sentetik demo banka CSV’si | Aynı oturumda üretildi; 500 işlem, 15.30 TSİ ve sonrası işlemler kurla eşleşti. |
+| Ajan 2 | 500 benzersiz işlem; 433 piyasa ile uyumlu, 67 inceleme gerekli. Çıkış kodu 0. |
+| Ajan 3 | Tam CSV ve hesaplama denetimi onaylandı; 500 işlem raporlandı, `hesaplama_sinirlari` boş. Çıkış kodu 0. |
+| `python -m tests.teslim_kontrol runs/20261223T222119276120Z-578e1de4` | Oturum başlangıç ayarları, izinler, dosya özetleri, analiz ve nihai rapor doğrulandı. |
+
+Oturum, Ajan 1/2/3 çıktıları, sentetik CSV ve nihai rapor aynı `runs/20261223T222119276120Z-578e1de4/` klasöründedir. Bu teknik kanıt #75’i karşılar. #76’daki dört kişilik prova ve ekip teyidi hâlâ bekleniyor; #65 bu nedenle açık kalır.
+
+Kanıt: skills/ajan2-teslim/SKILL.md ve skills/pm-rapor/SKILL.md becerilerini kullanarak Codex ACP, Python ve `tests.teslim_kontrol` ile ürettim.
