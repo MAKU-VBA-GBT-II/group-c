@@ -1,0 +1,119 @@
+"""Yerel panelin gerçek kanıt ve izin kontrolleri. Bu testler ACP hizmetine bağlanmaz."""
+import io
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
+from src.ci_durum import ci_durum
+
+from src.panel_durum import baglanti, beceriler, izler, kanit
+from src.web_demo import Demo
+from src.cekirdek import AcpOturumu, olay_yaz
+
+KOK = Path(__file__).resolve().parents[1]
+
+
+class PanelDurumTest(unittest.TestCase):
+    def test_izin_suresi_dolunca_komut_iptal_edilir(self):
+        from threading import Event
+        bekle=Event()
+        surec=SimpleNamespace(stdin=io.StringIO())
+        kayit=io.StringIO()
+        acp=AcpOturumu(surec,kayit,oku=lambda _:bekle.wait(2) and "e",
+                       ekran=io.StringIO(),ortam={"GRUP_C_IZIN_TIMEOUT":"0.04"})
+        try:
+            with self.assertRaises(TimeoutError):
+                acp.gelen_mesaj({"id":1,"method":"session/request_permission","params":{
+                    "toolCall":{"toolCallId":"a","title":"Test"},
+                    "options":[{"kind":"allow_once","optionId":"once"}]}})
+        finally:
+            bekle.set()
+        self.assertEqual(json.loads(surec.stdin.getvalue())["result"]["outcome"],{"outcome":"cancelled"})
+        self.assertFalse(acp.onaylanan_komutlar)
+        self.assertEqual(json.loads(kayit.getvalue().splitlines()[-1])["olay"],"izin_zaman_asimi")
+
+    def test_ci_yalniz_ayni_commit(self):
+        sha="a"*40
+        with patch("src.ci_durum.surum",return_value=sha), patch("src.ci_durum.getir") as api:
+            api.side_effect=[{"workflow_runs":[{"head_sha":sha,"id":123}]},
+                {"jobs":[{"name":"test (ubuntu-latest)","head_sha":sha,"status":"completed","conclusion":"success"},
+                         {"name":"test (macos-latest)","head_sha":"b"*40,"conclusion":"success"},
+                         {"name":"test (windows-latest)","head_sha":sha,"status":"completed","conclusion":"failure"}]}]
+            self.assertEqual(ci_durum(KOK)["sonuclar"],{"Linux":"Başarılı","Windows":"Başarısız"})
+
+    def test_kullanici_beklemesi_adaptor_suresini_tuketmez(self):
+        istek={"id":8,"method":"session/request_permission","params":{
+            "toolCall":{"toolCallId":"t","title":"Test komutu"},
+            "options":[{"kind":"allow_once","optionId":"bir"}]}}
+        satirlar=[istek,{"id":1,"result":{"stopReason":"end_turn"}}]
+        surec=SimpleNamespace(stdin=io.StringIO(),stdout=io.StringIO(
+            "".join(json.dumps(e)+"\n" for e in satirlar)))
+        saat=[1.]
+        def izin(_):
+            saat[0]+=900
+            return "e"
+        kayit=io.StringIO()
+        with patch("src.cekirdek.monotonic",side_effect=lambda:saat[0]):
+            acp=AcpOturumu(surec,kayit,oku=izin,ekran=io.StringIO())
+            self.assertEqual(acp.istek("session/prompt",{})["stopReason"],"end_turn")
+        self.assertEqual(json.loads(kayit.getvalue().splitlines()[-1])["bekleme_sn"],900)
+        self.assertFalse(acp.zaman_asimi)
+
+    def test_beceriler(self):
+        yollar = beceriler(KOK)
+        self.assertEqual(len(yollar),9)
+        self.assertTrue(all(yollar.values()))
+        with tempfile.TemporaryDirectory() as klasor:
+            self.assertFalse(any(beceriler(Path(klasor)).values()))
+
+    def test_kanit_ayrimi(self):
+        for klasor, red in [("20261222T115708672728Z-ab485538",0),("20261222T120328853737Z-538c07ea",1)]:
+            sonuc = kanit(KOK / "runs" / klasor)
+            self.assertEqual(sonuc["red"],red)
+            self.assertEqual(sonuc["islem"],505)
+        with tempfile.TemporaryDirectory() as klasor:
+            yer=Path(klasor)
+            (yer/"oturum.jsonl").write_text('{"olay":"zincir_bitti","durum":"onay"}\n',encoding="utf8")
+            self.assertIsNone(kanit(yer))
+
+    def test_gercek_baglanma_olayi_gerekir(self):
+        iz=[{"olay":"initialize"}]
+        self.assertEqual(baglanti(iz,[],True,None),"Bağlanıyor")
+        iz.append({"olay":"session/new"})
+        self.assertEqual(baglanti(iz,[],True,None),"Bağlandı")
+        iz.append({"olay":"adaptor_kapandi"})
+        self.assertNotEqual(baglanti(iz,[],True,None),"Bağlandı")
+        self.assertEqual(baglanti(iz,["Authentication required"],False,1),"Kimlik doğrulama gerekli")
+        self.assertEqual(baglanti([],["programı bulunamadı"],False,1),"Araç bulunamadı")
+
+    def test_log_izin_ve_gizlilik(self):
+        kayit=io.StringIO()
+        olay_yaz(kayit,"izin_istegi",komut="işlem --password deneme12345",ortam={})
+        self.assertNotIn("deneme12345",kayit.getvalue())
+        sonuc=izler([json.loads(kayit.getvalue()),{"olay":"tool_call_update"},
+                      {"olay":"tool_call_update","durum":"completed","rawInput":"gizli"}])
+        self.assertEqual(len(sonuc),2)
+        self.assertNotIn("rawInput",sonuc[-1])
+
+    def test_izin_yalniz_gecerli_oturum_ve_tek_sefer(self):
+        with tempfile.TemporaryDirectory() as klasor:
+            yer=Path(klasor)
+            d=Demo(yer,"python",os.environ.copy())
+            d.oturum=yer
+            olay={"olay":"izin_istegi","secenekler":["reject_once"]}
+            (yer/"oturum.jsonl").write_text(json.dumps(olay)+"\n",encoding="utf8")
+            with self.assertRaises(ValueError):
+                d.izin_ver(1,False,"önceki-oturum")
+            with self.assertRaises(ValueError):
+                d.izin_ver(1,True,yer.name)
+            self.assertEqual(d.yanitlanan,0)
+
+    def test_gorevde_gizli_bilgi_reddi(self):
+        d=Demo(KOK,"python",{})
+        with self.assertRaises(ValueError):
+            d.baslat("codex",False,"password=deneme12345")
+        self.assertIsNone(d.surec)
+        self.assertEqual(d.sayac["toplam"],0)

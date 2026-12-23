@@ -47,6 +47,7 @@ class AcpUctanUcaTest(unittest.TestCase):
 
     def test_normal_zincir(self):
         sonuc, olaylar, oturum = self.kos()
+        self.assertEqual(olaylar[0]["mod"],"yerel_test")
         self.dogrula(sonuc, olaylar, 0, [("ajan1", 0), ("ajan2", 0), ("ajan3", 0)])
         self.assertIn("Çevrimdışı adım tamamlandı.", sonuc.stdout)
         self.assertEqual(olaylar[-1]["durum"], "onay")

@@ -1,4 +1,4 @@
-﻿"""Kaggle SAML-D.zip arşivinden canlı demo örneklemini oluşturur."""
+"""Kaggle SAML-D.zip arşivinden canlı demo örneklemini oluşturur."""
 import csv
 import io
 import sys

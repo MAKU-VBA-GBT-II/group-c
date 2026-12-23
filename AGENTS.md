@@ -53,7 +53,7 @@ Rolüne uygun `skills/<rol>-<iş>/SKILL.md` dosyasını çalışmaya başlamadan
 
 ## Çekirdek ve Arayüz
 
-`python baslat.py` ile ACP araç seçimini ve üç ajanlı terminal zincirini aç.
+`python baslat.py` ile ACP araç seçimini ve üç ajanlı web panelini aç. Terminal için `python baslat.py --terminal` kullan.
 `python baslat.py --sadece-kur` ile izole kurulumu doğrulayabilirsin.
 Tek ajan demosu, izin yönetimi ve oturum kaydı için [Çekirdek kullanım belgesini](docs/cekirdek-acp.md) izle.
 

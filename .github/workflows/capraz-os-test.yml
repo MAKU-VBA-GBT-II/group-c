@@ -39,3 +39,4 @@ jobs:
             venv_python=.venv/bin/python
           fi
           "$venv_python" -B -m unittest discover -s tests -v
+          "$venv_python" -B tests/canli_panel_kontrol.py

@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -30,6 +31,22 @@ class SenaryoTest(unittest.TestCase):
             _, ortam = ayarlari_oku(KOK / "config.json")
             self.assertFalse(set(adlar.split()).intersection(ortam))
 
+    def test_alt_surec_anahtarlari_almaz(self):
+        adlar = ("OPENAI_ADMIN_KEY", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN",
+                 "AZURE_BEARER_TOKEN", "OPENAI_API_KEY", "ANTHROPIC_AUTH_TOKEN")
+        with tempfile.TemporaryDirectory() as dizin:
+            yol = Path(dizin) / "config.json"
+            yol.write_text(json.dumps({"komut": sys.executable, "ortam": {
+                "MISTRAL_API_KEY": "test", "GRUP_C_ACP_TIMEOUT": "12"
+            }}), encoding="utf-8")
+            with patch.dict(os.environ, dict.fromkeys(adlar, "test")):
+                _, ortam = ayarlari_oku(yol)
+            kod = ("import os, sys; "
+                   "sys.exit(int(any(k in os.environ for k in sys.argv[1:]) "
+                   "or os.getenv('GRUP_C_ACP_TIMEOUT') != '12'))")
+            subprocess.run([sys.executable, "-c", kod, *adlar, "MISTRAL_API_KEY"],
+                           env=ortam, timeout=10, check=True)
+
     def test_sessiz_adaptor(self):
         kayit = io.StringIO()
         with subprocess.Popen([sys.executable, "-c", "import time;time.sleep(30)"],
@@ -38,7 +55,11 @@ class SenaryoTest(unittest.TestCase):
             with self.assertRaises(TimeoutError):
                 oturum.istek("session/prompt", {})
             self.assertIsNotNone(p.poll())
-            self.assertEqual(json.loads(kayit.getvalue())["olay"], "acp_zaman_asimi")
+            self.assertTrue(oturum.zaman_asimi)
+            olay = json.loads(kayit.getvalue())
+            self.assertEqual(olay["olay"], "acp_zaman_asimi")
+            self.assertEqual(olay["metot"], "session/prompt")
+            self.assertEqual(olay["saniye"], 0.2)
 
     def test_panel_girissiz_acilir(self):
         with (patch.object(sys, "argv", ["baslat.py"]), patch.object(baslat, "hazirla"),
@@ -57,3 +78,30 @@ class SenaryoTest(unittest.TestCase):
             self.assertIn("--gorev=Özel görev", demo.surec.args)
             demo.durdur()
             self.assertNotEqual(demo.surec.wait(timeout=5), 0)
+
+    @unittest.skipUnless(os.name == "nt", "Windows süreç grubu")
+    def test_windows_alt_sureci_durdur_ve_yeniden_baslat(self):
+        def bekle(kosul):
+            son = time.monotonic() + 5
+            while not kosul() and time.monotonic() < son:
+                time.sleep(0.02)
+            self.assertTrue(kosul())
+
+        with tempfile.TemporaryDirectory() as dizin:
+            kok = Path(dizin)
+            (kok / "src").mkdir()
+            (kok / "src/cekirdek.py").write_text(
+                "import subprocess, sys\n"
+                "subprocess.run([sys.executable, '-u', '-c', "
+                "\"import time; print('hazir'); time.sleep(12)\"])\n", encoding="utf8")
+            demo = Demo(kok, sys.executable, os.environ.copy())
+            for tur in (1, 2):
+                demo.baslat("vibe", False)
+                try:
+                    bekle(lambda: "hazir" in demo.mesajlar)
+                finally:
+                    demo.durdur()
+                # Alt süreç stdout'u açık tuttuğu sürece okuyucu bitmez.
+                bekle(lambda: demo.sayac["iptal"] == tur)
+                self.assertIsNone(demo.grup)
+                self.assertNotEqual(demo.cikis, 0)

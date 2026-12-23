@@ -8,7 +8,29 @@ import unittest
 from unittest.mock import patch
 
 import baslat
-from src.acp_kurulum import node_arsivi
+from src.acp_kurulum import node_arsivi, node_indir
+
+
+class NodeIndirmeTest(unittest.TestCase):
+    def test_kismi_indirme_bastan_yazilir(self):
+        class Kesilen(io.BytesIO):
+            def read(self, boyut):
+                if self.tell():
+                    raise TimeoutError
+                return super().read(boyut)
+
+        with tempfile.TemporaryDirectory() as dizin, patch("src.acp_kurulum.urlopen") as ac:
+            hedef = Path(dizin) / "node.zip"
+            ac.side_effect = [Kesilen(b"eski-veri"), io.BytesIO(b"yeni")]
+            node_indir("https://nodejs.org/test", hedef)
+            self.assertEqual(hedef.read_bytes(), b"yeni")
+            self.assertEqual(ac.call_count, 2)
+
+    def test_ikinci_zaman_asiminda_durur(self):
+        with patch("src.acp_kurulum.urlopen", side_effect=TimeoutError) as ac:
+            with self.assertRaises(TimeoutError):
+                node_indir("https://nodejs.org/test", Path("node.zip"))
+            self.assertEqual(ac.call_count, 2)
 
 
 class PipKurulumTest(unittest.TestCase):
@@ -68,7 +90,7 @@ class ChromiumKurulumTest(unittest.TestCase):
         ):
             baslat.chromium_dogrula({})
         onay.assert_called_once()
-        sudo.assert_called_once_with(["/usr/bin/sudo", "-v"], env={})
+        sudo.assert_called_once_with(["/usr/bin/sudo", "-v"], env={}, timeout=90)
         self.assertIn("--dry-run", python.call_args_list[1].args)
         self.assertEqual(python.call_args_list[2].args[3:], ("playwright", "install-deps", "chromium"))
         self.assertEqual(python.call_args_list[-1].args[-1], baslat.TARAYICI_KONTROLU)
@@ -97,7 +119,7 @@ class ChromiumKurulumTest(unittest.TestCase):
         ):
             with self.assertRaisesRegex(ValueError, "sudo yetkisi"):
                 baslat.chromium_dogrula(ortam)
-        sudo.assert_called_once_with(["/usr/bin/sudo", "-n", "-v"], env=ortam)
+        sudo.assert_called_once_with(["/usr/bin/sudo", "-n", "-v"], env=ortam, timeout=90)
         python.assert_called_once()
 
     def test_linux_disinda_sistem_paketi_kontrolu_yapilmaz(self):

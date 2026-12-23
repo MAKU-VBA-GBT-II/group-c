@@ -36,10 +36,14 @@ function ajan2Goster(kok, veri, durum, aktif) {
   };
   const tumu = veri.islemler;
   if (!Array.isArray(tumu) || tumu.some(i => !i || !Object.hasOwn(sonuc, i.analiz_sonucu)
-      || !Number.isFinite(i.tutar_try?.deger) || !i.islem_id || !i.doviz_cinsi)) {
+      || !Number.isFinite(i.tutar_try?.deger) || typeof i.islem_id !== "string"
+      || !i.islem_id.trim() || typeof i.doviz_cinsi !== "string" || !i.doviz_cinsi.trim())) {
     return mesaj("Analiz verisi eksik veya geçersiz. JSON çıktısını kontrol edin.", true);
   }
-  if (!tumu.length) return mesaj("Bu turda gösterilecek işlem yok.");
+  if (!tumu.length) return mesaj("Bu turda gösterilecek işlem yok.", true);
+  if (new Set(tumu.map(i => i.islem_id.trim())).size !== tumu.length) {
+    return mesaj("Tekrarlanan işlem kimliği bulundu. Ajan 2 çıktısını kontrol edin.", true);
+  }
   const kartlar = ekle(kok, "div", "", "a2-kartlar");
   const grafik = ekle(kok, "div", "", "a2-grafik");
   grafik.setAttribute("role", "img");
@@ -56,10 +60,10 @@ function ajan2Goster(kok, veri, durum, aktif) {
     if (kod) {
       const pay = oran.format(adet / tumu.length);
       ekle(kart, "small", pay);
-      aciklama.push(ad + " " + pay);
+      aciklama.push(ad + " " + adet + " işlem · " + pay);
       const dilim = ekle(grafik, "span", "", renk);
       dilim.style.width = (100 * adet / tumu.length) + "%";
-      dilim.title = ad + " · " + pay;
+      dilim.title = ad + " · " + adet + " / " + tumu.length + " işlem · " + pay + " · Ajan 2 hesabı";
     }
     kart.onclick = () => { secili = kod; sayfa = 0; ciz(); };
   }

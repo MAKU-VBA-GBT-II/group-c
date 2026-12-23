@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 from threading import Thread
+from urllib.error import URLError
 from urllib.request import urlopen
 
 
@@ -32,6 +33,19 @@ def node_arsivi(sistem, mimari):
     return kok, f"{kok}.{uzanti}"
 
 
+def node_indir(adres, hedef):
+    """Zaman aşımında kısmi dosyayı baştan yaz. Diğer hataları gizleme."""
+    for sure in (60, 120):
+        try:
+            with urlopen(adres, timeout=sure) as yanit, hedef.open("wb") as cikti:
+                shutil.copyfileobj(yanit, cikti)
+            return
+        except (TimeoutError, URLError) as hata:
+            if sure == 120 or not isinstance(getattr(hata, "reason", hata), TimeoutError):
+                raise
+            print(f"{hedef.name} indirmesi zaman aşımına uğradı. Bir kez daha deneniyor.", flush=True)
+
+
 def node_hazirla(kurulum):
     kok, arsiv = node_arsivi(platform.system(), platform.machine())
     hedef = kurulum / kok
@@ -46,12 +60,12 @@ def node_hazirla(kurulum):
     adres = f"https://nodejs.org/dist/v{NODE}/"
     with tempfile.TemporaryDirectory(dir=kurulum) as dizin:
         gecici = Path(dizin)
-        with urlopen(adres + "SHASUMS256.txt", timeout=60) as yanit:
-            ozetler = dict((ad, ozet) for ozet, ad in
-                           (satir.split() for satir in yanit.read().decode("ascii").splitlines()))
+        liste = gecici / "SHASUMS256.txt"
+        node_indir(adres + liste.name, liste)
+        ozetler = {ad: ozet for ozet, ad in
+                   (satir.split() for satir in liste.read_text(encoding="ascii").splitlines())}
         dosya = gecici / arsiv
-        with urlopen(adres + arsiv, timeout=60) as yanit, dosya.open("wb") as cikti:
-            shutil.copyfileobj(yanit, cikti)
+        node_indir(adres + arsiv, dosya)
         if hashlib.sha256(dosya.read_bytes()).hexdigest() != ozetler.get(arsiv):
             raise ValueError("Node.js arşivinin SHA-256 özeti eşleşmedi.")
         shutil.unpack_archive(dosya, gecici)
@@ -121,12 +135,16 @@ def vibe_komutu(kurulum, ortam):
 
 def codex_girisi(kurulum, ortam):
     komut = npm_komutu(kurulum, "@openai/codex", ortam)
-    durum = subprocess.run([*komut, "login", "status"], env=ortam, timeout=30)
+    durum = subprocess.run([*komut, "login", "status"], env=ortam, timeout=30,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     if durum.returncode:
-        if not sys.stdin.isatty():
+        web = ortam.get("GRUP_C_WEB") == "1" and not ortam.get("CI")
+        if not web and not sys.stdin.isatty():
             raise ValueError("Codex hesabına giriş için başlatıcıyı etkileşimli terminalde çalıştırın.")
         print("Codex hesabınıza açılan tarayıcıdan giriş yapın.", flush=True)
-        subprocess.run([*komut, "login"], env=ortam, check=True, timeout=600)
+        gizli = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL) if web else {}
+        subprocess.run([*komut, "login"], env=ortam, check=True, timeout=180, **gizli)
 
 
 def codex_kurulumunu_dogrula(kurulum, ortam):

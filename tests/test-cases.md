@@ -41,3 +41,13 @@ Banka işlemleri veri hattındaki veri dosyasının yapısını, veri kalitesini
 
 ## Genel değerlendirme
 Testler çalıştırıldıktan sonra her senaryonun gerçek sonucu kaydedilmeli ve durumu **Başarılı** veya **Başarısız** olarak güncellenmelidir.
+
+## #74 ACP ortamı ve zaman aşımı
+
+Depo kökünde `python -m unittest discover -s tests` çalıştırılır.
+
+| ID | Adım ve girdi | Beklenen |
+|---|---|---|
+| ACP74-01 | test_anahtarlar ile yedi sağlayıcı değişkenini tanımla | Temiz ortamda hiçbiri bulunmaz |
+| ACP74-02 | test_alt_surec_anahtarlari_almaz ile örnek ortam ve ayar dosyasından Python başlat | Anahtarlar aktarılmaz, süre ayarı 12 kalır |
+| ACP74-03 | test_sessiz_adaptor ile 0,2 saniye sınırında session/prompt gönder | Süreç kapanır, TimeoutError oluşur ve olay adı, metot, süre kaydedilir |

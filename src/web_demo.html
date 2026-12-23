@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VBA Bankacılık | Canlı ACP demosu</title>
+<title>GROUP C | AI COMPANY</title>
 <style>
 :root{color-scheme:light;--navy:#152342;--ink:#152642;--muted:#4b5e78;--line:#dce5ef;--bg:#f0f4f9;--blue:#154bc2;--paper:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif}a{color:var(--blue)}button,select{font:inherit}button,a,select,summary{outline-offset:4px}[hidden]{display:none!important}
@@ -38,45 +38,96 @@ main{width:min(100%,1350px);padding:clamp(1rem,4vw,3.2rem);margin:0 auto;min-wid
 /* ajan2_panel.css */
 </style>
 <style>__tcmb.css__</style>
+<style>__sunum.css__</style>
+<style>__merkez.css__</style>
 </head>
 <body>
 <div class="shell">
   <aside class="sidebar">
     <div class="side-inner">
-      <a class="brand" href="#ust"><span class="brand-mark" aria-hidden="true">VBA</span><span>VBA<br>Bankacılık</span></a>
-      <p class="side-label">Ders demosu</p>
-      <nav aria-label="Panel bölümleri"><a href="#kosu">Canlı koşu</a><a href="#akis">Ajan akışı</a><a href="#kayit">Koşu kaydı</a><a href="#kanit">Duyuru 14 kanıtları</a></nav>
-      <p class="side-foot">Grup C<br>Veri Bilimi ve Analitik II</p>
+      <a class="brand" href="#ust"><svg width="40" height="42" viewBox="0 0 42 44" aria-hidden="true"><defs><linearGradient id="brandG" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b294ff"/><stop offset="1" stop-color="#487eff"/></linearGradient></defs><path d="M21 2 40 13 32 18 21 12 11 18 11 28 21 34 32 28 32 25 21 25 21 18 40 18 40 33 21 44 2 33 2 13Z" fill="url(#brandG)"/><path d="M2 13 11 18 11 28 21 34 21 44 2 33Z" fill="#438afa"/></svg><span>GROUP C<small>AI COMPANY</small></span></a>
+      <nav aria-label="Panel bölümleri">
+        <span>ÇALIŞMA ALANI</span>
+        <a href="#ust" data-icon="grid" class="selected">Genel Bakış</a>
+        <a href="#kosu" data-icon="task">Görev Yönetimi</a>
+        <a href="#akis" data-icon="agent">Ajan Yönetimi</a>
+        <a href="#araclar" data-icon="plug">ACP Araç Seçimi</a>
+        <span>DENETİM</span>
+        <a href="#izinler" data-icon="shield">İzin Merkezi <i id="izinAdet">0</i></a>
+        <a href="#kayit" data-icon="terminal">Oturum Kayıtları</a>
+        <a href="#revizyon" data-icon="return">Geri Gönderme</a>
+        <a href="#sistem" data-icon="pulse">Test ve Sistem</a>
+        <a href="#sonuclar" data-icon="report">Görev Sonuçları</a>
+      </nav>
+      <div class="side-foot"><strong data-icon="bank">VBA Bankacılık</strong><small>Veri Bilimi ve Analitik II</small></div>
     </div>
   </aside>
   <main id="ust">
-    <header class="page-top"><div><p class="eyebrow">Duyuru 14 · Grup C</p><h1>Canlı işlem denetimi</h1><p class="lede">TCMB alış kurlarıyla sentetik banka işlemlerini analiz et ve bağımsız denetim sonucunu izle.</p></div><a class="quiet-link" href="https://github.com/MAKU-VBA-GBT-II/group-c/releases/tag/final">Final sürümünü aç ↗</a></header>
+    <header class="page-top"><div><h1>GROUP C <span>|</span> AI COMPANY</h1><p class="lede">Çok Ajanlı Şirket Yönetim Merkezi</p></div><div class="toolbar"><span id="bagli" class="pill">Bağlantı bekleniyor</span><button id="tamEkran" class="secondary" data-icon="expand">Tam ekran</button></div></header>
+    <div class="stat-head"><h2>Genel Bakış</h2><span class="caption" id="sayacNot">Bu sunucu oturumu</span></div>
+    <div class="stats">
+      <div class="panel"><i data-icon="layers"></i><span>Toplam görev</span><strong id="toplam">—</strong></div>
+      <div class="panel"><i data-icon="check"></i><span>Tamamlanan</span><strong id="tamam">—</strong></div>
+      <div class="panel"><i data-icon="pulse"></i><span>Devam eden</span><strong id="devam">—</strong></div>
+      <div class="panel"><i data-icon="warn"></i><span>Başarısız</span><strong id="basarisiz">—</strong></div>
+    </div>
+    <div class="desk">
     <section class="panel command" id="kosu">
-      <div class="section-head"><h2>Analiz ayarları</h2><span class="pill" id="durum" role="status">Başlatılmayı bekliyor</span></div>
+      <div class="section-head"><h2 data-icon="task">Görev Yönetimi</h2><div class="field"><label for="arac">ACP aracı</label><select id="arac"><option value="codex">Codex</option><option value="vibe">Mistral Vibe</option><option value="claude">Claude Code</option></select></div><span class="pill" id="durum" role="status">Başlatılmayı bekliyor</span></div>
       <fieldset id="ayarlar">
-        <label>Görev<input id="gorev" maxlength="1000" value="TCMB USD ve EUR alış kurlarını sentetik banka işlemleriyle analiz edip denetle"></label>
-        <label>Tutar eşiği (TL)<input id="tutar" type="number" min="0.01" step="0.01" value="500000"></label>
-        <label>Medyan çarpanı<input id="carpan" type="number" min="0.01" step="0.01" value="3"></label>
-        <label>Kur değişimi (%)<input id="oran" type="number" min="0.01" step="0.01" value="2"></label>
-        <label>Ek işlemler (isteğe bağlı)<small>500 SAML-D işlemine en fazla 20 satır ekleyebilirsin. Her satıra döviz kodu ve TL tutarı yaz.</small><textarea id="ekler" rows="2" placeholder="USD 650000.50&#10;EUR 25000"></textarea></label>
+        <div class="choices">
+          <button type="button" id="ornek" data-icon="bolt">Örnek görev</button><button type="button" id="standart" aria-pressed="true">500 işlem</button>
+          <button type="button" id="bes" aria-pressed="false">+ 5 örnek işlem</button>
+          <span id="adet" aria-live="polite"></span>
+        </div>
+        <label class="taskText">Görev açıklaması<textarea id="gorev" required maxlength="1000" rows="3">TCMB USD ve EUR alış kurlarını sentetik banka işlemleriyle analiz edip denetle</textarea></label>
+        <details class="advanced"><summary>Analiz eşikleri <span id="limits"></span></summary>
+          <div class="parameters">
+        <label>Tutar eşiği (TL)<input id="tutar" type="number" required min="0.01" step="0.01" value="500000"></label>
+        <label>Medyan çarpanı<input id="carpan" type="number" required min="0.01" step="0.01" value="3"></label>
+        <label>Kur değişimi (%)<input id="oran" type="number" required min="0.01" step="0.01" value="2"></label>
+          </div>
+        </details>
+        <details id="ekAlan"><summary>Ek işlemler <span id="ekOzet"></span></summary><label><small>En fazla 20 sentetik işlem girin. Her satıra USD veya EUR ve TL tutarı yazın.</small><textarea id="ekler" aria-label="Ek işlemler" rows="3" placeholder="USD 650000.50&#10;EUR 25000"></textarea></label></details>
       </fieldset>
       <div class="actions">
-        <div class="field"><label for="arac">ACP aracı</label><select id="arac"><option value="codex">Codex</option><option value="vibe">Mistral Vibe</option><option value="claude">Claude Code</option></select></div>
-        <button id="normal">Analizi başlat</button>
+
+        <button id="normal" data-icon="play">Görevi Başlat</button>
         <button id="durdur" disabled>Durdur</button>
-        <button id="red" class="secondary">Kontrollü geri gönderme</button>
+        <button id="red" data-icon="return" class="secondary">Kontrollü geri gönderme</button>
       </div>
+
       <p id="aracNotu" class="caption">Codex hesap kontrolü koşuyu başlattığında yapılır.</p>
+      <p id="ilerleme" hidden role="status"></p>
       <p id="hata" class="error" role="alert"></p>
       <p id="kosuHatasi" class="error" role="status"></p>
     </section>
+    <section class="panel pipeline">
+      <div class="section-head"><h2 data-icon="flow">Canlı İş Akışı</h2><span id="sure" data-icon="clock">00:00</span></div>
+      <nav class="steps" aria-label="İşlem sırası">
+        <a href="#kosu"><b data-icon="user"></b><span>Kullanıcı<small>Görev ve eşikler</small></span></a>
+        <a href="#araclar"><b data-icon="cpu"></b><span>Çekirdek<small id="coreStep">ACP oturumu bekleniyor</small></span></a>
+        <a href="#piyasa"><b data-icon="globe"></b><span>Ajan 1 · Piyasa<small id="step1">TCMB alış kurları</small></span></a>
+        <a href="#analiz"><b data-icon="chart"></b><span>Ajan 2 · Analiz<small id="step2">İşlem sınıflandırma</small></span></a>
+        <a href="#denetim"><b data-icon="shield"></b><span>Ajan 3 · Denetim<small id="step3">Bağımsız hesaplama</small></span></a>
+        <a href="#sonuclar"><b data-icon="report"></b><span>Sonuç<small id="resultStep">Rapor bekleniyor</small></span></a>
+        <i id="donusCizgisi" aria-hidden="true" hidden></i>
+      </nav>
+      <div id="akisNot" role="status" hidden></div>
+      <div class="summary-line"><span>Aktif araç <b id="aktifArac">—</b></span><span>Geri gönderme <b id="geriAdet">0 / 2</b></span></div>
+    </section>
+    </div>
+    <section class="panel" id="araclar"><div class="section-head"><h2 data-icon="plug">ACP Araç Seçimi</h2><small>Hesap kontrolü görev başladığında yapılır.</small></div><div id="profiller"></div></section>
+    <section id="izinler" class="panel"><div class="section-head"><h2 data-icon="shield">İzin Merkezi</h2><span class="caption" id="izinBilgi">Bekleyen istek yok</span></div>
     <section class="panel permission" id="izin" hidden>
       <div class="section-head"><h2>Komut onayı gerekiyor</h2><span id="izinAjan" class="pill" data-state="warn"></span></div>
-      <pre id="komut"></pre>
+      <p id="amac"></p><pre id="komut"></pre>
       <div class="actions"><button id="evet">Bir kez izin ver</button><button id="hayir" class="secondary">Reddet</button></div>
     </section>
+    <div id="sonIzin"></div></section>
+    <section id="olcumler" aria-label="Oturum grafikleri"></section>
     <section class="flow" id="akis" aria-labelledby="akisBaslik">
-      <div class="section-head"><h2 id="akisBaslik">Ajan akışı</h2><span class="caption" id="tur">Koşu başladığında tur numarası burada görünür.</span></div>
+      <div class="section-head"><h2 id="akisBaslik" data-icon="agent">Ajan Yönetimi</h2><span class="caption" id="tur">Koşu başladığında tur numarası burada görünür.</span></div>
       <article class="panel stage" id="piyasa">
         <div class="section-head"><div><span class="stage-label">Ajan 1</span><h3>TCMB alış kurları</h3></div>
           <span id="kurNotu"></span><span id="ajan1Durum" class="pill" role="status">Bekliyor</span>
@@ -84,18 +135,24 @@ main{width:min(100%,1350px);padding:clamp(1rem,4vw,3.2rem);margin:0 auto;min-wid
         <div id="ajan1"></div>
       </article>
       <div class="grid">
-        <article class="panel stage"><div class="section-head"><div><span class="stage-label">Ajan 2</span><h3>İşlem analizi</h3></div><span id="ajan2Durum" class="pill">Bekliyor</span></div><div id="ajan2"></div></article>
-        <article class="panel stage"><div class="section-head"><div><span class="stage-label">Ajan 3</span><h3>Bağımsız denetim</h3></div><span id="ajan3Durum" class="pill">Bekliyor</span></div><div id="ajan3"></div></article>
+        <article class="panel stage" id="analiz"><div class="section-head"><div><span class="stage-label">Ajan 2</span><h3>İşlem analizi</h3></div><span id="ajan2Durum" class="pill">Bekliyor</span></div><div id="ajan2"></div></article>
+        <article class="panel stage" id="denetim"><div class="section-head"><div><span class="stage-label">Ajan 3</span><h3>Bağımsız denetim</h3></div><span id="ajan3Durum" class="pill">Bekliyor</span></div><div id="ajan3"></div><div id="karar"></div></article>
       </div>
     </section>
-    <section class="panel" id="nihaiBolum" hidden><div class="section-head"><h2>Nihai rapor</h2><a id="raporIndir" download="vba-bankacilik-rapor.json">JSON'u indir</a></div><div id="rapor"></div></section>
+    <section class="panel" id="revizyon"><div class="section-head"><h2 data-icon="return">Geri Gönderme Kontrolü</h2><span id="hak"></span></div><p class="caption">Kontrollü koşuda ilk karar test için değiştirilir. Ajan 3 tutarsızlığı bulduğunda çıktıyı gerekçesiyle geri gönderir.</p><div id="redler"></div></section>
+    <div id="sonuclar"><h2 data-icon="report">Görev Sonuçları</h2><p id="sonucNot" class="caption">Henüz onaylanmış rapor yok.</p></div>
+    <section class="panel" id="nihaiBolum" hidden><div class="section-head"><h2>Nihai rapor</h2><a id="raporIndir" download="vba-bankacilik-rapor.json">JSON'u indir</a></div><div id="karsilastir"></div><div id="rapor"></div></section>
     <div class="split">
       <section class="panel" id="kayit">
-        <div class="section-head"><h2>Koşu kaydı</h2><a id="oturum" href="/api/oturum" target="_blank" rel="noopener" hidden>Oturum JSONL ↗</a></div>
+        <div class="section-head"><h2 data-icon="terminal">Canlı Oturum Kayıtları</h2><a id="oturum" href="/api/oturum" download="oturum.jsonl" hidden>Oturumu indir ↓</a></div>
+        <div class="logtools"><select id="ajanFiltre" aria-label="Ajan filtresi"><option value="">Tüm ajanlar</option><option value="cekirdek">Çekirdek</option><option value="ajan1">Ajan 1</option><option value="ajan2">Ajan 2</option><option value="ajan3">Ajan 3</option></select><select id="olayFiltre" aria-label="Olay filtresi"><option value="">Tüm olaylar</option></select><span id="oturumId"></span></div>
+        <div class="console" id="terminal" role="log" aria-live="off" tabindex="0"></div>
+        <details><summary>Tur özeti</summary>
         <p id="bosKayit" class="caption">Çalıştırma başlayınca ajan adımları, red ve nihai karar burada listelenir.</p>
-        <ol id="olaylar" class="timeline"></ol>
+        <ol id="olaylar" class="timeline"></ol></details>
         <details><summary>Terminal çıktısını göster</summary><pre id="gunluk"></pre></details>
       </section>
+      <section class="panel" id="sistem"><div class="section-head"><h2 data-icon="pulse">Test ve Sistem Durumu</h2><small>CI yalnız bu sürüm için gösterilir.</small></div><div id="kontroller"></div><details><summary>Dokuz becerinin dosya kontrolü</summary><div id="beceriler"></div></details></section>
       <section class="panel" id="kanit">
         <div class="section-head"><h2>Duyuru 14 kanıtları</h2></div>
         <ul class="evidence">
@@ -194,6 +251,8 @@ function islemleriGoster(govde, kayitlar) {
   filtre.firstElementChild.click();
 }
 /* ajan2_panel.js */
+__merkez.js__
+__denetim.js__
 
 function dosya(govde, data, tip) {
   const acik = govde.querySelector("details")?.open;
@@ -214,7 +273,9 @@ function dosya(govde, data, tip) {
   govde.append(details);
 }
 function guncelle(s) {
+  const yeniIzin = s.izin && (s.izin.sira !== istek?.sira || s.izin.oturum !== istek?.oturum);
   istek = s.izin;
+  if (yeniIzin) requestAnimationFrame(()=>el("izin").scrollIntoView({block:"center"}));
   el("izin").hidden = !istek;
   el("komut").textContent = istek?.komut || istek?.baslik || "";
   el("izinAjan").textContent = istek ? "Ajan " + istek.ajan.slice(-1) + " · Tur " + istek.tur : "";
@@ -223,6 +284,7 @@ function guncelle(s) {
   for (const id of ["evet", "hayir"]) el(id).disabled = islemde;
   const son = [...s.olaylar].reverse().find(o => o.olay === "zincir_bitti");
   const aktif = [...s.olaylar].reverse().find(o => o.olay === "ajan_basladi");
+
   const hataNedeni = son?.gerekce || (s.cikis ? s.mesajlar.at(-1) : "") || "";
   const kimlikHatasi = /missing api key|unauthenticated|authentication required|not logged in/i.test(hataNedeni);
   el("kosuHatasi").textContent = kimlikHatasi ?
@@ -232,13 +294,22 @@ function guncelle(s) {
     s.cikis === 0 ? "Koşu tamamlandı · " + durum :
     s.cikis !== null ? "Koşu durdu · çıkış kodu " + s.cikis : "Başlatılmayı bekliyor",
     s.calisiyor ? (istek ? "warn" : "active") : s.cikis === 0 ? "ok" : s.cikis !== null ? "error" : "");
+  if(s.ayar && s.oturum && el("ayarlar").dataset.run!==s.oturum){
+    el("ayarlar").dataset.run=s.oturum;
+    for(const [id,value] of Object.entries(s.ayar)){
+      if(["arac","gorev","tutar","carpan","oran","ekler"].includes(id)) el(id).value=value;
+    }
+    el("arac").onchange();
+    el("ekler").oninput();
+    el("tutar").oninput();
+  }
   el("tur").textContent = aktif ? "Tur " + aktif.tur + " · En fazla 2 geri gönderme" : "En fazla 2 geri gönderme";
   const analizAdi = aktif ? "ajan2-t" + aktif.tur + ".json" :
     Object.keys(s.dosyalar).filter(n => n.startsWith("ajan2-")).sort().at(-1);
   const analiz = s.dosyalar[analizAdi];
   const analizHatasi = ajan2Goster(el("ajan2"), analiz, s, aktif);
   for (const ajan of ["ajan2", "ajan3"]) {
-    const file = ajan === "ajan2" ? (analiz && analizAdi) : Object.keys(s.dosyalar).filter(n => n.startsWith(ajan + "-")).sort().at(-1);
+    const file = ajan === "ajan2" ? (analiz && analizAdi) : (s.dosyalar["ajan3-t"+aktif?.tur+".json"] && "ajan3-t"+aktif.tur+".json");
     if (ajan === "ajan2" && analizHatasi) rozet("ajan2Durum", "Hata", "error");
     else if (istek?.ajan === ajan) rozet(ajan + "Durum", "İzin bekliyor", "warn");
     else if (s.calisiyor && aktif?.ajan === ajan) rozet(ajan + "Durum", "Çalışıyor", "active");
@@ -247,7 +318,7 @@ function guncelle(s) {
     else rozet(ajan + "Durum", "Bekliyor", "");
   }
   const piyasa = piyasaOzeti(s);
-  const imza = JSON.stringify([s.oturum, s.dosyalar, s.olaylar, piyasa.baslik]);
+  const imza = JSON.stringify([s.oturum, s.dosyalar, s.olaylar, s.cikis, s.tamDenetim, piyasa.baslik]);
   if (imza !== onceki) {
     onceki = imza;
     rozet("ajan1Durum", piyasa.baslik, piyasa.renk);
@@ -256,25 +327,36 @@ function guncelle(s) {
       dosya(el("ajan1"), piyasa.veri, "Ajan 1");
       kurKartlari(el("ajan1"), piyasa);
     } else el("ajan1").replaceChildren();
-    for (const tip of ["ajan3", "rapor"]) {
-      const ad = Object.keys(s.dosyalar).filter(n => n.startsWith(tip + "-")).sort().at(-1);
-      dosya(el(tip), s.dosyalar[ad], tip === "rapor" ? "Rapor" : "Ajan");
-      if (tip === "rapor") {
-        el("nihaiBolum").hidden = !ad;
-        if (ad) el("raporIndir").href = "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(s.dosyalar[ad], null, 2));
-      }
-    }
+    denetimGoster(s, aktif, analiz, analizHatasi ? null : son);
     const olayAdi = {ajan_basladi:"çalışmaya başladı", ara_dosya:"çıktı üretti", red_zarfi:"analizi geri gönderdi", zincir_bitti:"koşuyu tamamladı"};
     el("olaylar").replaceChildren(...s.olaylar.map(o => {
       const li = document.createElement("li");
       li.dataset.red = o.olay === "red_zarfi";
-      li.textContent = "Tur " + o.tur + " · Ajan " + o.ajan.slice(-1) + " " + olayAdi[o.olay] + (o.gerekce ? " · " + o.gerekce : "");
+      const saat=o.zaman?new Date(o.zaman).toLocaleTimeString("tr-TR",{timeZone:"Europe/Istanbul"})+" TSİ · ":"";
+      li.textContent = saat+"Tur " + o.tur + " · Ajan " + o.ajan.slice(-1) + " " + olayAdi[o.olay] + (o.gerekce ? " · " + o.gerekce : "");
+      if(o.olay==="zincir_bitti") li.textContent+=" · "+o.durum;
+      if(o.olay==="red_zarfi") li.textContent+=" · Hedef: "+o.hedef_ajan+" · "+(o.sorunlu_alanlar||[]).join(", ");
       return li;
     }));
     el("bosKayit").hidden = s.olaylar.length > 0;
   }
+  if(s.cikis===0 && son?.durum==="onay"){
+    const ok=!el("nihaiBolum").hidden;
+    rozet("ajan3Durum",ok?"Onaylandı":"Eksik denetim",ok?"ok":"warn");
+    if(!ok) {
+      rozet("durum","Tam hesaplama doğrulanamadı","warn");
+      el("step3").parentElement.parentElement.dataset.phase="error";
+    }
+  }
+  const ilerleme=el("ilerleme");
+  ilerleme.hidden=!s.calisiyor;
+  if(s.calisiyor){
+    const asama=aktif?["","TCMB bülteni alınıyor","Banka işlemleri analiz ediliyor","Tutarlar yeniden hesaplanıyor"][+aktif.ajan.slice(-1)]:"Seçilen araç hazırlanıyor";
+    ilerleme.textContent=istek?"İzin bekleniyor. Aşağıdaki komutu inceleyin.":asama+" · "+(s.oturum?"Tur "+(aktif?.tur??0):"Hesap ve kurulum kontrolü");
+  }
   el("gunluk").textContent = s.mesajlar.join("\n");
   el("oturum").hidden = !s.oturum;
+  merkeziGuncelle(s,aktif,son);
 }
 let sorgu = 0;
 async function oku() {
@@ -288,9 +370,11 @@ async function oku() {
     if (no !== sorgu) return;
     onceki = "";
     el("ajan1").replaceChildren();
+    temizle();
     el("kurNotu").textContent = "Bağlantı kesildi.";
     rozet("ajan1Durum", "Hata", "error");
     el("durum").textContent = "Yerel demo sunucusuna ulaşılamıyor.";
+    baglantiKesildi();
   }
 }
 async function gonder(yol, veri) {
@@ -298,6 +382,7 @@ async function gonder(yol, veri) {
   islemde = true;
   if (yol === "/api/baslat") {
     sorgu++;
+    temizle();
     onceki = "";
     el("ajan1").replaceChildren();
     el("kurNotu").textContent = "Yeni koşu başlatılıyor…";
@@ -315,15 +400,24 @@ async function gonder(yol, veri) {
   }
 }
 function baslat(red) {
+  for(const input of el("ayarlar").querySelectorAll("input,textarea")){
+    if(!input.checkValidity()){
+      if(input.closest("details")) input.closest("details").open=true;
+      input.reportValidity();
+      return;
+    }
+  }
   const ayarlar = Object.fromEntries(["tutar","carpan","oran","ekler"].map(id => [id, el(id).value]));
   return gonder("/api/baslat", {arac:el("arac").value, gorev:el("gorev").value, red, ayarlar});
 }
+hazirla();
+merkeziHazirla();
 el("normal").onclick = () => baslat(false);
 el("red").onclick = () => baslat(true);
 el("durdur").onclick = () => gonder("/api/durdur", {});
-el("arac").onchange = () => { el("aracNotu").textContent = aracNotlari[el("arac").value]; };
-el("evet").onclick = () => istek && gonder("/api/izin", {sira:istek.sira, onay:true});
-el("hayir").onclick = () => istek && gonder("/api/izin", {sira:istek.sira, onay:false});
+el("arac").onchange = () => { profilSecimi(); el("aracNotu").textContent = aracNotlari[el("arac").value]; };
+el("evet").onclick = () => istek && gonder("/api/izin", {oturum:istek.oturum, sira:istek.sira, onay:true});
+el("hayir").onclick = () => istek && gonder("/api/izin", {oturum:istek.oturum, sira:istek.sira, onay:false});
 oku();
 setInterval(() => { if (!islemde) oku(); }, 1000);
 </script>
