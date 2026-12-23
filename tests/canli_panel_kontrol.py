@@ -54,6 +54,18 @@ def kontrol(page):
     with page.expect_download() as download:
         page.click("#raporIndir")
     assert json.loads(download.value.path().read_text(encoding="utf8")) == durum["dosyalar"]["rapor-t0.json"]
+    item = durum["dosyalar"]["rapor-t0.json"]["islemler"][0]
+    checks = item["hesaplama_denetimi"]
+    for obj, key in [(item, "gerekce"), (item, "denetim_etiketi"),
+                     (checks, "gecmis_medyan_try"), (checks, "onceki_kur"),
+                     (checks, "mutlak_kur_degisim_orani")]:
+        original = obj.pop(key)
+        goster()
+        assert page.is_hidden("#nihaiBolum"), key
+        assert not page.locator("#raporIndir").get_attribute("href"), key
+        obj[key] = original
+    goster()
+    assert page.is_visible("#nihaiBolum")
     rows = durum["dosyalar"]["ajan2-t0.json"]["islemler"]
     ilk = rows[0]["islem_id"]
     for kimlik in (rows[1]["islem_id"], "  ", 123):
