@@ -261,3 +261,25 @@ Kanıt: skills/ajan2-teslim/SKILL.md becerisini kullanarak Python ve Playwright 
 | python -m tests.teslim_kontrol runs/20261223T105327944926Z-0f3d4cf6 | Kayıtlı oturumun dosya özetleri, kararları ve tam denetimi doğrulandı. |
 
 Bu sonuçlar 23 Aralık kaydının tekrar kontrolüdür. #75 için birleşim sonrası temiz main klonu ve yeni canlı ACP oturumu, #76 için dört kişinin katılımı gerekiyor.
+
+## 2026-12-23 — #74 Çekirdek ve panel
+
+Windows, Python sanal ortamı. #85 tabanı 3460b2d7ebc80748c392c94d9db1467f50e615d9 ve yerel değişiklikler. Alt kümeler genel toplama dahildir. 74-01 ile 74-08 yerel testlerdir. 74-09 ile 74-11 gerçek Codex ACP koşularıdır.
+
+| Tarih | Test | Beklenen | Gerçekleşen | Durum | Not |
+|---|---|---|---|---|---|
+| 2026-12-23 | 74-01 İlk süreç | Anahtar yok, çalışma ayarları korunur | İlk denemede test değeri görev metniyle çakıştı ve süreç başlamadı | Başarısız | Test verisi değiştirildi |
+| 2026-12-23 | 74-02 İlk süreç tekrarı | 9 sentetik anahtar filtrelenir | Çocuk süreçte 0/9, panel işareti ve süre ayarı korundu | Başarılı | #85 ortak filtresi |
+| 2026-12-23 | 74-03 İzin bekleme | 1,5 sn ACP sınırı 60 sn izin sınırından önce işler | İptal, zaman aşımı, adaptör kapanışı ve çıkış 1 doğrulandı | Başarılı | Yerel JSON-RPC |
+| 2026-12-23 | 74-04 Geç karar | Eski onay yeni istekte geçersiz | Aynı sıra numarasıyla yalnız yeni oturumun reddi kaydedildi | Başarılı | Panel ve çekirdek alt süreci |
+| 2026-12-23 | 74-05 Genel | Tüm testler geçer | 119/119 | Başarılı | python -m unittest discover -s tests -v |
+| 2026-12-23 | 74-06 Güvenlik ve panel | Seçili testler geçer | 16/16 | Başarılı | test_panel_durum, test_web_demo, test_senaryo içinden anahtarlar, alt süreç anahtarları ve sessiz adaptör |
+| 2026-12-23 | 74-07 Windows Durdur | Alt süreçler kapanır ve yeniden başlatılabilir | 2/2 | Başarılı | test_senaryo içindeki iki Durdur testi |
+| 2026-12-23 | 74-08 Yerel zincir | Geri gönderme üst sınırı dahil tüm senaryolar geçer | 5/5 | Başarılı | test_acp_uctan_uca, sahte adaptör |
+| 2026-12-23 | 74-09 Gerçek Codex ACP | Kısa sınırda adaptör kapanır | initialize 0,01 sn, acp_zaman_asimi ve adaptor_kapandi, çıkış 1 | Başarılı | initialize, izin bekleme testi yerel 74-03 |
+| 2026-12-23 | 74-10 Windows panel | Durdur ve yeniden başlat | session/prompt aşamasında iptal, aynı panelde temiz oturum | Başarılı | Yeni oturum temiz başladı |
+| 2026-12-23 | 74-11 Gerçek Codex ve Playwright | Üç ayrı manuel izin ve nihai rapor | 433 uyumlu, 67 inceleme, 500 denetim, onay, çıkış 0, indirilen JSON eşit | Başarılı | ACP ve izin sınırları 600 sn |
+
+[Filtrelenmiş oturum kayıtları ve test özeti](../reports/cekirdek-74/)
+
+Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python unittest ile ürettim.

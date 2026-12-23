@@ -192,6 +192,8 @@ class AcpOturumu:
             self.satirlar.put(None)
 
     def istek(self, metot, parametreler):
+        if self.zaman_asimi:
+            raise TimeoutError("Süresi dolmuş ACP oturumu yeniden kullanılamaz.")
         if not self.son_id:
             self.okuyucu.start()
         self.son_id += 1
@@ -204,45 +206,63 @@ class AcpOturumu:
                 if kalan <= 0:
                     raise Empty
                 satir = self.satirlar.get(timeout=kalan)
+                if monotonic() >= bitis:
+                    raise Empty
             except Empty:
-                self.zaman_asimi = True
-                self.yaz("acp_zaman_asimi", metot=metot, saniye=self.sure)
-                self.surec.terminate()
-                try:
-                    self.surec.wait(timeout=3)
-                except subprocess.TimeoutExpired:
-                    self.surec.kill()
-                    self.surec.wait()
+                self.zaman_asiminda_kapat(metot)
                 raise TimeoutError(f"{metot} zaman aşımına uğradı.") from None
             if satir is None:
                 break
             mesaj = json.loads(satir)
             if "method" in mesaj:
-                # Yalnızca insan kararını beklediğimiz süreyi hariç tut.
-                # Diğer bildirimler adaptörün süresini yenilemez.
-                bitis += self.gelen_mesaj(mesaj) or 0
+                try:
+                    self.gelen_mesaj(mesaj, bitis)
+                except TimeoutError:
+                    self.zaman_asiminda_kapat(metot if monotonic() >= bitis else None)
+                    raise
             elif mesaj.get("id") == istek_id:
                 if "error" in mesaj:
                     raise RuntimeError(f"{metot} başarısız: {mesaj['error'].get('message')}")
                 return mesaj["result"]
         raise RuntimeError(f"Adaptör {metot} yanıtından önce bağlantıyı kapattı.")
 
-    def izin_bekle(self):
+    def zaman_asiminda_kapat(self, metot):
+        self.zaman_asimi = True
+        if metot:
+            self.yaz("acp_zaman_asimi", metot=metot, saniye=self.sure)
+        if self.surec.poll() is None:
+            self.surec.terminate()
+            try:
+                self.surec.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                self.surec.kill()
+                self.surec.wait()
+
+    def izin_bekle(self, son_an):
+        # Geç gelen yanıt yalnız bu isteğin kuyruğuna yazılabilir.
         yanit = Queue()
 
         def sor():
             try:
-                yanit.put(self.oku("Bir kez izin ver? [e/H] ").strip().lower() == "e")
+                if self.oku is input and (self.ortam or {}).get("GRUP_C_WEB") == "1":
+                    # Panel borusunda beklerken Python kapanışında stdin kilidi tutma.
+                    with os.fdopen(os.dup(sys.stdin.fileno()), "rb", buffering=0) as boru:
+                        yanit.put(boru.readline(4) in (b"e\n", b"e\r\n"))
+                else:
+                    yanit.put(self.oku("Bir kez izin ver? [e/H] ").strip().lower() == "e")
             except (EOFError, OSError):
                 yanit.put(False)
 
+        if monotonic() >= son_an:
+            return None
         Thread(target=sor, daemon=True).start()
         try:
-            return yanit.get(timeout=self.izin_suresi)
+            karar = yanit.get(timeout=max(0, son_an - monotonic()))
+            return karar if monotonic() < son_an else None
         except Empty:
             return None
 
-    def gelen_mesaj(self, mesaj):
+    def gelen_mesaj(self, mesaj, bitis=None):
         metot = mesaj["method"]
         parametreler = mesaj.get("params", {})
         if metot == "session/request_permission" and "id" in mesaj:
@@ -265,13 +285,21 @@ class AcpOturumu:
                 self.arac_izleri.setdefault(arac_id, {}).update(iz)
             secenekler = [o["kind"] for o in parametreler["options"]
                           if o.get("kind") in ("allow_once", "reject_once")]
-            self.yaz("izin_istegi", secenekler=secenekler, saniye=self.izin_suresi, **iz)
             bekleme_baslangici = monotonic()
-            izin_ver = self.izin_bekle()
+            son_an = bekleme_baslangici + self.izin_suresi
+            if bitis is not None:
+                son_an = min(son_an, bitis)
+            sure = max(0, son_an - bekleme_baslangici)
+            self.yaz("izin_istegi", secenekler=secenekler, saniye=sure, **iz)
+            izin_ver = self.izin_bekle(son_an)
             bekleme = monotonic() - bekleme_baslangici
             karar = ({"outcome":"cancelled"} if izin_ver is None
                      else izin_karari(parametreler["options"], izin_ver))
-            self.gonder({"id": mesaj["id"], "result": {"outcome": karar}})
+            try:
+                self.gonder({"id": mesaj["id"], "result": {"outcome": karar}})
+            except BrokenPipeError:
+                if izin_ver is not None:
+                    raise
             sonuc = "iptal" if karar["outcome"] == "cancelled" else (
                 "izin" if izin_ver else "red"
             )
@@ -280,11 +308,10 @@ class AcpOturumu:
                 self.onaylanan_komutlar[arac_id] = iz["komut"]
             self.yaz("izin_karari", arac_id=arac_id, karar=sonuc, bekleme_sn=round(bekleme, 3), **karar)
             if izin_ver is None:
-                self.yaz("izin_zaman_asimi", arac_id=arac_id, saniye=self.izin_suresi)
+                self.yaz("izin_zaman_asimi", arac_id=arac_id, saniye=sure)
                 raise TimeoutError("İzin süresi doldu. Komut çalıştırılmadı.")
             if self.baglam:
                 print(f"İzin kararı: {sonuc}", file=self.ekran, flush=True)
-            return bekleme
         elif "id" in mesaj:
             self.gonder({"id": mesaj["id"], "error": {"code": -32601, "message": "Method not found"}})
         elif metot == "session/update":

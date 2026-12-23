@@ -1,0 +1,28 @@
+{
+  "tarih": "2026-12-23",
+  "ortam": "Windows, Playwright, Codex ACP",
+  "durdur": {
+    "iptal": true,
+    "cikis": 1
+  },
+  "yeni_oturum": {
+    "temiz": true,
+    "cikis": 0
+  },
+  "kararlar": {
+    "piyasa_ile_uyumlu": 433,
+    "inceleme_gerekli": 67
+  },
+  "denetim": 500,
+  "indirilen_json_esit": true,
+  "testler": {
+    "genel": "Ran 119 tests in 39.803s OK",
+    "guven": "Ran 16 tests in 5.176s OK",
+    "durdur": "Ran 2 tests in 0.796s OK",
+    "zincir": "Ran 5 tests in 16.561s OK"
+  },
+  "sha256": {
+    "src/cekirdek.py": "6142535961a4dc3193d4a827ad514873c6b9a5643b6d0df9a1481025058d9825",
+    "src/web_demo.py": "7bac8e3d824b62fa872461bd2646438d3e04e38975bd08318cc3f18d96b21bb6"
+  }
+}

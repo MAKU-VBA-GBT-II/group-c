@@ -1,0 +1,5 @@
+{"zaman": "2026-12-23T17:53:34.858022+00:00", "olay": "zincir_basladi"}
+{"zaman": "2026-12-23T17:53:34.862042+00:00", "olay": "ajan_basladi", "ajan": "ajan1", "tur": 0}
+{"zaman": "2026-12-23T17:53:34.911104+00:00", "olay": "acp_zaman_asimi", "ajan": "ajan1", "tur": 0, "metot": "initialize", "saniye": 0.01}
+{"zaman": "2026-12-23T17:53:34.922619+00:00", "olay": "adaptor_kapandi", "ajan": "ajan1", "tur": 0, "surec_cikis_kodu": 1, "zaman_asimi": true}
+{"zaman": "2026-12-23T17:53:34.925574+00:00", "olay": "zincir_bitti", "durum": "hata", "ajan": "ajan1", "tur": 0}
