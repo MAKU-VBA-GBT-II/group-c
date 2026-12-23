@@ -158,14 +158,32 @@ def tam_rapor_dogrula(rapor, banka):
     kimlikler = [r["islem_id"] for r in rapor["islemler"]]
     kosul(beklenen and len(set(kimlikler)) == len(kimlikler) == len(beklenen)
           and set(kimlikler) == set(beklenen), "tam CSV kapsamı")
-    for satir in rapor["islemler"]:
-        veri = satir.get("hesaplama_denetimi")
-        kosul(isinstance(veri, dict), "hesaplama_denetimi")
+    etiketler = {"piyasa_ile_uyumlu": "piyasa_ile_uyumlu",
+                 "inceleme_gerekli": "aciklanamayan_islem", "yetersiz_veri": "yetersiz_veri"}
+    for i, satir in enumerate(rapor["islemler"]):
+        yol = f"$.islemler[{i}]"
+        alan(satir, "denetim_gerekcesi", str, yol)
+        etiket = alan(satir, "denetim_etiketi", str, yol)
+        kosul(etiketler.get(alan(satir, "analiz_sonucu", str, yol)) == etiket,
+              yol + ".denetim_etiketi")
+        veri = alan(satir, "hesaplama_denetimi", dict, yol)
+        yol += ".hesaplama_denetimi"
         sayi = veri.get("onceki_islem_sayisi")
         esik = veri.get("islem_esigi_try")
         kosul(type(sayi) is int and sayi >= 0 and not isinstance(esik, bool)
               and esik is not None and math.isfinite(float(esik)) and float(esik) > 0,
-              "hesaplama_denetimi: " + satir["islem_id"])
+              yol + " (önceki işlem sayısı veya eşik)")
+        # Yetersiz geçmişte alanlar açıkça null olmalı, anahtar atlanamaz.
+        kosul("gecmis_medyan_try" in veri, yol + ".gecmis_medyan_try")
+        medyan = veri["gecmis_medyan_try"]
+        if sayi < 3:
+            kosul(medyan is None, yol + ".gecmis_medyan_try")
+        else:
+            kosul(isinstance(medyan, str) and math.isfinite(float(medyan)) and float(medyan) >= 0,
+                  yol + ".gecmis_medyan_try")
+        kosul("onceki_kur" in veri, yol + ".onceki_kur")
+        if veri["onceki_kur"] is not None:
+            sayisal(veri["onceki_kur"], yol + ".onceki_kur", pozitif=True)
 
 
 def banka_uret(yol, piyasa, ekler=()):
