@@ -47,7 +47,7 @@ class ZincirTest(unittest.TestCase):
                      "sorunlu_alanlar": ["$.islemler"]}
 
     def calistir(self, yanitlar, *, red_demosu=False, banka_degistir=False, tam_denetim=False,
-                 piyasa_degistir=False, komutu_degistir=None, eksik_alan=None):
+                 piyasa_degistir=False, komutu_degistir=None, eksik_alan=None, null_yap=False):
         yanitlar = iter(yanitlar)
 
         def yapay_ajan(istem, kayit, rol, tur):
@@ -82,7 +82,10 @@ class ZincirTest(unittest.TestCase):
                     satir = rapor["islemler"][0]
                     if eksik_alan not in satir:
                         satir = satir["hesaplama_denetimi"]
-                    del satir[eksik_alan]
+                    if null_yap:
+                        satir[eksik_alan] = None
+                    else:
+                        del satir[eksik_alan]
                 (self.kok / yol).write_text(json.dumps(rapor), encoding="utf-8")
             komut = next(satir for satir in istem.splitlines() if satir.startswith("python "))
             if rol == "ajan3" and piyasa_degistir:
@@ -137,9 +140,9 @@ class ZincirTest(unittest.TestCase):
         self.assertEqual(len(sonuc["islemler"]), 500)
         self.assertEqual(sonuc["hesaplama_sinirlari"], [])
 
-    def eksik_raporu_sina(self, alan):
+    def eksik_raporu_sina(self, alan, null_yap=False):
         kod, olaylar = self.calistir([self.piyasa, self.analiz, self.onay],
-                                     tam_denetim=True, eksik_alan=alan)
+                                     tam_denetim=True, eksik_alan=alan, null_yap=null_yap)
         self.assertEqual(kod, 1)
         self.assertEqual(olaylar[-1]["olay"], "zincir_bitti")
         self.assertEqual(olaylar[-1]["durum"], "hata")
@@ -156,6 +159,15 @@ class ZincirTest(unittest.TestCase):
 
     def test_eksik_onceki_kur(self):
         self.eksik_raporu_sina("onceki_kur")
+
+    def test_null_denetim_gerekcesi(self):
+        self.eksik_raporu_sina("denetim_gerekcesi", null_yap=True)
+
+    def test_null_denetim_etiketi(self):
+        self.eksik_raporu_sina("denetim_etiketi", null_yap=True)
+
+    def test_gerekcesiz_null_onceki_kur(self):
+        self.eksik_raporu_sina("kur_degisim_durumu")
 
     def test_tam_denetim_ozgun_piyasa_ve_ayni_esikleri_kullanir(self):
         kod, olaylar = self.calistir([self.piyasa, self.analiz, self.onay], tam_denetim=True)

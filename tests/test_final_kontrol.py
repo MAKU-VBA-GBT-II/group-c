@@ -37,14 +37,24 @@ class FinalKontrol(unittest.TestCase):
             banka = Path(tmp) / "b.csv"
             banka.write_text("islem_id\nA\nB\n", encoding="utf8")
             d = {"onceki_islem_sayisi":0, "islem_esigi_try":"12.50",
-                 "gecmis_medyan_try":None, "onceki_kur":None}
-            a, b = [dict(islem_id=i, hesaplama_denetimi=d, analiz_sonucu="inceleme_gerekli",
+                 "gecmis_medyan_try":None, "onceki_kur":None, "mutlak_kur_degisim_orani":None,
+                 "kur_degisim_durumu":"Önceki kur yok."}
+            a, b = [dict(islem_id=i, hesaplama_denetimi=d, referans_kur=None, analiz_sonucu="inceleme_gerekli",
                          denetim_etiketi="aciklanamayan_islem", denetim_gerekcesi="Ek kontrol") for i in "AB"]
             tam_rapor_dogrula(dict(islemler=[a,b], hesaplama_sinirlari=[]), banka)
+            kur = dict(deger=50, kaynak="örnek", uretim_zamani="2026-12-21T15:30:00+03:00")
+            hesap = dict(onceki_islem_sayisi=3, gecmis_medyan_try="4", islem_esigi_try="12.50",
+                         onceki_kur=kur, mutlak_kur_degisim_orani="0.02", kur_degisimi_esige_ulasti=True)
+            yeni = dict(b, referans_kur=dict(kur, deger=51, uretim_zamani="2026-12-22T15:30:00+03:00"),
+                        hesaplama_denetimi=hesap)
+            tam_rapor_dogrula(dict(islemler=[a,yeni], hesaplama_sinirlari=[]), banka)
             for rows in ([a], [a,a], [a,{"islem_id":"B"}],
                          [a,dict(b, denetim_gerekcesi=" ")], [a,dict(b, denetim_etiketi="yetersiz_veri")],
                          [a,dict(b, hesaplama_denetimi=dict(d, onceki_islem_sayisi=3))],
                          [a,dict(b, hesaplama_denetimi=dict(d, onceki_kur={}))],
+                         [a,dict(b, hesaplama_denetimi=dict(d, kur_degisim_durumu=""))],
+                         [a,dict(b, hesaplama_denetimi=dict(d, mutlak_kur_degisim_orani="0"))],
+                         [a,dict(yeni, hesaplama_denetimi=dict(hesap, kur_degisimi_esige_ulasti=None))],
                          [a,dict(b, hesaplama_denetimi=dict(d, islem_esigi_try="NaN"))]):
                 with self.assertRaises(ValueError):
                     tam_rapor_dogrula(dict(islemler=rows, hesaplama_sinirlari=[]), banka)

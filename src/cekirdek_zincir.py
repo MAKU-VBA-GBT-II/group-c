@@ -184,6 +184,15 @@ def tam_rapor_dogrula(rapor, banka):
         kosul("onceki_kur" in veri, yol + ".onceki_kur")
         if veri["onceki_kur"] is not None:
             sayisal(veri["onceki_kur"], yol + ".onceki_kur", pozitif=True)
+        kosul("referans_kur" in satir, f"$.islemler[{i}].referans_kur")
+        if veri["onceki_kur"] is None or satir["referans_kur"] is None:
+            kosul("mutlak_kur_degisim_orani" in veri and veri["mutlak_kur_degisim_orani"] is None,
+                  yol + ".mutlak_kur_degisim_orani")
+            alan(veri, "kur_degisim_durumu", str, yol)
+        else:
+            oran = alan(veri, "mutlak_kur_degisim_orani", str, yol)
+            kosul(math.isfinite(float(oran)) and float(oran) >= 0, yol + ".mutlak_kur_degisim_orani")
+            alan(veri, "kur_degisimi_esige_ulasti", bool, yol)
 
 
 def banka_uret(yol, piyasa, ekler=()):
