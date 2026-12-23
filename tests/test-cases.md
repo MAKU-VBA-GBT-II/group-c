@@ -51,3 +51,22 @@ Depo kökünde `python -m unittest discover -s tests` çalıştırılır.
 | ACP74-01 | test_anahtarlar ile yedi sağlayıcı değişkenini tanımla | Temiz ortamda hiçbiri bulunmaz |
 | ACP74-02 | test_alt_surec_anahtarlari_almaz ile örnek ortam ve ayar dosyasından Python başlat | Anahtarlar aktarılmaz, süre ayarı 12 kalır |
 | ACP74-03 | test_sessiz_adaptor ile 0,2 saniye sınırında session/prompt gönder | Süreç kapanır, TimeoutError oluşur ve olay adı, metot, süre kaydedilir |
+
+## Tam rapor denetimi (#79, #82)
+
+`python -m unittest tests.test_cekirdek_zincir tests.test_final_kontrol` komutuyla çalıştırılır.
+
+| ID | Tam denetim girdisi | Beklenen |
+|---|---|---|
+| ACP79-01 | İlk satırdan denetim_gerekcesi çıkarılır | Çıkış 1, zincir hata ile biter ve alan yolu bildirilir |
+| ACP79-02 | İlk satırdan denetim_etiketi çıkarılır | Çıkış 1, zincir hata ile biter ve alan yolu bildirilir |
+| ACP79-03 | hesaplama_denetimi.gecmis_medyan_try çıkarılır | Geçmiş boş olsa bile çıkış 1 ve eksik alan yolu |
+| ACP79-04 | hesaplama_denetimi.onceki_kur çıkarılır | Önceki kur bulunmasa bile çıkış 1 ve eksik alan yolu |
+| ACP79-05 | Önceki işlem sayısı sıfır, medyan ve önceki kur açıkça null | Geçerli raporda onay ve çıkış 0 |
+| ACP79-06 | Üç önceki işlemde medyan null, boş kur nesnesi, yanlış etiket veya boş gerekçe ayrı ayrı denenir | Her birinde doğrulama hatası |
+| ACP79-07 | Denetim gerekçesi veya etiketi ayrı ayrı null yapılır | Zincir her ikisinde de 1/hata ile durur |
+| ACP79-08 | Önceki kur null iken açıklama çıkarılır veya hesaplanmış oran verilir | Eksik açıklama ya da tutarsız oran reddedilir |
+| ACP79-09 | 505 işlem kaydındaki bir geçmiş sayısı bir artırılır | CSV ile uyuşmayan sayı reddedilir |
+| ACP79-10 | Önceki kur yokken eşik sinyali true yapılır | Sinyal reddedilir |
+| ACP79-11 | Medyan ayrı ayrı -1e-500 ve yanlış pozitif 0.00001 yapılır | İkisi de reddedilir |
+| ACP79-12 | Aynı müşterinin eşzamanlı iki işlemi ters kimlik sırasıyla verilir | İki işlemin de geçmiş sayısı sıfırdır |

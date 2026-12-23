@@ -13,7 +13,7 @@ def kontrol(page):
     veri["veri_turu"] = "ornek"
     usd, eur = veri["kurlar"]
     durum = dict(oturum="ornek", olaylar=[], dosyalar={}, mesajlar=[], izin=None, cikis=None, calisiyor=False)
-    panel = page.locator("#piyasa")
+    panel = page.locator("#ajan1")
 
     def goster(baslik, adet):
         page.evaluate("s => guncelle(s)", durum)
@@ -28,7 +28,7 @@ def kontrol(page):
     goster("Yükleniyor", 0)
     durum["dosyalar"]["ajan1-t0.json"] = veri
     goster("Hazır", 2)
-    assert panel.locator("strong").all_text_contents() == ["51,1383 TL", "55,0530 TL"]
+    assert panel.locator(".kur-karti strong").all_text_contents() == ["51,1383 TL", "55,0530 TL"]
     assert panel.inner_text().count("14.12.2026 · 15:30 TSİ") == 2
     for link in panel.locator("a").all():
         assert link.get_attribute("href") == usd["alis_kuru_try"]["kaynak"]
@@ -37,10 +37,7 @@ def kontrol(page):
     for w in (390, 1440):
         page.set_viewport_size({"width": w, "height": 900})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        panel.evaluate("el => el.scrollIntoView({block:'center'})")
-        box = panel.bounding_box()
-        page.screenshot(path=klasor / f"tcmb-{w}.png",
-                        clip=dict(x=0, y=box["y"]-10, width=w, height=box["height"]+20))
+        panel.locator(".kurlar").screenshot(path=klasor / f"tcmb-{w}.png", animations="disabled")
     veri["kurlar"] = [usd]
     goster("Eksik kur", 1)
     assert "55,0530" not in panel.inner_text()
