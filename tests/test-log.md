@@ -205,3 +205,12 @@ Windows üzerinde 111 test geçti. Kanıt: skills/dq-test/SKILL.md becerisini ku
 Canlı koşu yerel çalışma dizininde, izole kurulum ve testler ayrı yerel klonda yapıldı. Main birleşimi sonrası #75 koşusu ile #76 dört kişilik prova açık.
 
 Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python unittest ve Playwright ile ürettim.
+
+## 23 Aralık 2026 · Kurulum sonrası son kontrol
+
+| Tarih | Test | Beklenen | Gerçekleşen | Durum |
+|---|---|---|---|---|
+| 2026-12-23 | İlk kurulum | Node.js indirilsin | Okuma zaman aşımı yaşandı. Tekrar çalıştırınca kuruldu | İlk deneme başarısız, tekrar başarılı |
+| 2026-12-23 | NodeIndirmeTest | Yarım dosya baştan yazılsın ve deneme sınırlı olsun | İki zaman aşımı senaryosu geçti | Geçti |
+| 2026-12-23 | 8b01057 yerel klon | Kurulum ve testler | Codex CLI 0.172.0, ACP initialize, 116 test (21,857 sn), Chromium ve kayıt doğrulaması geçti | Geçti |
+| 2026-12-23 | #76 kura aracı | Kendi rolü çıkmasın | Dokuz dağılımın tamamı doğrulandı. Ekip provası bekliyor | Araç geçti |

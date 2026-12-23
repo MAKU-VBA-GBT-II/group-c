@@ -1,6 +1,6 @@
-﻿# Grup C · 23 Aralık 2026 · Ajan 2 ve PM kontrolü
+# Grup C · 23 Aralık 2026 · Ajan 2 ve PM kontrolü
 
-**Yerel aday** · Uygulama sürümü 4f1cb9c. c699325 yalnız doğrulama araçları ve testleri ekler. Bu kayıt yayımlanmış final sürümünün teslim onayı değildir.
+**Yerel aday** · Canlı koşu 4f1cb9c ile yapıldı. Sonraki c699325 doğrulama araçlarını, 9c6e2f9 kanıtları ve 8b01057 Node.js indirme tekrarını içeriyor. 8b01057 ile ayrı Windows yerel klonunda kurulum, 116 test, Chromium ve canlı kayıt doğrulaması başarılı. Bu son aşamada yeni bir canlı oturum açılmadı. Bu kayıt yayımlanmış final sürümünün teslim onayı değildir.
 
 ## Canlı prova
 
