@@ -2,15 +2,19 @@
 
 ## Rüveyda için 60 saniyelik anlatım
 
-“Ben Ajan 2’de piyasa verisini banka işlemleriyle eşleştiriyorum. Önce kaynağı, üretim zamanını ve canlı verinin güncelliğini kontrol ediyorum. Örneğin bu kayıtta alış kurunun üretim zamanı eksik. Ekrandaki red zarfı Ajan 1’e hangi alanı düzeltmesi gerektiğini gösteriyor.
+“Ajan 2’de Kaggle’daki SAML-D veri setinden seçilen 250 USD ve 250 EUR işlemini inceliyorum. Banka işlemleri sentetik, alış kurları TCMB’nin yayımladığı gerçek değerler. Çekirdek işlem zamanlarını bültene uyarlıyor ve tutarları TL’ye çeviriyor. Önce kaynağı, üretim zamanını ve canlı verinin güncelliğini kontrol ediyorum. Alış kurunun üretim zamanı eksikse Ajan 1’e hangi alanı düzeltmesi gerektiğini bir red zarfıyla iletiyorum.
 
 Geçerli girdide aynı gün ve para birimindeki kurlara bakıyorum. Saat 15.30’da yayımlanan kuru saat 14.00’te yapılan işlemde kullanmıyorum. Böylece karar verirken o anda bilinen bilgilerle sınırlı kalıyorum.
 
-Tutar eşiğini müşterinin önceki işlemlerine göre belirliyorum. Örneğin önceki üç tutar 100, 200 ve 300 bin liraysa medyan 200 bin, eşik 600 bin lira. Tam 600 bin liralık işlem de incelemeye giriyor. Kurda yüzde iki değişim varsa bunu gerekçeye ekliyorum. İşlemin nedenini kesin bildiğimi söylemiyorum. Ajan 3 aynı girdilerle hesabı kontrol edip kararını veriyor.”
+Tutar eşiğini müşterinin önceki işlemlerine göre belirliyorum. Örneğin önceki üç tutar 100, 200 ve 300 bin liraysa medyan 200 bin, eşik 600 bin lira. Tam 600 bin liralık işlem de incelemeye giriyor. İncelemeye giren işlemlerde önceki kura göre en az yüzde iki değişim varsa bunu gerekçeye ekliyorum. İşlemin nedenini kesin bildiğimi söylemiyorum. Ajan 3 aynı girdilerle hesabı kontrol edip kararını veriyor.”
 
 ## Ekranda gösterilecekler
 
-Depo kökünde Windows PowerShell ile çalış. macOS ve Linux’ta ilk komutta `python3`, sonraki komutlarda `.venv/bin/python` kullan.
+Canlı sunumda `python baslat.py` ile paneli aç. [Kaggle SAML-D örneklemini](../../README.md#kaggle-saml-d), TCMB bültenini ve [beş ek işlemli eşik provasını](21-aralik/prova.md) göster. Paneldeki sayıları o anki koşudan oku.
+
+### Ayrı çevrimdışı test ve terminal seçeneği
+
+Aşağıdaki örnek analiz Görev 1 verisini kullanır. Canlı Kaggle analizi için [Ajan 2 işleme yönergesini](../../skills/ajan2-isleme/SKILL.md) izle. Depo kökünde Windows PowerShell ile çalış. macOS ve Linux’ta ilk komutta `python3`, sonraki komutlarda `.venv/bin/python` kullan.
 
 ```powershell
 python baslat.py --sadece-kur
@@ -35,7 +39,7 @@ Her komutu okuyup uygun olana bir defalık izin ver. Terminalin gösterdiği otu
 - **Tam %2 nasıl sınanıyor?** 40,02’den 40,8204’e artış ve 39,2196’ya düşüş eşikte. Ondalık sayılarla mutlak farkı önceki kurun %2’siyle karşılaştırıyoruz.
 - **Kur yoksa?** Önce tutar eşiğini kontrol ediyoruz. Eşik altındaki döviz işleminde referans kur yoksa yetersiz veri diyoruz.
 - **Bayat veri ve bozuk CSV aynı mı?** Canlı girdide varsayılan yaş sınırı yedi gün. Geçersiz piyasa girdisi kod 2 ile geri döner. Yerel CSV veya yazma hatası kod 1 üretir.
-- **Neden bazen iki, bazen 500 işlem var?** Canlı demo bültenle uyumlu iki sentetik işlem kullanıyor. Tam CSV provası ayrı bir veri kümesiyle kapsamı sınar.
+- **İki kurdan nasıl 500 işlem çıkıyor?** Her kur kendi dövizindeki 250 ödemeye uygulanır. İki kurla 500, tek kurla 250 işlem oluşur. İki kur varken beş ek satır girersek toplam 505 olur.
 - **Sonsuz döngüyü kim engelliyor?** Çekirdek iki geri gönderme hakkı tanır. Üçüncü redde tur 2’de durur.
 - **Üç araç da canlı çalıştı mı?** Üç profil var. Karşılaştırma için Codex ve Vibe kayıtlarını gösterebiliriz.
 

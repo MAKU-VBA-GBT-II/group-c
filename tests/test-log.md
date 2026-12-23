@@ -1,3 +1,20 @@
+## 21 Aralık 2026 · Ajan 2 paneli · #81
+
+Windows üzerinde 98 test geçti. Chromium ile kayıtlı analizler, aynı koşuların Ajan 3 raporlarıyla karşılaştırıldı. Tüm sayfalardaki işlem kimlikleri analiz sırasıyla eşleşti. Her iki raporda da eksik veya fazla kimlik yoktu.
+
+| İşlem | Uyumlu | İnceleme gerekli | Yetersiz veri |
+| ---: | ---: | ---: | ---: |
+| 500 | 433 | 67 | 0 |
+| 505 | 437 | 68 | 0 |
+
+[1440 piksel](../docs/ajan2/ajan2-1440.png) ve [390 piksel](../docs/ajan2/ajan2-390.png) ekranlarda yatay taşma görülmedi. Arama, döviz ve karar filtrelerinin birlikte kullanımı, açılır gerekçe, boş sonuç, hatalı veri ve tur değişimi sınandı. Görüntüler kayıtlı ön kontrolden üretildi. #75 için ayrıca canlı ACP oturumu gerekiyor.
+
+Tarayıcı testi için paneli başlatın. Projenin Playwright ve Chromium kurulumunu kullanarak aşağıdaki komutu kendi adresiniz ve aynı koşuya ait dosyalarla çalıştırın. Test ayrı tarayıcı sekmesinde kayıtlı veri kullanır ve yeni ACP oturumu başlatmaz.
+
+    python tests/ajan2_panel_kontrol.py http://127.0.0.1:8766/ <analiz.json> <rapor.json> --ekran docs/ajan2
+
+Kanıt: skills/ajan2-teslim/SKILL.md becerisini kullanarak Python ve Playwright ile ürettim.
+
 ## 21 Aralık 2026 · PR #77 ve #78 birlikte
 
 Windows üzerinde 98 test geçti. Varsayılan çevrimdışı zincirde 500 SAML-D işlemi, değişen eşikler ve ek USD satırıyla 501 işlem denetlendi. Chromium’da inceleme filtresi, ikinci sayfa ve 390 / 1440 piksel ekran genişlikleri doğrulandı.
@@ -113,3 +130,24 @@ Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python ve Git ile ürettim
 | 2026-12-21 | #71 SAML-D | 250 USD ve 250 EUR işlemi, iki karar türü ve tam denetim | Sabit EUR 40 ve USD 35,1234 kurlarıyla 161 müşteri, 456 uyumlu ve 44 inceleme gerektiren işlem. Ajan 3 tümünü doğruladı. | Başarılı |
 | 2026-12-21 | #71 Kuruş | 100 × 55,053 ve 1 × 1,005 kuruşa yuvarlanır | CSV biçiminde 5505.30 ve 1.01 | Başarılı |
 | 2026-12-21 | #71 ACP | Geçici proje kopyasıyla zincir çalışır | İlk çalıştırmada üç testte örneklem dosyası eksikti. Test kurulumuna eklendikten sonra 91 test geçti. | Başarılı |
+
+## 23 Aralık 2026 · #81 ve #72 birleşik panel kontrolü
+
+#77 (f81e1bb, #84 dahil) ve #83 (2d1ddc5) birleşimi 8d2b263. Windows, Python 3.13, Playwright Chromium. 21 Aralık kayıtlı TCMB alış kurları USD 51,3481 ve EUR 54,9010. #75 ve #76 ayrıca bekliyor.
+
+| Senaryo | Uyumlu | İnceleme | Yetersiz veri |
+|---|---:|---:|---:|
+| 500 işlem | 433 | 67 | 0 |
+| 505 işlem | 437 | 68 | 0 |
+| Yalnız tutar eşiği 300.000 TL | 376 | 124 | 0 |
+| Yalnız medyan çarpanı 2 | 415 | 85 | 0 |
+| Yalnız kur değişimi %1 | 433 | 67 | 0 |
+
+Tek günlük girdide önceki bülten yoktur. Son satır kur değişiminin sınır değer davranışını kanıtlamaz.
+
+- python -m unittest discover -s tests ile 98 test geçti. Windows sandbox içinde durdurma testi alt süreci kapatamadı. Tam koşu sandbox dışında geçti.
+- python tests/tcmb_tarayici.py geçti. `python -m tests.pm_panel <ajan1.json>` güncel iki kurlu bir dosyayla analiz ve denetimi çalıştırıp tarayıcıya test verisi aktarır. Farklı bültenlerde sonuçlar değişebilir.
+- Kart sayıları, grafik toplamı, tüm sayfalarda kimlik ve TL tutarları, arama, döviz ve karar filtreleri, gerekçe, tur değişimi ve Ajan 3 kimlik eşleşmesi geçti. 390 ve 1440 pikselde yatay taşma yoktu.
+- data/ajan2-bozuk-girdi.json için çıkış kodu 2. Ajan 1’e dönen eksik alan `$.kurlar[0].alis_kuru_try.uretim_zamani`.
+
+Kanıt: skills/ajan2-teslim/SKILL.md becerisini kullanarak Python ve Playwright ile ürettim.

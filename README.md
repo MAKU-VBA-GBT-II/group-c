@@ -29,7 +29,9 @@ Python 3.10 veya üzeriyle depo kökünde `python baslat.py` çalıştır. Başl
 
 Depoyu klonla veya ZIP’i aç, ardından bu komutu depo kökünden çalıştır. Başlatıcı x64 ve ARM64 sistemlerde seçilen ACP aracını hazırlar. Codex ve Claude için Node.js ve ilgili paketler proje içindeki `.venv/acp/` dizinine kurulur. Vibe sistemde bulunamazsa ayrı bir Python ortamına kurulur. İlk Codex kullanımında tarayıcıda kendi hesabınla giriş yap. `--sadece-kur` varsayılan Codex aracını da kurar ve hesap girişi istemeden çıkar. [Anahtarsız örnek yapılandırma](config.example.json)
 
-![Canlı işlem denetimi paneli](docs/web-demo.png)
+![Kur kartları ve işlem analizi](docs/web-demo.png)
+
+[390 piksel mobil görünüm](docs/ajan2/panel-390.png) · Görseller 21 Aralık 2026 tarihli kayıtlı kur verileriyle yapılan panel testinden alınmıştır. İnceleme kararı, işlemin ayrıca değerlendirilmesi gerektiğini gösterir.
 
 Panel hesap girişi istemeden açılır. Araç kurulumu koşu başlatıldığında yapılır. Görevi ve eşikleri düzenleyebilir, her satıra döviz kodu ve TL tutarı yazarak en çok 20 sentetik işlem ekleyebilirsin (örneğin USD 650000.50). Gerçek müşteri verisi girme. İki kurla 500 SAML-D işlemi üretilir. Ek tutarlar zaten TL cinsindedir. Her döviz için ayrı bir sentetik müşteri kullanılır. Aynı dövizden en az dört satır ekleyerek medyan eşiğini sınayabilirsin. Sonuçlarda **İnceleme** filtresi yalnızca takip gerektiren satırları gösterir. Her sayfada beş işlem yer alır. **Durdur** çalışan zinciri ve alt süreçlerini sonlandırır.
 
