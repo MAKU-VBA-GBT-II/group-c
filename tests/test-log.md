@@ -246,3 +246,18 @@ Kanıt: skills/ajan2-teslim/SKILL.md becerisini kullanarak Python ve Playwright 
 | 2026-12-23 | Ayrı 500 işlem denemesi | Zincir onayı | Ajan 2 sonuçları 433/67, Ajan 3 izin süresi doldu | Tamamlanmadı |
 
 [İnceleme kanıtları](../reports/duyuru-14-ajan2/23-aralik/inceleme.md)
+## 23 Aralık 2026 — #81 ve #86 birleşim kontrolü
+
+#86, 8403a21 ile #85 dalına katıldı. Windows ve Python 3.13 ile kısıtlı ortamda iki kez görülen test_durdur hatası için her koşuya ayrı Windows Job eklendi. Grup oluşturulamıyorsa taskkill /T kullanılmaya devam ediyor. Yeni test, alt sürecin çıkışını ve aynı panelde ikinci koşuyu doğruluyor.
+
+| Kontrol | Sonuç |
+| --- | --- |
+| python -m unittest discover -s tests | Kısıtlı Windows ortamında 117/117 |
+| tests/canli_panel_kontrol.py | Eksik rapor ve indirme bağlantısı gizlendi. Tam rapor yeniden açıldı. |
+| python -m tests.pm_panel runs/20261223T105327944926Z-0f3d4cf6/ajan1-t0.json | Chromium, 390 ve 1440 px. Uyumlu / inceleme sayıları 500 işlemde 433 / 67, 505 işlemde 437 / 68. |
+| Eşikler ayrı ayrı değiştirildi | 300.000 TL için 376 / 124, medyan çarpanı 2 için 415 / 85, kur değişimi %1 için 433 / 67 |
+| Ajan 2 doğrulama ve analiz | Çıkışlar 0 ve 0. Yeniden üretilen JSON [kayıtlı analizle](../runs/20261223T105327944926Z-0f3d4cf6/ajan2-t0.json) aynı. CSV ile 505 benzersiz kimlik eşleşti. Tutar ve kur kaynakları ile zamanları dolu. |
+| Bozuk girdi | Çıkış 2. Eksik $.kurlar[0].alis_kuru_try.uretim_zamani için [gerekçeli red](../reports/duyuru-14-ajan2/23-aralik/red.json) doğrulandı. |
+| python -m tests.teslim_kontrol runs/20261223T105327944926Z-0f3d4cf6 | Kayıtlı oturumun dosya özetleri, kararları ve tam denetimi doğrulandı. |
+
+Bu sonuçlar 23 Aralık kaydının tekrar kontrolüdür. #75 için birleşim sonrası temiz main klonu ve yeni canlı ACP oturumu, #76 için dört kişinin katılımı gerekiyor.

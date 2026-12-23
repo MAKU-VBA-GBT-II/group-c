@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -77,3 +78,30 @@ class SenaryoTest(unittest.TestCase):
             self.assertIn("--gorev=Özel görev", demo.surec.args)
             demo.durdur()
             self.assertNotEqual(demo.surec.wait(timeout=5), 0)
+
+    @unittest.skipUnless(os.name == "nt", "Windows süreç grubu")
+    def test_windows_alt_sureci_durdur_ve_yeniden_baslat(self):
+        def bekle(kosul):
+            son = time.monotonic() + 5
+            while not kosul() and time.monotonic() < son:
+                time.sleep(0.02)
+            self.assertTrue(kosul())
+
+        with tempfile.TemporaryDirectory() as dizin:
+            kok = Path(dizin)
+            (kok / "src").mkdir()
+            (kok / "src/cekirdek.py").write_text(
+                "import subprocess, sys\n"
+                "subprocess.run([sys.executable, '-u', '-c', "
+                "\"import time; print('hazir'); time.sleep(12)\"])\n", encoding="utf8")
+            demo = Demo(kok, sys.executable, os.environ.copy())
+            for tur in (1, 2):
+                demo.baslat("vibe", False)
+                try:
+                    bekle(lambda: "hazir" in demo.mesajlar)
+                finally:
+                    demo.durdur()
+                # Alt süreç stdout'u açık tuttuğu sürece okuyucu bitmez.
+                bekle(lambda: demo.sayac["iptal"] == tur)
+                self.assertIsNone(demo.grup)
+                self.assertNotEqual(demo.cikis, 0)

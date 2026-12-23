@@ -19,6 +19,29 @@ from .kayit_gizlilik import guvenli_ortam, kayit_verisini_temizle
 from .senaryo import senaryo
 
 
+def windows_is_grubu(surec):
+    """Çekirdeği ve sonradan açacağı süreçleri tek Windows Job içinde tut."""
+    import ctypes
+    from ctypes.wintypes import BOOL, DWORD, HANDLE
+
+    api = ctypes.WinDLL("kernel32", use_last_error=True)
+    api.CreateJobObjectW.argtypes = (ctypes.c_void_p, ctypes.c_wchar_p)
+    api.CreateJobObjectW.restype = HANDLE
+    api.AssignProcessToJobObject.argtypes = (HANDLE, HANDLE)
+    api.AssignProcessToJobObject.restype = BOOL
+    api.TerminateJobObject.argtypes = (HANDLE, DWORD)
+    api.TerminateJobObject.restype = BOOL
+    api.CloseHandle.argtypes = (HANDLE,)
+    grup = api.CreateJobObjectW(None, None)
+    if not grup:
+        return None
+    # Popen süreç tutamacının sahibidir. Yalnızca grup tutamacını kapatırız.
+    if not api.AssignProcessToJobObject(grup, int(surec._handle)):
+        api.CloseHandle(grup)
+        return None
+    return api, grup
+
+
 GOREV = "TCMB USD ve EUR alış kurlarını sentetik banka işlemleriyle analiz edip denetle"
 ARACLAR = {"codex", "vibe", "claude"}
 CIKTI = re.compile(r"(?:ajan[1-3]|rapor)-t[0-2]\.json|oturum\.jsonl")
@@ -29,6 +52,7 @@ class Demo:
         self.kok, self.python, self.ortam = kok, python, ortam
         self.kilit = Lock()
         self.surec = None
+        self.grup = None
         self.oturum = None
         self.cikis = None
         self.mesajlar = []
@@ -64,6 +88,7 @@ class Demo:
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                 encoding="utf-8", errors="replace",
             )
+            self.grup = windows_is_grubu(surec) if os.name == "nt" else None
             self.baslangic, self.bitis = monotonic(), None
             self.iptal = False
             self.sayac["toplam"] += 1
@@ -78,10 +103,12 @@ class Demo:
             if not self.surec or self.surec.poll() is not None:
                 return
             if os.name == "nt":
-                sonuc = subprocess.run(["taskkill", "/PID", str(self.surec.pid), "/T", "/F"],
-                                       capture_output=True, timeout=10)
-                if sonuc.returncode and self.surec.poll() is None:
-                    raise ValueError("Zincir durdurulamadı.")
+                if not self.grup or not self.grup[0].TerminateJobObject(self.grup[1], 1):
+                    sonuc = subprocess.run(["taskkill", "/PID", str(self.surec.pid), "/T", "/F"],
+                                           capture_output=True, timeout=10)
+                    if sonuc.returncode and self.surec.poll() is None:
+                        raise ValueError("Zincir durdurulamadı.")
+                self.surec.wait(timeout=5)
             else:
                 os.killpg(self.surec.pid, signal.SIGTERM)
                 try:
@@ -104,6 +131,9 @@ class Demo:
         sonuc = surec.wait()
         with self.kilit:
             surec.stdin.close()
+            if self.grup:
+                self.grup[0].CloseHandle(self.grup[1])
+                self.grup = None
             self.cikis = sonuc
             self.bitis = monotonic()
             olaylar = self.olaylar()
