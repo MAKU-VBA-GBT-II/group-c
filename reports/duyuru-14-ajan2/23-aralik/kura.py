@@ -1,4 +1,4 @@
-﻿"""Dört üyeli ekip provasında kendi rolünü çekmeden kura oluşturur."""
+"""Dört üyeli ekip provasında kendi rolünü çekmeden kura oluşturur."""
 from itertools import permutations
 from secrets import choice
 
