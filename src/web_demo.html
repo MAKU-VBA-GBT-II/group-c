@@ -324,7 +324,7 @@ function guncelle(s) {
       dosya(el("ajan1"), piyasa.veri, "Ajan 1");
       kurKartlari(el("ajan1"), piyasa);
     } else el("ajan1").replaceChildren();
-    denetimGoster(s, aktif, analiz, son);
+    denetimGoster(s, aktif, analiz, analizHatasi ? null : son);
     const olayAdi = {ajan_basladi:"çalışmaya başladı", ara_dosya:"çıktı üretti", red_zarfi:"analizi geri gönderdi", zincir_bitti:"koşuyu tamamladı"};
     el("olaylar").replaceChildren(...s.olaylar.map(o => {
       const li = document.createElement("li");

@@ -178,3 +178,13 @@ Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python unittest, Playwrigh
 ### 22 Aralık 2026 — Windows yerel aday kontrolü
 
 110 birim testi ve Chromium panel kontrolü geçti. İlk Codex giriş akışı taklit edilmiş alt süreçle sınandı. İki kayıtlı Codex raporunun her birinde 505 işlem CSV ile eşleşti. Son canlı deneme 20261222T203521591222Z-7b4bd759 Ajan 2 izin zaman aşımıyla durdu. Bu kontrol temiz klon, ikinci sağlayıcı veya üç işletim sistemi CI kanıtı değildir.
+
+## 23 Aralık 2026 · #74 yerel simülasyon
+
+| Tarih | ID | Beklenen | Gerçekleşen | Durum | Not |
+|---|---|---|---|---|---|
+| 2026-12-23 | ACP74-01 | Yedi değişken temizlenir | Yedisi de çıkarıldı | Başarılı | Örnek değerler |
+| 2026-12-23 | ACP74-02 | Alt süreç anahtar almaz | Ortam ve dosya filtrelendi, süre 12 kaldı | Başarılı | Gerçek Python alt süreci |
+| 2026-12-23 | ACP74-03 | Adaptör kapanır ve olay yazılır | acp_zaman_asimi, session/prompt, 0,2 saniye doğrulandı | Başarılı | Sessiz adaptör |
+
+Windows üzerinde 111 test geçti. Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python unittest ile ürettim.

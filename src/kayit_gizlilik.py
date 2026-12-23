@@ -5,7 +5,10 @@ import re
 
 
 def guvenli_ortam(ortam):
-    sonlar = ("API_KEY", "APIKEY", "AUTH_TOKEN", "ACCESS_TOKEN", "API_TOKEN")
+    sonlar = (
+        "API_KEY", "APIKEY", "AUTH_TOKEN", "ACCESS_TOKEN", "API_TOKEN",
+        "ADMIN_KEY", "SECRET_ACCESS_KEY", "SESSION_TOKEN", "BEARER_TOKEN",
+    )
     return {k: v for k, v in ortam.items() if not k.upper().endswith(sonlar)}
 
 

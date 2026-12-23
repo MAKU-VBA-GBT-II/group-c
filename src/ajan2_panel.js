@@ -36,10 +36,14 @@ function ajan2Goster(kok, veri, durum, aktif) {
   };
   const tumu = veri.islemler;
   if (!Array.isArray(tumu) || tumu.some(i => !i || !Object.hasOwn(sonuc, i.analiz_sonucu)
-      || !Number.isFinite(i.tutar_try?.deger) || !i.islem_id || !i.doviz_cinsi)) {
+      || !Number.isFinite(i.tutar_try?.deger) || typeof i.islem_id !== "string"
+      || !i.islem_id.trim() || typeof i.doviz_cinsi !== "string" || !i.doviz_cinsi.trim())) {
     return mesaj("Analiz verisi eksik veya geçersiz. JSON çıktısını kontrol edin.", true);
   }
-  if (!tumu.length) return mesaj("Bu turda gösterilecek işlem yok.");
+  if (!tumu.length) return mesaj("Bu turda gösterilecek işlem yok.", true);
+  if (new Set(tumu.map(i => i.islem_id.trim())).size !== tumu.length) {
+    return mesaj("Tekrarlanan işlem kimliği bulundu. Ajan 2 çıktısını kontrol edin.", true);
+  }
   const kartlar = ekle(kok, "div", "", "a2-kartlar");
   const grafik = ekle(kok, "div", "", "a2-grafik");
   grafik.setAttribute("role", "img");
