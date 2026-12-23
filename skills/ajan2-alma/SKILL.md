@@ -21,8 +21,14 @@ Ajan 1 verisini ortak sözleşmeye göre kabul et veya geri gönder.
 
 ## Çalıştırma
 
-Depo kökünde Python 3 ile çalıştır. `$oturum` değişkeni Çekirdeğin oluşturduğu oturum dizinidir.
+Canlı ACP koşusunda Çekirdeğin verdiği komutu kullan. Aşağıdaki bağımsız kontrolü depo kökünde çalıştır. `$oturum` için Çekirdeğin gösterdiği dizini kullan. Son Ajan 2 çağrısının girdisini oturum kaydından al. Geri gönderme sonrasında Ajan 1 ve Ajan 2 tur numaraları farklı olabilir.
 
 ```powershell
-python src/ajan2_analiz.py dogrula --canli-zorunlu --piyasa "$oturum/ajan1.json" --cikti "$oturum/ajan2-dogrulama.json"
+$oturum = Read-Host "Oturum dizini (runs/... biçiminde)"
+$kayitlar = Get-Content -Encoding UTF8 "$oturum/oturum.jsonl" | ForEach-Object { $_ | ConvertFrom-Json }
+$adim = $kayitlar | Where-Object { $_.olay -eq "ajan_basladi" -and $_.ajan -eq "ajan2" } | Select-Object -Last 1
+if (!$adim) { throw "Bu oturumda Ajan 2 henüz başlamadı." }
+$prova = New-Item -ItemType Directory -Path ("runs/prova-" + [guid]::NewGuid())
+python src/ajan2_analiz.py dogrula --canli-zorunlu --piyasa $adim.girdi --cikti "$prova/dogrulama.json"
+$LASTEXITCODE
 ```

@@ -1,3 +1,36 @@
+## 21 Aralık 2026 · Ajan 2 paneli · #81
+
+Windows üzerinde 98 test geçti. Chromium ile kayıtlı analizler, aynı koşuların Ajan 3 raporlarıyla karşılaştırıldı. Tüm sayfalardaki işlem kimlikleri analiz sırasıyla eşleşti. Her iki raporda da eksik veya fazla kimlik yoktu.
+
+| İşlem | Uyumlu | İnceleme gerekli | Yetersiz veri |
+| ---: | ---: | ---: | ---: |
+| 500 | 433 | 67 | 0 |
+| 505 | 437 | 68 | 0 |
+
+[1440 piksel](../docs/ajan2/ajan2-1440.png) ve [390 piksel](../docs/ajan2/ajan2-390.png) ekranlarda yatay taşma görülmedi. Arama, döviz ve karar filtrelerinin birlikte kullanımı, açılır gerekçe, boş sonuç, hatalı veri ve tur değişimi sınandı. Görüntüler kayıtlı ön kontrolden üretildi. #75 için ayrıca canlı ACP oturumu gerekiyor.
+
+Tarayıcı testi için paneli başlatın. Projenin Playwright ve Chromium kurulumunu kullanarak aşağıdaki komutu kendi adresiniz ve aynı koşuya ait dosyalarla çalıştırın. Test ayrı tarayıcı sekmesinde kayıtlı veri kullanır ve yeni ACP oturumu başlatmaz.
+
+    python tests/ajan2_panel_kontrol.py http://127.0.0.1:8766/ <analiz.json> <rapor.json> --ekran docs/ajan2
+
+Kanıt: skills/ajan2-teslim/SKILL.md becerisini kullanarak Python ve Playwright ile ürettim.
+
+## 21 Aralık 2026 · PR #77 ve #78 birlikte
+
+Windows üzerinde 98 test geçti. Varsayılan çevrimdışı zincirde 500 SAML-D işlemi, değişen eşikler ve ek USD satırıyla 501 işlem denetlendi. Chromium’da inceleme filtresi, ikinci sayfa ve 390 / 1440 piksel ekran genişlikleri doğrulandı.
+
+[TCMB ile bağımsız kontrol](../reports/duyuru-14-ajan2/21-aralik/kontrol.json) · 21 Aralık bülteni Ajan 1 betiğiyle alındı. Ajan 2, 500 benzersiz kimliği ve 500 referans kuru eşleştirdi. 433 işlem piyasayla uyumlu, 67 işlem inceleme gerektiriyor. Ajan 3 tam CSV ve hesaplama denetimini onayladı. Tek bültenden önceki kur değişimi hesaplanamaz. Üretim zamanı çıkarılan kopya kod 2 ile reddedildi. Bu doğrudan Python koşusu, #75 için gerekli birleşim sonrası canlı ACP kaydından ayrıdır.
+
+Kanıt: skills/ajan2-teslim/SKILL.md becerisini kullanarak Python ve Playwright ile ürettim.
+
+## 21 Aralık 2026 · Ajan 2 · #71–#74
+
+Windows, Python 3.13.7. İlk sürümde (5431b0a) 96 test geçti. Çevrimdışı ACP testinde iki kurdan 12 işlem ve iki farklı analiz sonucu üretildi. Ek USD işlemi ve değiştirilmiş üç eşikle 13 satırın tamamı Ajan 3 denetiminden geçti. Ayrıca kuruş yuvarlaması, girişsiz panel açılışı, durdurma, anahtar temizliği ve sessiz adaptörün zaman aşımı sınandı.
+
+Bu koşu sahte ACP adaptörü kullanır. #75 için birleşim sonrası temiz klonda gerçek Web GUI oturumu gereklidir.
+
+Kanıt: skills/ajan2-teslim/SKILL.md becerisini kullanarak Python unittest ile ürettim.
+
 # 15 Aralık 2026 — Ajan 3 final provası
 
 Windows 11 (26100), Python 3.13.7. Temiz `main` klonunda (`2dc7486`) başlatıcı ve matris yok. README kurulum adımları için ayrıca [#56](https://github.com/MAKU-VBA-GBT-II/group-c/pull/56) temiz klonu kullanıldı.
@@ -97,3 +130,156 @@ Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python ve Git ile ürettim
 | 2026-12-21 | #71 SAML-D | 250 USD ve 250 EUR işlemi, iki karar türü ve tam denetim | Sabit EUR 40 ve USD 35,1234 kurlarıyla 161 müşteri, 456 uyumlu ve 44 inceleme gerektiren işlem. Ajan 3 tümünü doğruladı. | Başarılı |
 | 2026-12-21 | #71 Kuruş | 100 × 55,053 ve 1 × 1,005 kuruşa yuvarlanır | CSV biçiminde 5505.30 ve 1.01 | Başarılı |
 | 2026-12-21 | #71 ACP | Geçici proje kopyasıyla zincir çalışır | İlk çalıştırmada üç testte örneklem dosyası eksikti. Test kurulumuna eklendikten sonra 91 test geçti. | Başarılı |
+
+## 22 Aralık 2026 · Duyuru 14 canlı panel adayı
+
+Windows üzerinde yerel entegrasyon dalında Web GUI ile Codex ACP çalıştırıldı. Her komut tarayıcıdaki tek kullanımlık izin ekranından onaylandı. İki koşuda da 21 Aralık TCMB bülteni, 500 SAML-D işlemi ve aynı müşterinin beş ek işlemi kullanıldı. Tutar eşiği 500.000 TL, medyan çarpanı 3 ve kur değişim eşiği %2 idi. Önceki kur bulunmadığından yüzde değişim ölçülemedi.
+
+| Deneme | Sonuç |
+|---|---|
+| [Normal oturum](../runs/20261222T115708672728Z-ab485538/oturum.jsonl) ve [rapor](../runs/20261222T115708672728Z-ab485538/rapor-t0.json) | Tur 0 onay. 437 uyumlu, 68 inceleme. |
+| [Kontrollü oturum](../runs/20261222T120328853737Z-538c07ea/oturum.jsonl) ve [rapor](../runs/20261222T120328853737Z-538c07ea/rapor-t1.json) | Ajan 3 ilk işlemin analiz sonucunu reddetti. Ajan 2 yeniden çalıştı. Tur 1 onay. JSON ve JSONL indirmeleri kaynaklarıyla eşleşti. |
+| Hesaplama kanıtı | Her iki oturumda `tam_hesaplama_denetimi=true`. Her raporda 505 benzersiz işlem, 505 hesaplama denetimi ve boş sınırlamalar listesi. Ara dosyaların araç kimlikleri ve SHA-256 özetleri doğrulandı. |
+| Mistral Vibe | Yerel hesap anahtarı bulunmadığından session/new aşamasında durdu. Bu sürüm için ikinci araç başarısı sayılmadı. |
+| Windows kurulumu | Aday ZIP boş klasöre açıldı. `python baslat.py --sadece-kur` başarılı. 98 test geçti. Panel açıldı ve Durdur işlemi kontrol edildi. |
+| Tarayıcı | `tests/canli_panel_kontrol.py` ile gerçek koşunun dosyaları, 390 ve 1440 piksel ekranlar, eksik denetim, yeni tur temizliği, eşik karşılaştırması ve rapor indirme doğrulandı. TCMB tarayıcı testi geçti. |
+
+Bu denemeler birleşim öncesidir. #75 için birleşim sonrası temiz klon, canlı çalıştırma, güncel CI ve final sürümü gerekiyor. #76 için dört kişilik prova bekleniyor.
+
+Kanıt: skills/ajan2-teslim/SKILL.md becerisini kullanarak Codex ACP, Python ve Playwright ile ürettim.
+
+## 22 Aralık · Yönetim merkezi
+
+| Tarih | Test | Beklenen | Gözlenen | Durum |
+|---|---|---|---|---|
+| 2026-12-22 | Windows, Python 3.13.7 | İzole kurulum ve birim testleri | `python baslat.py --sadece-kur` tamamlandı. 106 test geçti. | Başarılı |
+| 2026-12-22 | Web ve mobil panel | Yatay taşma olmadan veri, filtre ve rapor | Chromium'da 390, 768, 1024, 1280, 1440 px. Kimlik ve beceri filtresi, EK-4 ve EK-5 eşikleri, JSON indirme, eksik raporu gizleme ve tur temizliği geçti. | Başarılı |
+| 2026-12-22 | Gerçek normal ACP | Üç ajan, 505 işlem | Önceki iki deneme zaman aşımında durdu. İzin beklemesini ayıran düzeltmeden sonra Codex tur 0 onayı ve 9 beceri izi doğrulandı. | Tekrarda başarılı |
+| 2026-12-22 | Kontrollü geri gönderme | Hatalı sınıfın reddi | Ajan 3 ilk kararı reddetti, Ajan 2 düzeltti. Tur 1'de 505 satır onaylandı. | Başarılı |
+| 2026-12-22 | Claude Code ve Vibe | İkinci sağlayıcıda uçtan uca onay | Yerel kimlik doğrulaması eksik. [Ayrıntılar](../docs/coklu-arac-testi.md) | Başarısız |
+| 2026-12-22 | Üç işletim sistemi CI | Aynı commit'te üç başarılı iş | Yerel aday için GitHub Actions sonucu yok. | Doğrulanmadı |
+
+### Başka ekip üyesinin temiz klasör provası
+
+Durum **bekliyor**. Çekirdek geliştiricisi dışındaki kişi bu tabloyu gerçek koşu sonunda doldurur.
+
+| Tarih ve katılımcı | İşletim sistemi ve Python | Commit veya etiket | Kurulum ve test sonucu | ACP aracı | Oturum ve rapor yolu | Red ve son karar | Sorunlar |
+|---|---|---|---|---|---|---|---|
+| — | — | — | — | — | — | — | — |
+
+#75 için birleşimden sonra yeni bir temiz klon ve canlı kayıt gerekir. #76 için dört kişinin katılımı ayrıca doğrulanmalıdır.
+
+Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python unittest, Playwright ve Codex ACP ile ürettim.
+
+### İzin zaman aşımı düzeltmesi
+
+22 Aralık 2026 Windows tekrarında mevcut izole ortam kullanıldı. 107 test 21,534 saniyede geçti. Tarayıcı kontrolü başarılı oldu. İzin süresi dolunca `cancelled` yanıtı verildiği, komutun onaylanmadığı ve `izin_zaman_asimi` olayı yazıldığı birim testiyle doğrulandı. Test süreci için 75, panel kontrolü için 35 saniye sınırı uygulandı. Bu tekrar yeni bir sağlayıcı koşusu değildir.
+
+### 22 Aralık 2026 — Windows yerel aday kontrolü
+
+110 birim testi ve Chromium panel kontrolü geçti. İlk Codex giriş akışı taklit edilmiş alt süreçle sınandı. İki kayıtlı Codex raporunun her birinde 505 işlem CSV ile eşleşti. Son canlı deneme 20261222T203521591222Z-7b4bd759 Ajan 2 izin zaman aşımıyla durdu. Bu kontrol temiz klon, ikinci sağlayıcı veya üç işletim sistemi CI kanıtı değildir.
+
+## 23 Aralık 2026 · #74 yerel simülasyon
+
+| Tarih | ID | Beklenen | Gerçekleşen | Durum | Not |
+|---|---|---|---|---|---|
+| 2026-12-23 | ACP74-01 | Yedi değişken temizlenir | Yedisi de çıkarıldı | Başarılı | Örnek değerler |
+| 2026-12-23 | ACP74-02 | Alt süreç anahtar almaz | Ortam ve dosya filtrelendi, süre 12 kaldı | Başarılı | Gerçek Python alt süreci |
+| 2026-12-23 | ACP74-03 | Adaptör kapanır ve olay yazılır | acp_zaman_asimi, session/prompt, 0,2 saniye doğrulandı | Başarılı | Sessiz adaptör |
+
+Windows üzerinde 111 test geçti. Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python unittest ile ürettim.
+
+## 23 Aralık 2026 · Duyuru 14 yerel aday
+
+[PM raporu, canlı oturum ve çıktı bağlantıları](../reports/duyuru-14-ajan2/23-aralik/teslim.md)
+
+| Tarih | Test | Beklenen | Gerçekleşen | Durum |
+|---|---|---|---|---|
+| 2026-12-23 | #81 Ajan 2 | Boş, sayısal ve tekrarlı kimlik tabloda sayılmasın | Uyarı gösterildi, rapor gizlendi, geçerli kimlikte geri geldi | Geçti |
+| 2026-12-23 | #81 panel | JSON ve tüm sayfalarda kimlik, TL tutarı ve sayılar eşleşsin | Kayıtlı girdide 500 satırda 433/67, 505 satırda 437/68 uyumlu/inceleme. Yetersiz veri 0 | Geçti |
+| 2026-12-23 | #81 tek tek eşikler | 500 işlemde değişiklikler iki ajana ulaşsın | 300.000 TL ile 376/124, 2× ile 415/85, %1 ile 433/67. Tek bültenle kur değişimi hesaplanamadı | Geçti |
+| 2026-12-23 | #75 yerel Web GUI | Gerçek ACP ve 505 tam denetim | 4f1cb9c ile 9 beceri, 3 tek seferlik onay, 505/505 yeniden hesaplama. Tur 0 onay, sınırlamalar boş. JSONL ve rapor indirildi | Geçti |
+| 2026-12-23 | PM kanıt kontrolü | Dosya değişikliği ve kapalı denetim reddedilsin | İki olumsuz test ve tam rapor testi geçti. Yeni canlı kayıtta da karar ve dosya doğrulandı | Geçti |
+| 2026-12-23 | Windows yerel klon | Testlerin tamamı geçsin | 4f1cb9c üzerinde 111 test, ek testler ile c699325 üzerinde 114 test geçti | Geçti |
+
+Canlı koşu yerel çalışma dizininde, izole kurulum ve testler ayrı yerel klonda yapıldı. Main birleşimi sonrası #75 koşusu ile #76 dört kişilik prova açık.
+
+Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python unittest ve Playwright ile ürettim.
+
+## 23 Aralık 2026 · Kurulum sonrası son kontrol
+
+| Tarih | Test | Beklenen | Gerçekleşen | Durum |
+|---|---|---|---|---|
+| 2026-12-23 | İlk kurulum | Node.js indirilsin | Okuma zaman aşımı yaşandı. Tekrar çalıştırınca kuruldu | İlk deneme başarısız, tekrar başarılı |
+| 2026-12-23 | NodeIndirmeTest | Yarım dosya baştan yazılsın ve deneme sınırlı olsun | İki zaman aşımı senaryosu geçti | Geçti |
+| 2026-12-23 | 8b01057 yerel klon | Kurulum ve testler | Codex CLI 0.172.0, ACP initialize, 116 test (21,857 sn), Chromium ve kayıt doğrulaması geçti | Geçti |
+| 2026-12-23 | #76 kura aracı | Kendi rolü çıkmasın | Dokuz dağılımın tamamı doğrulandı. Ekip provası bekliyor | Araç geçti |
+
+## 23 Aralık 2026 · #81 ve #72 birleşik panel kontrolü
+
+#77 (f81e1bb, #84 dahil) ve #83 (2d1ddc5) birleşimi 8d2b263. Windows, Python 3.13, Playwright Chromium. 21 Aralık kayıtlı TCMB alış kurları USD 51,3481 ve EUR 54,9010. #75 ve #76 ayrıca bekliyor.
+
+| Senaryo | Uyumlu | İnceleme | Yetersiz veri |
+|---|---:|---:|---:|
+| 500 işlem | 433 | 67 | 0 |
+| 505 işlem | 437 | 68 | 0 |
+| Yalnız tutar eşiği 300.000 TL | 376 | 124 | 0 |
+| Yalnız medyan çarpanı 2 | 415 | 85 | 0 |
+| Yalnız kur değişimi %1 | 433 | 67 | 0 |
+
+Tek günlük girdide önceki bülten yoktur. Son satır kur değişiminin sınır değer davranışını kanıtlamaz.
+
+- python -m unittest discover -s tests ile 98 test geçti. Windows sandbox içinde durdurma testi alt süreci kapatamadı. Tam koşu sandbox dışında geçti.
+- python tests/tcmb_tarayici.py geçti. `python -m tests.pm_panel <ajan1.json>` güncel iki kurlu bir dosyayla analiz ve denetimi çalıştırıp tarayıcıya test verisi aktarır. Farklı bültenlerde sonuçlar değişebilir.
+- Kart sayıları, grafik toplamı, tüm sayfalarda kimlik ve TL tutarları, arama, döviz ve karar filtreleri, gerekçe, tur değişimi ve Ajan 3 kimlik eşleşmesi geçti. 390 ve 1440 pikselde yatay taşma yoktu.
+- data/ajan2-bozuk-girdi.json için çıkış kodu 2. Ajan 1’e dönen eksik alan `$.kurlar[0].alis_kuru_try.uretim_zamani`.
+
+Kanıt: skills/ajan2-teslim/SKILL.md becerisini kullanarak Python ve Playwright ile ürettim.
+
+## 23 Aralık 2026 · Sunum dalı incelemesi
+
+| Tarih | Test | Beklenen | Gerçekleşen | Durum |
+|---|---|---|---|---|
+| 2026-12-23 | #81 GitHub klonu e6da8f4 | Birim ve entegrasyon testleri | Windows, mevcut izole ortam, 116 test geçti | Başarılı |
+| 2026-12-23 | #81 Chromium | Özel eşikler, filtreler, kimlikler ve TL tutarları | Beş senaryo ve panel kontrolü geçti, 390 ve 1440 pikselde taşma yok | Başarılı |
+| 2026-12-23 | #75 kayıt kontrolü | 505 satır, tutarlı dosyalar ve kararlar | 437 uyumlu, 68 inceleme, 0 yetersiz veri | Kayıt doğrulandı |
+| 2026-12-23 | Ayrı 500 işlem denemesi | Zincir onayı | Ajan 2 sonuçları 433/67, Ajan 3 izin süresi doldu | Tamamlanmadı |
+
+[İnceleme kanıtları](../reports/duyuru-14-ajan2/23-aralik/inceleme.md)
+## 23 Aralık 2026 — #81 ve #86 birleşim kontrolü
+
+#86, 8403a21 ile #85 dalına katıldı. Windows ve Python 3.13 ile kısıtlı ortamda iki kez görülen test_durdur hatası için her koşuya ayrı Windows Job eklendi. Grup oluşturulamıyorsa taskkill /T kullanılmaya devam ediyor. Yeni test, alt sürecin çıkışını ve aynı panelde ikinci koşuyu doğruluyor.
+
+| Kontrol | Sonuç |
+| --- | --- |
+| python -m unittest discover -s tests | Kısıtlı Windows ortamında 117/117 |
+| tests/canli_panel_kontrol.py | Eksik rapor ve indirme bağlantısı gizlendi. Tam rapor yeniden açıldı. |
+| python -m tests.pm_panel runs/20261223T105327944926Z-0f3d4cf6/ajan1-t0.json | Chromium, 390 ve 1440 px. Uyumlu / inceleme sayıları 500 işlemde 433 / 67, 505 işlemde 437 / 68. |
+| Eşikler ayrı ayrı değiştirildi | 300.000 TL için 376 / 124, medyan çarpanı 2 için 415 / 85, kur değişimi %1 için 433 / 67 |
+| Ajan 2 doğrulama ve analiz | Çıkışlar 0 ve 0. Yeniden üretilen JSON [kayıtlı analizle](../runs/20261223T105327944926Z-0f3d4cf6/ajan2-t0.json) aynı. CSV ile 505 benzersiz kimlik eşleşti. Tutar ve kur kaynakları ile zamanları dolu. |
+| Bozuk girdi | Çıkış 2. Eksik $.kurlar[0].alis_kuru_try.uretim_zamani için [gerekçeli red](../reports/duyuru-14-ajan2/23-aralik/red.json) doğrulandı. |
+| python -m tests.teslim_kontrol runs/20261223T105327944926Z-0f3d4cf6 | Kayıtlı oturumun dosya özetleri, kararları ve tam denetimi doğrulandı. |
+
+Bu sonuçlar 23 Aralık kaydının tekrar kontrolüdür. #75 için birleşim sonrası temiz main klonu ve yeni canlı ACP oturumu, #76 için dört kişinin katılımı gerekiyor.
+
+## 2026-12-23 — #74 Çekirdek ve panel
+
+Windows, Python sanal ortamı. #85 tabanı 3460b2d7ebc80748c392c94d9db1467f50e615d9 ve yerel değişiklikler. Alt kümeler genel toplama dahildir. 74-01 ile 74-08 yerel testlerdir. 74-09 ile 74-11 gerçek Codex ACP koşularıdır.
+
+| Tarih | Test | Beklenen | Gerçekleşen | Durum | Not |
+|---|---|---|---|---|---|
+| 2026-12-23 | 74-01 İlk süreç | Anahtar yok, çalışma ayarları korunur | İlk denemede test değeri görev metniyle çakıştı ve süreç başlamadı | Başarısız | Test verisi değiştirildi |
+| 2026-12-23 | 74-02 İlk süreç tekrarı | 9 sentetik anahtar filtrelenir | Çocuk süreçte 0/9, panel işareti ve süre ayarı korundu | Başarılı | #85 ortak filtresi |
+| 2026-12-23 | 74-03 İzin bekleme | 1,5 sn ACP sınırı 60 sn izin sınırından önce işler | İptal, zaman aşımı, adaptör kapanışı ve çıkış 1 doğrulandı | Başarılı | Yerel JSON-RPC |
+| 2026-12-23 | 74-04 Geç karar | Eski onay yeni istekte geçersiz | Aynı sıra numarasıyla yalnız yeni oturumun reddi kaydedildi | Başarılı | Panel ve çekirdek alt süreci |
+| 2026-12-23 | 74-05 Genel | Tüm testler geçer | 119/119 | Başarılı | python -m unittest discover -s tests -v |
+| 2026-12-23 | 74-06 Güvenlik ve panel | Seçili testler geçer | 16/16 | Başarılı | test_panel_durum, test_web_demo, test_senaryo içinden anahtarlar, alt süreç anahtarları ve sessiz adaptör |
+| 2026-12-23 | 74-07 Windows Durdur | Alt süreçler kapanır ve yeniden başlatılabilir | 2/2 | Başarılı | test_senaryo içindeki iki Durdur testi |
+| 2026-12-23 | 74-08 Yerel zincir | Geri gönderme üst sınırı dahil tüm senaryolar geçer | 5/5 | Başarılı | test_acp_uctan_uca, sahte adaptör |
+| 2026-12-23 | 74-09 Gerçek Codex ACP | Kısa sınırda adaptör kapanır | initialize 0,01 sn, acp_zaman_asimi ve adaptor_kapandi, çıkış 1 | Başarılı | initialize, izin bekleme testi yerel 74-03 |
+| 2026-12-23 | 74-10 Windows panel | Durdur ve yeniden başlat | session/prompt aşamasında iptal, aynı panelde temiz oturum | Başarılı | Yeni oturum temiz başladı |
+| 2026-12-23 | 74-11 Gerçek Codex ve Playwright | Üç ayrı manuel izin ve nihai rapor | 433 uyumlu, 67 inceleme, 500 denetim, onay, çıkış 0, indirilen JSON eşit | Başarılı | ACP ve izin sınırları 600 sn |
+
+[Filtrelenmiş oturum kayıtları ve test özeti](../reports/cekirdek-74/)
+
+Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python unittest ile ürettim.

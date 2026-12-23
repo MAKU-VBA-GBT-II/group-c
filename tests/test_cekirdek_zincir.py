@@ -8,6 +8,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from decimal import Decimal
+from statistics import median
 from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -47,8 +49,9 @@ class ZincirTest(unittest.TestCase):
                      "sorunlu_alanlar": ["$.islemler"]}
 
     def calistir(self, yanitlar, *, red_demosu=False, banka_degistir=False, tam_denetim=False,
-                 piyasa_degistir=False, komutu_degistir=None):
+                 piyasa_degistir=False, komutu_degistir=None, eksik_alan=None, null_yap=False):
         yanitlar = iter(yanitlar)
+        gecmisler = {}
 
         def yapay_ajan(istem, kayit, rol, tur):
             self.cagrilar.append((rol, tur, istem))
@@ -58,6 +61,16 @@ class ZincirTest(unittest.TestCase):
             if rol == "ajan2":
                 banka = re.search(r"--banka (runs/\S+)", istem)[1]
                 self.analiz["islemler"][0]["tutar_try"]["kaynak"] = banka
+                if tam_denetim:
+                    with (self.kok / banka).open(encoding="utf-8") as dosya:
+                        satirlar = list(csv.DictReader(dosya))
+                    self.analiz["islemler"] = [
+                        dict(self.analiz["islemler"][0], islem_id=r["islem_id"]) for r in satirlar]
+                    for r in satirlar:
+                        gecmisler[r["islem_id"]] = [
+                            Decimal(s["islem_tutari_try"]) for s in satirlar
+                            if s["musteri_id"] == r["musteri_id"] and
+                            (s["tarih"], s["islem_saati"]) < (r["tarih"], r["islem_saati"])]
                 if banka_degistir:
                     with (self.kok / banka).open("a", encoding="utf-8") as dosya:
                         dosya.write("\n")
@@ -66,7 +79,29 @@ class ZincirTest(unittest.TestCase):
                 (self.kok / yol).write_text(json.dumps(yanit), encoding="utf-8")
             if yanit == self.onay:
                 yol = re.search(r"--rapor (runs/\S+)", istem)[1]
-                (self.kok / yol).write_text(json.dumps(self.analiz), encoding="utf-8")
+                rapor = dict(self.analiz, hesaplama_sinirlari=[], islemler=[
+                    dict(r, denetim_etiketi="piyasa_ile_uyumlu", denetim_gerekcesi="Doğrulandı",
+                         hesaplama_denetimi={"onceki_islem_sayisi": 0, "islem_esigi_try": "500000",
+                                             "gecmis_medyan_try": None, "onceki_kur": None,
+                                             "mutlak_kur_degisim_orani": None,
+                                             "kur_degisim_durumu": "Önceki kur yok."})
+                    for r in self.analiz["islemler"]])
+                if tam_denetim:
+                    for satir in rapor["islemler"]:
+                        onceki = gecmisler[satir["islem_id"]]
+                        hesap = satir["hesaplama_denetimi"]
+                        hesap["onceki_islem_sayisi"] = len(onceki)
+                        if len(onceki) >= 3:
+                            hesap["gecmis_medyan_try"] = str(median(onceki))
+                if eksik_alan:
+                    satir = rapor["islemler"][0]
+                    if eksik_alan not in satir:
+                        satir = satir["hesaplama_denetimi"]
+                    if null_yap:
+                        satir[eksik_alan] = None
+                    else:
+                        del satir[eksik_alan]
+                (self.kok / yol).write_text(json.dumps(rapor), encoding="utf-8")
             komut = next(satir for satir in istem.splitlines() if satir.startswith("python "))
             if rol == "ajan3" and piyasa_degistir:
                 piyasa = re.search(r"--piyasa (runs/\S+)", istem)[1]
@@ -119,6 +154,35 @@ class ZincirTest(unittest.TestCase):
         sonuc = json.loads(rapor.read_text(encoding="utf-8"))
         self.assertEqual(len(sonuc["islemler"]), 500)
         self.assertEqual(sonuc["hesaplama_sinirlari"], [])
+
+    def eksik_raporu_sina(self, alan, null_yap=False):
+        kod, olaylar = self.calistir([self.piyasa, self.analiz, self.onay],
+                                     tam_denetim=True, eksik_alan=alan, null_yap=null_yap)
+        self.assertEqual(kod, 1)
+        self.assertEqual(olaylar[-1]["olay"], "zincir_bitti")
+        self.assertEqual(olaylar[-1]["durum"], "hata")
+        self.assertIn(alan, olaylar[-1]["gerekce"])
+
+    def test_eksik_denetim_gerekcesi(self):
+        self.eksik_raporu_sina("denetim_gerekcesi")
+
+    def test_eksik_denetim_etiketi(self):
+        self.eksik_raporu_sina("denetim_etiketi")
+
+    def test_eksik_gecmis_medyan(self):
+        self.eksik_raporu_sina("gecmis_medyan_try")
+
+    def test_eksik_onceki_kur(self):
+        self.eksik_raporu_sina("onceki_kur")
+
+    def test_null_denetim_gerekcesi(self):
+        self.eksik_raporu_sina("denetim_gerekcesi", null_yap=True)
+
+    def test_null_denetim_etiketi(self):
+        self.eksik_raporu_sina("denetim_etiketi", null_yap=True)
+
+    def test_gerekcesiz_null_onceki_kur(self):
+        self.eksik_raporu_sina("kur_degisim_durumu")
 
     def test_tam_denetim_ozgun_piyasa_ve_ayni_esikleri_kullanir(self):
         kod, olaylar = self.calistir([self.piyasa, self.analiz, self.onay], tam_denetim=True)

@@ -23,7 +23,7 @@ Vibe’da gerçek ACP izin isteklerini operatöre ileten `ask` politikası ve bo
 
 ## Tarayıcıda canlı ders demosu
 
-[Başlatma komutunu](#kurulum) çalıştır ve gerekirse terminalde Codex hesabına giriş yap. Tarayıcıda **Canlı simülasyonu başlat** düğmesine bas. Üç rolün her birinde gösterilen gerçek ACP izin isteğini inceleyip **Bir kez izin ver** veya **Reddet** seçeneğini kullan. Kur, işlem, onay veya red ve nihai rapor bu koşunun dosyalarından ekrana gelir. İkinci koşuda **Kontrollü geri gönderme** düğmesi Ajan 3’ün red ve tekrar akışını gösterir. Oturum kaydı bağlantısı o anda üretilen JSONL dosyasını açar.
+[Başlatma komutunu](#kurulum) çalıştır. Panelde aracı seç, görevi ve eşikleri kontrol et. **Analizi başlat** düğmesine bastığında yalnızca seçilen araç hazırlanır. Gerekirse açılan hesap girişini tamamla. Üç rolün her birinde gösterilen gerçek ACP izin isteğini inceleyip **Bir kez izin ver** veya **Reddet** seçeneğini kullan. Kur, işlem, onay veya red ve nihai rapor bu koşunun dosyalarından ekrana gelir. İkinci koşuda **Kontrollü geri gönderme** düğmesi Ajan 3’ün red ve tekrar akışını gösterir. Oturum kaydı bağlantısı o anda üretilen JSONL dosyasını açar.
 
 Codex varsayılan araçtır. Mistral Vibe ve Claude Code seçeneklerini kendi sağlayıcı oturumların hazır olduğunda kullan. Web demosunu durdurmak için bağlı terminalde Ctrl+C tuşlarına bas.
 

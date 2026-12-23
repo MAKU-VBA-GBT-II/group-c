@@ -47,11 +47,30 @@ class AcpUctanUcaTest(unittest.TestCase):
 
     def test_normal_zincir(self):
         sonuc, olaylar, oturum = self.kos()
+        self.assertEqual(olaylar[0]["mod"],"yerel_test")
         self.dogrula(sonuc, olaylar, 0, [("ajan1", 0), ("ajan2", 0), ("ajan3", 0)])
         self.assertIn("Çevrimdışı adım tamamlandı.", sonuc.stdout)
         self.assertEqual(olaylar[-1]["durum"], "onay")
         self.assertEqual(len(json.loads((oturum / "rapor-t0.json").read_bytes())["islemler"]), 500)
+        satirlar = json.loads((oturum / "ajan2-t0.json").read_bytes())["islemler"]
+        self.assertEqual({s["analiz_sonucu"] for s in satirlar},
+                         {"inceleme_gerekli", "piyasa_ile_uyumlu"})
+        self.assertTrue(any(o.get("tam_hesaplama_denetimi") for o in olaylar))
         self.assertTrue(all("arac_id" in o for o in olaylar if o["olay"] == "ara_dosya"))
+
+    def test_ozel_esikler_ve_ek_islem(self):
+        ayar = {"tutar": "900000", "carpan": "4", "oran": "1.5", "ekler": "USD 2500000.25"}
+        sonuc, olaylar, oturum = self.kos(ek=("--senaryo", json.dumps(ayar)))
+        self.dogrula(sonuc, olaylar, 0, [("ajan1", 0), ("ajan2", 0), ("ajan3", 0)])
+        satirlar = json.loads((oturum / "ajan2-t0.json").read_bytes())["islemler"]
+        self.assertEqual(len(satirlar), 501)
+        rapor = json.loads((oturum / "rapor-t0.json").read_bytes())
+        self.assertEqual(rapor["hesaplama_sinirlari"], [])
+        self.assertEqual(len(rapor["islemler"]), 501)
+        self.assertTrue(all(i["hesaplama_denetimi"] for i in rapor["islemler"]))
+        self.assertEqual([s["tutar_try"]["deger"] for s in satirlar
+                          if s["islem_id"] == "EK-1" and s["analiz_sonucu"] == "inceleme_gerekli"], [2500000.25])
+        self.assertEqual(olaylar[-1]["durum"], "onay")
 
     def test_kontrollu_geri_gonderme(self):
         sonuc, olaylar, oturum = self.kos(ek=("--denetim-red-demosu",))

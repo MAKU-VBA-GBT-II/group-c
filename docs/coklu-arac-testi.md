@@ -87,3 +87,16 @@ Kayıtları paylaşmadan önce JSONL ve ilgili çıktı dosyalarını gözden ge
 Rol betikleri terminalde kod 0 bildirdi. Vibe’ın yapılandırılmış araç olaylarında rol betiği çıkış kodu alanı bulunmadı. Üç adaptör sürecinin kod 0 ile kapandığı, 11 gerçek izin isteğinin her birinin tek seferlik onayla eşleştiği ve rol çıktılarının SHA-256 özetleri JSONL üzerinden doğrulandı. Codex ile Ajan 1 JSON’u bayt düzeyinde aynı. Analiz ve raporda [oturuma özgü sentetik CSV](../evidence/duyuru-14/vibe/sentetik-demo-banka-t0.csv) yolu farklı. İki koşuda kur değerleri ve iki işlemin denetim sonucu aynı.
 
 Oturumun **105 satırı** BOM’suz UTF-8 JSONL olarak ayrıştırıldı. Makineye özel yol, e-posta, bilinen anahtar biçimi ve hassas ortam değeri taramalarında eşleşme görülmedi. Oturum SHA-256 özeti `121b6540e129ad3f963d10505bf6f50d6e52dde09bc42a1ebdd830cea9de1be1`.
+
+## 22 Aralık · Yönetim merkezi
+
+Aynı web göreviyle TCMB USD ve EUR alış kurları, 500 SAML-D işlemi ve aynı müşteri için 5 ek işlem seçildi. Eşikler 500.000 TL, 3× ve %2 idi. Süreler ilk ve son JSONL zaman damgalarının farkıdır. İzin beklemeleri dahildir.
+
+| Araç | Süre | Gözlenen gerçek davranış | Sonuç |
+|---|---:|---|---|
+| [Codex](../runs/20261222T200813406161Z-72d5b1ab/oturum.jsonl) | 255,53 sn | Üç ajan, üç araç çağrısı, üç tek seferlik izin ve dokuz farklı beceri okuma izi | 505 işlem onaylandı |
+| [Codex kontrollü geri gönderme](../runs/20261222T123430931529Z-c309636d/oturum.jsonl) | 211,85 sn | Beş araç çağrısı ve beş izin. Ajan 3 hatalı etiketi reddetti. Ajan 2 tekrar çalıştı. | Tur 1 onaylandı |
+| [Claude Code](../runs/20261222T123352436786Z-7e3a7ab5/oturum.jsonl) | 3,76 sn | Oturum açıldı. İlk görevde kimlik doğrulaması istendi. Araç çağrısı olmadı. | Tamamlanmadı |
+| [Mistral Vibe](../runs/20261222T123411726662Z-26e8fdf2/oturum.jsonl) | 8,40 sn | Oturum oluşturma sırasında sağlayıcının hesap anahtarı bulunamadı. Araç çağrısı olmadı. | Tamamlanmadı |
+
+Önceki iki normal denemede Ajan 2 yanıt süresi doldu. Kullanıcı izin beklemesi, adaptörün yanıt süresinden ayrıldı. Düzeltme sonrasında normal Codex koşusu tamamlandı. Bu sürümde yalnızca bir gerçek sağlayıcı uçtan uca doğrulandı. 14 Aralık tarihli Vibe ve Codex kayıtları eski sürüme aittir.
