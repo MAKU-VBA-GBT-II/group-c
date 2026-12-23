@@ -45,7 +45,11 @@ Python 3.10 veya üzeriyle depo kökünde `python baslat.py` çalıştır. Başl
 
 Depoyu klonla veya ZIP’i aç, ardından bu komutu depo kökünden çalıştır. Başlatıcı x64 ve ARM64 sistemlerde seçilen ACP aracını hazırlar. Codex ve Claude için Node.js ve ilgili paketler proje içindeki `.venv/acp/` dizinine kurulur. Vibe sistemde bulunamazsa ayrı bir Python ortamına kurulur. İlk Codex kullanımında tarayıcıda kendi hesabınla giriş yap. `--sadece-kur` varsayılan Codex aracını da kurar ve hesap girişi istemeden çıkar. [Anahtarsız örnek yapılandırma](config.example.json)
 
-![Canlı işlem denetimi paneli](docs/web-demo.png)
+![Oturum süreleri, faaliyetler ve işlem zamanları](docs/ajan2/grafikler-1440.png)
+
+[390 piksel grafikler](docs/ajan2/grafikler-390.png) · [İşlem tablosu](docs/ajan2/tablo-1440.png) · [Geri dönüş akışı](docs/ajan2/geri-donus-1440.png) · [PM inceleme notu](reports/duyuru-14-ajan2/23-aralik/inceleme.md)
+
+Bu görsellerde 23 Aralık kayıtlı oturumunun verileri kullanıldı. Geri dönüş görseli 22 Aralık kontrollü denemesine aittir. [Panel başlangıç görünümü](docs/web-demo.png)
 
 [23 Aralık yerel prova kaydı ve doğrulama adımları](reports/duyuru-14-ajan2/23-aralik/teslim.md) · [505 işlem, masaüstü](docs/ajan2/23-aralik-1440.png) · [Mobil](docs/ajan2/23-aralik-390.png)
 

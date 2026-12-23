@@ -214,3 +214,35 @@ Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python unittest ve Playwri
 | 2026-12-23 | NodeIndirmeTest | Yarım dosya baştan yazılsın ve deneme sınırlı olsun | İki zaman aşımı senaryosu geçti | Geçti |
 | 2026-12-23 | 8b01057 yerel klon | Kurulum ve testler | Codex CLI 0.172.0, ACP initialize, 116 test (21,857 sn), Chromium ve kayıt doğrulaması geçti | Geçti |
 | 2026-12-23 | #76 kura aracı | Kendi rolü çıkmasın | Dokuz dağılımın tamamı doğrulandı. Ekip provası bekliyor | Araç geçti |
+
+## 23 Aralık 2026 · #81 ve #72 birleşik panel kontrolü
+
+#77 (f81e1bb, #84 dahil) ve #83 (2d1ddc5) birleşimi 8d2b263. Windows, Python 3.13, Playwright Chromium. 21 Aralık kayıtlı TCMB alış kurları USD 51,3481 ve EUR 54,9010. #75 ve #76 ayrıca bekliyor.
+
+| Senaryo | Uyumlu | İnceleme | Yetersiz veri |
+|---|---:|---:|---:|
+| 500 işlem | 433 | 67 | 0 |
+| 505 işlem | 437 | 68 | 0 |
+| Yalnız tutar eşiği 300.000 TL | 376 | 124 | 0 |
+| Yalnız medyan çarpanı 2 | 415 | 85 | 0 |
+| Yalnız kur değişimi %1 | 433 | 67 | 0 |
+
+Tek günlük girdide önceki bülten yoktur. Son satır kur değişiminin sınır değer davranışını kanıtlamaz.
+
+- python -m unittest discover -s tests ile 98 test geçti. Windows sandbox içinde durdurma testi alt süreci kapatamadı. Tam koşu sandbox dışında geçti.
+- python tests/tcmb_tarayici.py geçti. `python -m tests.pm_panel <ajan1.json>` güncel iki kurlu bir dosyayla analiz ve denetimi çalıştırıp tarayıcıya test verisi aktarır. Farklı bültenlerde sonuçlar değişebilir.
+- Kart sayıları, grafik toplamı, tüm sayfalarda kimlik ve TL tutarları, arama, döviz ve karar filtreleri, gerekçe, tur değişimi ve Ajan 3 kimlik eşleşmesi geçti. 390 ve 1440 pikselde yatay taşma yoktu.
+- data/ajan2-bozuk-girdi.json için çıkış kodu 2. Ajan 1’e dönen eksik alan `$.kurlar[0].alis_kuru_try.uretim_zamani`.
+
+Kanıt: skills/ajan2-teslim/SKILL.md becerisini kullanarak Python ve Playwright ile ürettim.
+
+## 23 Aralık 2026 · Sunum dalı incelemesi
+
+| Tarih | Test | Beklenen | Gerçekleşen | Durum |
+|---|---|---|---|---|
+| 2026-12-23 | #81 GitHub klonu e6da8f4 | Birim ve entegrasyon testleri | Windows, mevcut izole ortam, 116 test geçti | Başarılı |
+| 2026-12-23 | #81 Chromium | Özel eşikler, filtreler, kimlikler ve TL tutarları | Beş senaryo ve panel kontrolü geçti, 390 ve 1440 pikselde taşma yok | Başarılı |
+| 2026-12-23 | #75 kayıt kontrolü | 505 satır, tutarlı dosyalar ve kararlar | 437 uyumlu, 68 inceleme, 0 yetersiz veri | Kayıt doğrulandı |
+| 2026-12-23 | Ayrı 500 işlem denemesi | Zincir onayı | Ajan 2 sonuçları 433/67, Ajan 3 izin süresi doldu | Tamamlanmadı |
+
+[İnceleme kanıtları](../reports/duyuru-14-ajan2/23-aralik/inceleme.md)
