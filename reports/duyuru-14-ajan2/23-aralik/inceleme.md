@@ -1,4 +1,4 @@
-﻿# Duyuru 14 · Sunum dalı incelemesi
+# Duyuru 14 · Sunum dalı incelemesi
 
 23 Aralık 2026 · Rüveyda Başboğa · Ajan 2 ve PM
 

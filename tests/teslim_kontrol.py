@@ -1,4 +1,4 @@
-﻿"""Normal ACP koşusu için PM kanıt kontrolü. python -m tests.teslim_kontrol runs/<oturum>"""
+"""Normal ACP koşusu için PM kanıt kontrolü. python -m tests.teslim_kontrol runs/<oturum>"""
 import argparse
 from collections import Counter
 import json

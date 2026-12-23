@@ -1,4 +1,4 @@
-﻿"""PM teslim kontrolü yalnızca kaydın geçici kopyalarını değiştirir."""
+"""PM teslim kontrolü yalnızca kaydın geçici kopyalarını değiştirir."""
 import json
 from pathlib import Path
 import shutil
