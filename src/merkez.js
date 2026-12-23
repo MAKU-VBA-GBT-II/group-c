@@ -208,8 +208,9 @@ function merkeziGuncelle(s,aktif,son){
   yaz("sayacNot","Bu sunucu oturumu"+(say.iptal?" · "+say.iptal+" iptal":""));
   yaz("aktifArac",s.calisiyor?arac||"—":"Yok");yaz("izinAdet",s.izin?1:0);
   yaz("geriAdet",Math.min(2,reds.length)+" / 2");yaz("hak",Math.max(0,2-reds.length)+" revizyon hakkı kaldı");
-  const sure=s.sure||0;
-  el("sure").lastChild.textContent=[Math.floor(sure/60),sure%60].map(t=>String(t).padStart(2,"0")).join(":");
+  const sure=s.sure;
+  el("sure").lastChild.textContent=Number.isFinite(sure)
+    ? [Math.floor(sure/60),sure%60].map(t=>String(t).padStart(2,"0")).join(":") : "—";
   for(const key of Object.keys(profilAd)){
     const btn=el("profil-"+key);
     btn.parentElement.disabled=s.calisiyor||islemde;
@@ -229,18 +230,19 @@ function merkeziGuncelle(s,aktif,son){
   yaz("resultStep",tamam?"Rapor onaylandı":s.cikis?"Rapor üretilemedi":"Rapor bekleniyor");
   yaz("sonucNot",tamam?"Son turun raporu doğrulandı.":s.iptal?"Görev durduruldu.":s.cikis&&izinDoldu?"İzin süresi doldu. Görevi yeniden başlatıp her ajanın isteğini İzin Merkezi’nde inceleyin.":s.cikis?"Koşu onaylanmadı. Oturum kayıtlarını kontrol edin.":"Henüz onaylanmış rapor yok.");
   if(s.iptal)rozet("durum","Görev durduruldu","warn");
-  const index=aktif?roller.indexOf(aktif.ajan)+2:s.calisiyor?1:0;
-  document.querySelectorAll(".steps a").forEach((a,i)=>{
-    a.dataset.phase=tamam?"done":i<index?"done":i===index?(s.cikis||son?.durum==="onay"?"error":"active"):"";
-  });
   const imza=JSON.stringify([s.oturum,iz.length,iz.at(-1),s.cikis,s.izin?.sira,Object.keys(s.dosyalar),s.tamDenetim,s.baglantilar]);
   if(izImza!==imza){
     izImza=imza;sonIzler=iz;
     yaz("oturumId",(s.mod==="yerel_test"?"YEREL TEST · ":"")+(s.oturum||"Oturum bekleniyor")+" · TSİ");
     terminalGoster();ajanlariGoster(s,iz);revizyonlar(s,reds);testGoster(s,iz);
   }
+  akisGoster(s,iz,aktif,son,tamam);
 }
 function baglantiKesildi(){
+  akisGecmisi=null;
+  document.querySelectorAll(".pipeline .steps a").forEach(a=>{a.dataset.phase="";a.classList.remove("aktar")});
+  el("akisNot").hidden=false;
+  yaz("akisNot","Bağlantı kesildi · Son kayıtlar gösteriliyor.");
   rozet("bagli","Bağlantı kesildi","error");izImza="";
   for(const id of ["evet","hayir","normal","red","durdur"])el(id).disabled=true;
   for(const id of ["toplam","tamam","devam","basarisiz","aktifArac","izinAdet"])yaz(id,"—");
@@ -248,3 +250,183 @@ function baglantiKesildi(){
   for(const key of Object.keys(profilAd))yaz("profil-"+key,"Bağlantı hatası");
   yaz("sonucNot","Bağlantı kesildi. Sonuçlar doğrulanamıyor.");
 }
+
+// Durum sorguları aynı olayı tekrar iletebilir. İlk görünümde geçmiş aktarımları oynatma.
+let akisGecmisi = null;
+function akisGoster(s, iz, aktif, son, tamam) {
+  const kart = [...document.querySelectorAll(".pipeline .steps a")];
+  const once = akisGecmisi;
+  const ayni = once && once.id === s.oturum;
+  const yeni = ayni ? iz.slice(once.adet) : [];
+  const iptal = s.iptal || son?.durum === "iptal";
+  const hata = !iptal && (Boolean(s.cikis) || son?.durum === "hata");
+  const calisiyor = s.calisiyor && !son && !iptal;
+  const basladi = iz.some(o=>o.olay==="zincir_basladi");
+  const redler = iz.filter(o=>o.olay==="red_zarfi");
+  const geri = redler.at(-1);
+  const hedef = roller.indexOf(geri?.hedef_ajan);
+  const cikis = roller.indexOf(geri?.ajan);
+  const donus = el("donusCizgisi");
+  donus.hidden = hedef<0 || cikis<=hedef;
+  if(!donus.hidden){
+    donus.dataset.bas = hedef+2;
+    donus.dataset.son = cikis+2;
+    donus.title = rolAdi(geri.ajan)+" → "+rolAdi(geri.hedef_ajan)+" · "+zamanEtiketi(geri);
+  }
+  const durum = (i, faz, ad) => {
+    kart[i].dataset.phase = faz;
+    const metin = kart[i].querySelector("small");
+    if (metin.textContent !== ad) metin.textContent = ad;
+  };
+  durum(0,s.calisiyor||basladi||hata||iptal?"done":"",s.calisiyor||basladi||hata||iptal?"Görev gönderildi":"Görev ve eşikler");
+  durum(1,hata&&!aktif?"error":calisiyor?"active":basladi?"done":"",hata&&!aktif?"Başlatılamadı":el("coreStep").textContent);
+  roller.forEach((rol,i)=>{
+    const bas = iz.findLast(o=>o.olay==="ajan_basladi" && o.ajan===rol);
+    if(!bas) return durum(i+2,"","Bekliyor");
+    const tur = iz.slice(iz.indexOf(bas)).filter(o=>o.ajan===rol && o.tur===bas.tur);
+    const varMi = tip=>tur.some(o=>o.olay===tip);
+    const sonRol = aktif?.ajan===rol;
+    const goster = (faz,ad)=>durum(i+2,faz,ad+" · Tur "+bas.tur);
+    if(sonRol && iptal) return goster("error","Durduruldu");
+    if(sonRol && (hata || (son?.durum==="onay" && !s.calisiyor && !tamam))) return goster("error",hata?"Hata":"Eksik denetim");
+    if(calisiyor && s.izin?.ajan===rol) return goster("wait","İzin bekliyor");
+    if(varMi("red_zarfi")) return goster("wait","Revizyon istedi");
+    if(redler.some(o=>o.hedef_ajan===rol && o.tur>=bas.tur)) return goster("wait","Geri gönderildi");
+    if(varMi("ara_dosya")) return goster("done","Çıktı üretildi");
+    if(varMi("acp_zaman_asimi")||varMi("izin_zaman_asimi")) return goster("error","Süre doldu");
+    if(calisiyor && sonRol) return goster("active",varMi("oturum_bitti")?"Çıktı kontrolü":varMi("session/prompt")?"İşleniyor":"Başladı");
+    goster("","Çıktı bekleniyor");
+  });
+  durum(5,tamam?"done":hata||iptal?"error":"",iptal?"Durduruldu":hata?"Rapor üretilemedi":el("resultStep").textContent);
+  donusKonumla();
+  const notlar = redler.map(o=>"↶  "+rolAdi(o.ajan)+" → "+rolAdi(o.hedef_ajan)+" · Tur "+o.tur+" · "+saatTSI(o.zaman)+" TSİ");
+  if(hata) notlar.push(son?.gerekce || s.mesajlar.at(-1) || "Çıkış kodu "+s.cikis);
+  const not = el("akisNot");
+  not.hidden = !notlar.length;
+  yaz("akisNot",notlar.join("\n"));
+  not.classList.toggle("hata",hata);
+  if(!ayni || !calisiyor) {
+    kart.forEach(a=>a.classList.remove("aktar"));
+    not.classList.remove("donus");
+  }
+  if(ayni && calisiyor){
+    for(const o of yeni){
+      if(o.olay==="red_zarfi" && !donus.hidden) not.classList.add("donus");
+      if(o.olay!=="ajan_basladi" || !o.girdi) continue;
+      const i = roller.indexOf(o.ajan);
+      if(i>0 && iz.slice(0,iz.indexOf(o)).some(d=>d.olay==="ara_dosya" &&
+          d.ajan===roller[i-1] && d.yol===o.girdi)) kart[i+1].classList.add("aktar");
+    }
+  }
+  const ad=aktif && "ajan2-t"+aktif.tur+".json";
+  const satirlar=ad && !el("ajan2").hata ? s.dosyalar[ad]?.islemler : null;
+  const imza=JSON.stringify([s.oturum,iz,s.sayac,satirlar?.map(r=>r.islem_zamani),s.calisiyor]);
+  if(once?.imza!==imza) grafikler(s,iz,ad,satirlar);
+  akisGecmisi={id:s.oturum,adet:iz.length,imza};
+}
+function donusKonumla(){
+  const ok=el("donusCizgisi");
+  if(ok.hidden) return;
+  const kart=ok.parentElement.querySelectorAll("a");
+  const orta=i=>kart[i].offsetTop+kart[i].offsetHeight/2;
+  ok.style.top=orta(ok.dataset.bas)+"px";
+  ok.style.height=(orta(ok.dataset.son)-orta(ok.dataset.bas))+"px";
+}
+new ResizeObserver(donusKonumla).observe(document.querySelector(".pipeline .steps"));
+const zamanEtiketi=o=>o?.zaman && Number.isFinite(Date.parse(o.zaman)) ? saatTSI(o.zaman)+" TSİ" : "";
+function grafikler(s,iz,ad,satirlar){
+  const alan=el("olcumler");
+  alan.replaceChildren();
+  const zaman=zamanEtiketi;
+  const adet=n=>n.toLocaleString("tr-TR");
+  function kutu(baslik,tip,kaynak,son){
+    const kutu=ek(alan,"article","","olcu");
+    ek(kutu,"small",tip);
+    ek(kutu,"h3",baslik);
+    const govde=ek(kutu,"div","","cizim");
+    ek(kutu,"footer",[kaynak,zaman(son)].filter(Boolean).join(" · "));
+    return govde;
+  }
+  function cubuk(yer,ad,deger,oran,renk,ipucu){
+    const satir=ek(yer,"div","","olcuSatir");
+    satir.tabIndex=0;
+    satir.title=ipucu;
+    satir.dataset.ipucu=ipucu;
+    ek(satir,"span",ad);
+    const kanal=ek(satir,"div","","kanal");
+    const dolgu=ek(kanal,"i","");
+    dolgu.style.width=oran*100+"%";
+    dolgu.style.background=renk;
+    ek(satir,"strong",deger);
+  }
+  const renkler=["#a68aff","#5eafff","#39ddc9"];
+  const kayit=iz.at(-1);
+  const sureler=[];
+  for(const bas of iz.filter(o=>o.olay==="ajan_basladi")){
+    const bit=iz.find(o=>o.olay==="oturum_bitti" && o.tur===bas.tur && o.ajan===bas.ajan);
+    if(!bit?.zaman || !bas.zaman) continue;
+    const ms=Date.parse(bit.zaman)-Date.parse(bas.zaman);
+    if(ms>=0) sureler.push({bas,bit,ms});
+  }
+  const sure=kutu("Ajan süreleri","Gözlem · saniye","Oturum · başlangıç → ACP bitişi",sureler.at(-1)?.bit);
+  const max=Math.max(1,...sureler.map(o=>o.ms));
+  for(const {bas,bit,ms} of sureler){
+    const etiket=rolAdi(bas.ajan)+" · Tur "+bas.tur;
+    cubuk(sure,etiket,adet(ms/1000)+" sn",ms/max,renkler[roller.indexOf(bas.ajan)],
+      etiket+" · "+zaman(bas)+" → "+zaman(bit)+" · "+adet(ms)+" ms");
+  }
+  if(!sureler.length) ek(sure,"p","Henüz tamamlanan süre kaydı yok.");
+  else ek(sure,"p","İzin bekleme süresi dahildir.");
+  const faaliyet=kutu("Ajan faaliyetleri","Gözlem · adet","Oturum olayları",kayit);
+  const tipler=[["beceri_okundu","Beceri"],["tool_call","Araç çağrısı"],["izin_istegi","İzin isteği"]];
+  const sayilar=roller.map(rol=>tipler.map(([tip])=>iz.filter(o=>o.ajan===rol && o.olay===tip).length));
+  const tepe=Math.max(1,...sayilar.flat());
+  const lejant=ek(faaliyet,"div","","lejant");
+  tipler.forEach(([,ad],i)=>ek(lejant,"span",ad).style.color=renkler[i]);
+  for(const [i,rol] of roller.entries()){
+    if(!iz.some(o=>o.ajan===rol && o.olay==="ajan_basladi")) continue;
+    const satir=ek(faaliyet,"div","","grup");
+    ek(satir,"span",rolAdi(rol));
+    sayilar[i].forEach((n,j)=>{
+      const hucre=ek(satir,"strong",adet(n));
+      hucre.style.setProperty("--pay",100*n/tepe+"%");
+      hucre.style.color=renkler[j];
+      hucre.tabIndex=0;
+      hucre.title=rolAdi(rol)+" · "+tipler[j][1]+" · "+n;
+    });
+  }
+  if(!faaliyet.querySelector(".grup")) ek(faaliyet,"p","Henüz veri bulunmuyor.");
+  if(Number.isInteger(s.sayac?.toplam)) ek(faaliyet,"p","Sunucu açılışından beri "+adet(s.sayac.toplam)+" görev başlatıldı.");
+  const kaynak=iz.findLast(o=>o.olay==="ara_dosya" && o.yol?.split("/").at(-1)===ad);
+  const dagilim=kutu("Dakikaya göre işlem","Hesaplama · sentetik işlem adedi",satirlar?.length?ad:"Ajan 2 çıktısı",kaynak);
+  if(!satirlar?.length || satirlar.some(r=>!r.islem_zamani || !Number.isFinite(Date.parse(r.islem_zamani)))){
+    ek(dagilim,"p","Henüz tam zaman verisi bulunmuyor.");
+    return;
+  }
+  const dakika=new Map();
+  for(const r of satirlar){
+    const t=Math.floor(Date.parse(r.islem_zamani)/60000)*60000;
+    dakika.set(t,(dakika.get(t)||0)+1);
+  }
+  const dilimler=[...dakika].sort(([t],[u])=>t-u);
+  const enCok=Math.max(...dakika.values());
+  const seri=ek(dagilim,"div","","seri");
+  const bilgi=ek(dagilim,"p",adet(satirlar.length)+" işlem · İşlem saati (TSİ)");
+  const temel=bilgi.textContent;
+  for(const [t,n] of dilimler){
+    const saat=saatTSI(t).slice(0,5);
+    const sutun=ek(seri,"div","","sutun");
+    sutun.tabIndex=0;
+    sutun.title=new Date(t).toLocaleDateString("tr-TR",{timeZone:"Europe/Istanbul"})+" "+saat+" TSİ · "+adet(n)+" işlem";
+    sutun.setAttribute("aria-label",sutun.title);
+    ek(sutun,"strong",adet(n));
+    ek(sutun,"i","").style.height=70*n/enCok+"px";
+    ek(sutun,"span",saat);
+    sutun.onmouseenter=sutun.onfocus=()=>bilgi.textContent=sutun.title;
+    sutun.onmouseleave=sutun.onblur=()=>bilgi.textContent=temel;
+  }
+}
+document.querySelector(".pipeline").addEventListener("animationend",e=>{
+  if(e.animationName==="dosyaAktar") e.target.classList.remove("aktar");
+  if(e.animationName==="geriDon") e.target.classList.remove("donus");
+});

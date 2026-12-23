@@ -111,7 +111,9 @@ main{width:min(100%,1350px);padding:clamp(1rem,4vw,3.2rem);margin:0 auto;min-wid
         <a href="#analiz"><b data-icon="chart"></b><span>Ajan 2 · Analiz<small id="step2">İşlem sınıflandırma</small></span></a>
         <a href="#denetim"><b data-icon="shield"></b><span>Ajan 3 · Denetim<small id="step3">Bağımsız hesaplama</small></span></a>
         <a href="#sonuclar"><b data-icon="report"></b><span>Sonuç<small id="resultStep">Rapor bekleniyor</small></span></a>
+        <i id="donusCizgisi" aria-hidden="true" hidden></i>
       </nav>
+      <div id="akisNot" role="status" hidden></div>
       <div class="summary-line"><span>Aktif araç <b id="aktifArac">—</b></span><span>Geri gönderme <b id="geriAdet">0 / 2</b></span></div>
     </section>
     </div>
@@ -123,6 +125,7 @@ main{width:min(100%,1350px);padding:clamp(1rem,4vw,3.2rem);margin:0 auto;min-wid
       <div class="actions"><button id="evet">Bir kez izin ver</button><button id="hayir" class="secondary">Reddet</button></div>
     </section>
     <div id="sonIzin"></div></section>
+    <section id="olcumler" aria-label="Oturum grafikleri"></section>
     <section class="flow" id="akis" aria-labelledby="akisBaslik">
       <div class="section-head"><h2 id="akisBaslik" data-icon="agent">Ajan Yönetimi</h2><span class="caption" id="tur">Koşu başladığında tur numarası burada görünür.</span></div>
       <article class="panel stage" id="piyasa">

@@ -60,10 +60,10 @@ function ajan2Goster(kok, veri, durum, aktif) {
     if (kod) {
       const pay = oran.format(adet / tumu.length);
       ekle(kart, "small", pay);
-      aciklama.push(ad + " " + pay);
+      aciklama.push(ad + " " + adet + " işlem · " + pay);
       const dilim = ekle(grafik, "span", "", renk);
       dilim.style.width = (100 * adet / tumu.length) + "%";
-      dilim.title = ad + " · " + pay;
+      dilim.title = ad + " · " + adet + " / " + tumu.length + " işlem · " + pay + " · Ajan 2 hesabı";
     }
     kart.onclick = () => { secili = kod; sayfa = 0; ciz(); };
   }
