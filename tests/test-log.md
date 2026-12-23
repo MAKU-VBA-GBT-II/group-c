@@ -188,3 +188,20 @@ Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python unittest, Playwrigh
 | 2026-12-23 | ACP74-03 | Adaptör kapanır ve olay yazılır | acp_zaman_asimi, session/prompt, 0,2 saniye doğrulandı | Başarılı | Sessiz adaptör |
 
 Windows üzerinde 111 test geçti. Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python unittest ile ürettim.
+
+## 23 Aralık 2026 · Duyuru 14 yerel aday
+
+[PM raporu, canlı oturum ve çıktı bağlantıları](../reports/duyuru-14-ajan2/23-aralik/teslim.md)
+
+| Tarih | Test | Beklenen | Gerçekleşen | Durum |
+|---|---|---|---|---|
+| 2026-12-23 | #81 Ajan 2 | Boş, sayısal ve tekrarlı kimlik tabloda sayılmasın | Uyarı gösterildi, rapor gizlendi, geçerli kimlikte geri geldi | Geçti |
+| 2026-12-23 | #81 panel | JSON ve tüm sayfalarda kimlik, TL tutarı ve sayılar eşleşsin | Kayıtlı girdide 500 satırda 433/67, 505 satırda 437/68 uyumlu/inceleme. Yetersiz veri 0 | Geçti |
+| 2026-12-23 | #81 tek tek eşikler | 500 işlemde değişiklikler iki ajana ulaşsın | 300.000 TL ile 376/124, 2× ile 415/85, %1 ile 433/67. Tek bültenle kur değişimi hesaplanamadı | Geçti |
+| 2026-12-23 | #75 yerel Web GUI | Gerçek ACP ve 505 tam denetim | 4f1cb9c ile 9 beceri, 3 tek seferlik onay, 505/505 yeniden hesaplama. Tur 0 onay, sınırlamalar boş. JSONL ve rapor indirildi | Geçti |
+| 2026-12-23 | PM kanıt kontrolü | Dosya değişikliği ve kapalı denetim reddedilsin | İki olumsuz test ve tam rapor testi geçti. Yeni canlı kayıtta da karar ve dosya doğrulandı | Geçti |
+| 2026-12-23 | Windows yerel klon | Testlerin tamamı geçsin | 4f1cb9c üzerinde 111 test, ek testler ile c699325 üzerinde 114 test geçti | Geçti |
+
+Canlı koşu yerel çalışma dizininde, izole kurulum ve testler ayrı yerel klonda yapıldı. Main birleşimi sonrası #75 koşusu ile #76 dört kişilik prova açık.
+
+Kanıt: skills/dq-test/SKILL.md becerisini kullanarak Python unittest ve Playwright ile ürettim.

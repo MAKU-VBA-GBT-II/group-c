@@ -47,6 +47,10 @@ Depoyu klonla veya ZIP’i aç, ardından bu komutu depo kökünden çalıştır
 
 ![Canlı işlem denetimi paneli](docs/web-demo.png)
 
+[23 Aralık yerel prova kaydı ve doğrulama adımları](reports/duyuru-14-ajan2/23-aralik/teslim.md) · [505 işlem, masaüstü](docs/ajan2/23-aralik-1440.png) · [Mobil](docs/ajan2/23-aralik-390.png)
+
+Web panelinde Codex ACP ile 505 işlem yeniden hesaplandı. 437 işlem piyasa ile uyumluydu, 68 işlem ek incelemeye ayrıldı. Bu sonuçlar 22 Aralık bültenine aittir. Yeni bülten ve eşikler sonuçları değiştirebilir.
+
 ### Derste canlı gösterim
 
 1. ZIP'i bir klasöre çıkar. Windows'ta `python baslat.py` veya `Baslat-Windows.cmd`, macOS ve Linux'ta `python3 baslat.py` kullan. İlk kurulum ve canlı veri için internet gerekir. Açılan terminali açık tut.
