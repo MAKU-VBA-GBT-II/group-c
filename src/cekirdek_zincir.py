@@ -9,7 +9,9 @@ import re
 import shlex
 import subprocess
 from datetime import date, datetime, timedelta, timezone
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from itertools import groupby
+from statistics import median
 from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
@@ -151,10 +153,40 @@ def try_tutari(tutar, kur):
     return (Decimal(tutar) * Decimal(str(kur))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
+def denetim_sayisi(deger, yol):
+    kosul(type(deger) in (str, int, float), yol)
+    try:
+        sayi = Decimal(str(deger))
+    except InvalidOperation as hata:
+        raise ValueError(f"Sözleşmeye uymayan alan: {yol}") from hata
+    kosul(sayi.is_finite() and sayi >= 0, yol)
+    return sayi
+
+
+def banka_gecmisi(banka):
+    kayitlar = []
+    with banka.open(encoding="utf-8-sig", newline="") as dosya:
+        for r in csv.DictReader(dosya):
+            musteri = alan(r, "musteri_id", str)
+            an = datetime.fromisoformat(alan(r, "tarih", str) + "T" + alan(r, "islem_saati", str))
+            tutar = denetim_sayisi(r.get("islem_tutari_try"), "islem_tutari_try")
+            kayitlar.append((musteri, an, alan(r, "islem_id", str), tutar))
+    beklenen = {}
+    for _, grup in groupby(sorted(kayitlar), key=lambda r: r[0]):
+        tutarlar = []
+        # Aynı andaki işlemler birbirinin geçmişine dahil değildir.
+        for _, eszamanli in groupby(grup, key=lambda r: r[1]):
+            ozet = (len(tutarlar), median(tutarlar) if len(tutarlar) >= 3 else None)
+            for _, _, kimlik, tutar in eszamanli:
+                kosul(kimlik not in beklenen, "tam CSV kapsamı")
+                beklenen[kimlik] = ozet
+                tutarlar.append(tutar)
+    return beklenen
+
+
 def tam_rapor_dogrula(rapor, banka):
     kosul(rapor.get("hesaplama_sinirlari") == [], "hesaplama_sinirlari")
-    with banka.open(encoding="utf-8", newline="") as dosya:
-        beklenen = [r["islem_id"] for r in csv.DictReader(dosya)]
+    beklenen = banka_gecmisi(banka)
     kimlikler = [r["islem_id"] for r in rapor["islemler"]]
     kosul(beklenen and len(set(kimlikler)) == len(kimlikler) == len(beklenen)
           and set(kimlikler) == set(beklenen), "tam CSV kapsamı")
@@ -169,29 +201,31 @@ def tam_rapor_dogrula(rapor, banka):
         veri = alan(satir, "hesaplama_denetimi", dict, yol)
         yol += ".hesaplama_denetimi"
         sayi = veri.get("onceki_islem_sayisi")
-        esik = veri.get("islem_esigi_try")
-        kosul(type(sayi) is int and sayi >= 0 and not isinstance(esik, bool)
-              and esik is not None and math.isfinite(float(esik)) and float(esik) > 0,
-              yol + " (önceki işlem sayısı veya eşik)")
+        adet, beklenen_medyan = beklenen[satir["islem_id"]]
+        kosul(type(sayi) is int and sayi == adet, yol + ".onceki_islem_sayisi")
+        esik_yolu = yol + ".islem_esigi_try"
+        kosul(denetim_sayisi(veri.get("islem_esigi_try"), esik_yolu) > 0, esik_yolu)
         # Yetersiz geçmişte alanlar açıkça null olmalı, anahtar atlanamaz.
         kosul("gecmis_medyan_try" in veri, yol + ".gecmis_medyan_try")
         medyan = veri["gecmis_medyan_try"]
         if sayi < 3:
             kosul(medyan is None, yol + ".gecmis_medyan_try")
         else:
-            kosul(isinstance(medyan, str) and math.isfinite(float(medyan)) and float(medyan) >= 0,
-                  yol + ".gecmis_medyan_try")
+            medyan_yolu = yol + ".gecmis_medyan_try"
+            kosul(isinstance(medyan, str) and denetim_sayisi(medyan, medyan_yolu) == beklenen_medyan,
+                  medyan_yolu)
         kosul("onceki_kur" in veri, yol + ".onceki_kur")
         if veri["onceki_kur"] is not None:
             sayisal(veri["onceki_kur"], yol + ".onceki_kur", pozitif=True)
         kosul("referans_kur" in satir, f"$.islemler[{i}].referans_kur")
         if veri["onceki_kur"] is None or satir["referans_kur"] is None:
+            kosul(veri.get("kur_degisimi_esige_ulasti") is None, yol + ".kur_degisimi_esige_ulasti")
             kosul("mutlak_kur_degisim_orani" in veri and veri["mutlak_kur_degisim_orani"] is None,
                   yol + ".mutlak_kur_degisim_orani")
             alan(veri, "kur_degisim_durumu", str, yol)
         else:
             oran = alan(veri, "mutlak_kur_degisim_orani", str, yol)
-            kosul(math.isfinite(float(oran)) and float(oran) >= 0, yol + ".mutlak_kur_degisim_orani")
+            denetim_sayisi(oran, yol + ".mutlak_kur_degisim_orani")
             alan(veri, "kur_degisimi_esige_ulasti", bool, yol)
 
 

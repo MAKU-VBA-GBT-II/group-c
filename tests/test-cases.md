@@ -66,3 +66,7 @@ Depo kökünde `python -m unittest discover -s tests` çalıştırılır.
 | ACP79-06 | Üç önceki işlemde medyan null, boş kur nesnesi, yanlış etiket veya boş gerekçe ayrı ayrı denenir | Her birinde doğrulama hatası |
 | ACP79-07 | Denetim gerekçesi veya etiketi ayrı ayrı null yapılır | Zincir her ikisinde de 1/hata ile durur |
 | ACP79-08 | Önceki kur null iken açıklama çıkarılır veya hesaplanmış oran verilir | Eksik açıklama ya da tutarsız oran reddedilir |
+| ACP79-09 | 505 işlem kaydındaki bir geçmiş sayısı bir artırılır | CSV ile uyuşmayan sayı reddedilir |
+| ACP79-10 | Önceki kur yokken eşik sinyali true yapılır | Sinyal reddedilir |
+| ACP79-11 | Medyan ayrı ayrı -1e-500 ve yanlış pozitif 0.00001 yapılır | İkisi de reddedilir |
+| ACP79-12 | Aynı müşterinin eşzamanlı iki işlemi ters kimlik sırasıyla verilir | İki işlemin de geçmiş sayısı sıfırdır |

@@ -8,6 +8,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from decimal import Decimal
+from statistics import median
 from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -49,6 +51,7 @@ class ZincirTest(unittest.TestCase):
     def calistir(self, yanitlar, *, red_demosu=False, banka_degistir=False, tam_denetim=False,
                  piyasa_degistir=False, komutu_degistir=None, eksik_alan=None, null_yap=False):
         yanitlar = iter(yanitlar)
+        gecmisler = {}
 
         def yapay_ajan(istem, kayit, rol, tur):
             self.cagrilar.append((rol, tur, istem))
@@ -60,9 +63,14 @@ class ZincirTest(unittest.TestCase):
                 self.analiz["islemler"][0]["tutar_try"]["kaynak"] = banka
                 if tam_denetim:
                     with (self.kok / banka).open(encoding="utf-8") as dosya:
-                        self.analiz["islemler"] = [
-                            dict(self.analiz["islemler"][0], islem_id=r["islem_id"])
-                            for r in csv.DictReader(dosya)]
+                        satirlar = list(csv.DictReader(dosya))
+                    self.analiz["islemler"] = [
+                        dict(self.analiz["islemler"][0], islem_id=r["islem_id"]) for r in satirlar]
+                    for r in satirlar:
+                        gecmisler[r["islem_id"]] = [
+                            Decimal(s["islem_tutari_try"]) for s in satirlar
+                            if s["musteri_id"] == r["musteri_id"] and
+                            (s["tarih"], s["islem_saati"]) < (r["tarih"], r["islem_saati"])]
                 if banka_degistir:
                     with (self.kok / banka).open("a", encoding="utf-8") as dosya:
                         dosya.write("\n")
@@ -78,6 +86,13 @@ class ZincirTest(unittest.TestCase):
                                              "mutlak_kur_degisim_orani": None,
                                              "kur_degisim_durumu": "Önceki kur yok."})
                     for r in self.analiz["islemler"]])
+                if tam_denetim:
+                    for satir in rapor["islemler"]:
+                        onceki = gecmisler[satir["islem_id"]]
+                        hesap = satir["hesaplama_denetimi"]
+                        hesap["onceki_islem_sayisi"] = len(onceki)
+                        if len(onceki) >= 3:
+                            hesap["gecmis_medyan_try"] = str(median(onceki))
                 if eksik_alan:
                     satir = rapor["islemler"][0]
                     if eksik_alan not in satir:
