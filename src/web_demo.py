@@ -159,10 +159,10 @@ class Demo:
         if self.cikis is None and len(istekler) > max(kararlar, self.yanitlanan):
             return {**istekler[-1], "sira": len(istekler), "oturum":self.oturum.name}
 
-    def izin_ver(self, sira, onay, oturum=None):
+    def izin_ver(self, sira, onay, oturum):
         with self.kilit:
             izin = self.bekleyen_izin(self.olaylar())
-            if not izin or izin["sira"] != sira or (oturum is not None and izin["oturum"] != oturum):
+            if not izin or izin["sira"] != sira or izin["oturum"] != oturum:
                 raise ValueError("Bu izin isteği artık açık değil.")
             if onay and "secenekler" in izin and "allow_once" not in izin["secenekler"]:
                 raise ValueError("Araç tek kullanımlık izin sunmadı.")

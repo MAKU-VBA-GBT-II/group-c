@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from src.ci_durum import ci_durum
 
 from src.panel_durum import baglanti, beceriler, izler, kanit
@@ -44,23 +44,33 @@ class PanelDurumTest(unittest.TestCase):
                          {"name":"test (windows-latest)","head_sha":sha,"status":"completed","conclusion":"failure"}]}]
             self.assertEqual(ci_durum(KOK)["sonuclar"],{"Linux":"Başarılı","Windows":"Başarısız"})
 
-    def test_kullanici_beklemesi_adaptor_suresini_tuketmez(self):
-        istek={"id":8,"method":"session/request_permission","params":{
-            "toolCall":{"toolCallId":"t","title":"Test komutu"},
-            "options":[{"kind":"allow_once","optionId":"bir"}]}}
-        satirlar=[istek,{"id":1,"result":{"stopReason":"end_turn"}}]
-        surec=SimpleNamespace(stdin=io.StringIO(),stdout=io.StringIO(
-            "".join(json.dumps(e)+"\n" for e in satirlar)))
-        saat=[1.]
+    def test_gec_onay_kalan_acp_suresini_asamaz(self):
+        istek = {"id": 8, "method": "session/request_permission", "params": {
+            "toolCall": {"toolCallId": "t", "title": "Test komutu"},
+            "options": [{"kind": "allow_once", "optionId": "bir"}]}}
+        surec = Mock(stdin=io.StringIO(), stdout=io.StringIO(json.dumps(istek) + "\n"))
+        surec.poll.return_value = None
+        saat = [0.]
+
         def izin(_):
-            saat[0]+=900
+            saat[0] = 11
             return "e"
-        kayit=io.StringIO()
-        with patch("src.cekirdek.monotonic",side_effect=lambda:saat[0]):
-            acp=AcpOturumu(surec,kayit,oku=izin,ekran=io.StringIO())
-            self.assertEqual(acp.istek("session/prompt",{})["stopReason"],"end_turn")
-        self.assertEqual(json.loads(kayit.getvalue().splitlines()[-1])["bekleme_sn"],900)
-        self.assertFalse(acp.zaman_asimi)
+
+        kayit = io.StringIO()
+        with patch("src.cekirdek.monotonic", side_effect=lambda: saat[0]):
+            acp = AcpOturumu(surec, kayit, oku=izin, ekran=io.StringIO(),
+                             ortam={"GRUP_C_ACP_TIMEOUT": "10"})
+            with self.assertRaises(TimeoutError):
+                acp.istek("session/prompt", {})
+            with self.assertRaises(TimeoutError):
+                acp.istek("session/prompt", {})
+        surec.terminate.assert_called_once()
+        surec.wait.assert_called_once_with(timeout=3)
+        mesajlar = [json.loads(x) for x in surec.stdin.getvalue().splitlines()]
+        self.assertEqual(len(mesajlar), 2)
+        self.assertEqual(mesajlar[1]["result"]["outcome"], {"outcome": "cancelled"})
+        olaylar = [json.loads(x)["olay"] for x in kayit.getvalue().splitlines()]
+        self.assertEqual(olaylar[-2:], ["izin_zaman_asimi", "acp_zaman_asimi"])
 
     def test_beceriler(self):
         yollar = beceriler(KOK)
