@@ -136,6 +136,9 @@ def sun(kok, python, ortam, port, tarayici=True):
     for dosya in ("tcmb.css", "tcmb.js"):
         icerik = Path(__file__).with_name(dosya).read_text(encoding="utf-8")
         sayfa = sayfa.replace("__" + dosya + "__", icerik)
+    for uzanti in ("css", "js"):
+        parca = Path(__file__).with_name(f"ajan2_panel.{uzanti}").read_text(encoding="utf-8")
+        sayfa = sayfa.replace(f"/* ajan2_panel.{uzanti} */", parca)
     sayfa = sayfa.replace("__DEMO_TOKEN__", token).encode()
 
     class Istek(BaseHTTPRequestHandler):

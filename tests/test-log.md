@@ -1,3 +1,20 @@
+## 21 Aralık 2026 · Ajan 2 paneli · #81
+
+Windows üzerinde 98 test geçti. Chromium ile kayıtlı analizler, aynı koşuların Ajan 3 raporlarıyla karşılaştırıldı. Tüm sayfalardaki işlem kimlikleri analiz sırasıyla eşleşti. Her iki raporda da eksik veya fazla kimlik yoktu.
+
+| İşlem | Uyumlu | İnceleme gerekli | Yetersiz veri |
+| ---: | ---: | ---: | ---: |
+| 500 | 433 | 67 | 0 |
+| 505 | 437 | 68 | 0 |
+
+[1440 piksel](../docs/ajan2/ajan2-1440.png) ve [390 piksel](../docs/ajan2/ajan2-390.png) ekranlarda yatay taşma görülmedi. Arama, döviz ve karar filtrelerinin birlikte kullanımı, açılır gerekçe, boş sonuç, hatalı veri ve tur değişimi sınandı. Görüntüler kayıtlı ön kontrolden üretildi. #75 için ayrıca canlı ACP oturumu gerekiyor.
+
+Tarayıcı testi için paneli başlatın. Projenin Playwright ve Chromium kurulumunu kullanarak aşağıdaki komutu kendi adresiniz ve aynı koşuya ait dosyalarla çalıştırın. Test ayrı tarayıcı sekmesinde kayıtlı veri kullanır ve yeni ACP oturumu başlatmaz.
+
+    python tests/ajan2_panel_kontrol.py http://127.0.0.1:8766/ <analiz.json> <rapor.json> --ekran docs/ajan2
+
+Kanıt: skills/ajan2-teslim/SKILL.md becerisini kullanarak Python ve Playwright ile ürettim.
+
 ## 21 Aralık 2026 · PR #77 ve #78 birlikte
 
 Windows üzerinde 98 test geçti. Varsayılan çevrimdışı zincirde 500 SAML-D işlemi, değişen eşikler ve ek USD satırıyla 501 işlem denetlendi. Chromium’da inceleme filtresi, ikinci sayfa ve 390 / 1440 piksel ekran genişlikleri doğrulandı.
