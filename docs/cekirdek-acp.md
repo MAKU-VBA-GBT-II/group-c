@@ -110,7 +110,7 @@ Her rol yeni bir ACP oturumunda çalışır. Terminal ACP aracını, rolü, geri
 
 Çekirdek Ajan 1'i `--kaynak tcmb` ile başlatır ve her çağrıya o oturumun ve turun çıktı yolunu verir. Ajan 1'e geri gönderildiğinde komuta red zarfının yolu da eklenir.
 
-Çekirdek, [SAML-D örneklemini](../README.md#kaggle-saml-d) Ajan 1'in aynı koşuda ürettiği en son USD ve EUR alış kurlarıyla TL'ye çevirir. Oturumdaki `sentetik-demo-banka-t<N>.csv` her mevcut döviz için 250 işlem içerir. İki kur da yoksa üretim durur. İşlem saatleri bülten saatinden başlayarak örneklem sırasına göre birer saniye ilerler. Bu saatler ve tarihler demo içindir. Tutarlar `Decimal` ile hesaplanır ve yarım kuruş yukarı yuvarlanır.
+Çekirdek, [SAML-D örneklemini](../README.md#kaggle-saml-d) özgün tutarları koruyarak bülten tarihine taşır. Oturumdaki `sentetik-demo-banka-t<N>.csv` her mevcut döviz için 250 işlem içerir. İki kur da yoksa üretim durur. İşlem saatleri bülten saatinden başlayarak örneklem sırasına göre birer saniye ilerler. Bu saatler ve tarihler demo içindir. Döviz kodu ve tutarı ayrı sütunlardadır.
 
 Ajan 2, `analiz --canli-zorunlu` ile çalışır. Çekirdek, analizdeki her referans kur için Ajan 1 kaydının içeriğini, İstanbul takvimindeki işlem gününü, döviz kodunu ve yayım zamanını doğrular. En az bir eşleşme gerekir. Ajan 2 ile Ajan 3'e aynı CSV yolu verilir. Çekirdek, her çağrıdan önce ve sonra CSV'nin ve önceki ajandan gelen JSON girdisinin SHA-256 özetini karşılaştırır. Ajan 3 onayında nihai rapor gösterilir.
 
@@ -162,7 +162,7 @@ Windows biçimleri de tarandığında bulunan dört ek kayıt:
 
 Çekirdek, Ajan 3 komutunun desteklediği seçenekleri zinciri açarken kontrol eder. [PR #55](https://github.com/MAKU-VBA-GBT-II/group-c/pull/55) ile gelen sözleşme mevcutsa aynı turdaki Ajan 2 analizi, banka CSV’si ve Ajan 2’nin kullandığı özgün Ajan 1 JSON’u Ajan 3’e iletilir. Çekirdek, özgün piyasa dosyasının SHA-256 özetini çağrıdan önce ve sonra kontrol eder. Varsayılan canlı zincirde tüm CSV işlendiğinden `--tam-csv` kullanılır.
 
-Ajan 2 ve Ajan 3 için etkin değerler `--tutar-esigi 500000`, `--medyan-carpani 3`, `--kur-degisim-orani 0.02` ve `--azami-yas-gun 7`. Çekirdek izinli komutta bu değerleri kontrol eder. Bu canlı zincir tarihsel çalışma modu açmaz. Eski Ajan 3 sürümünde temel denetim çalışır ve bu kapsam oturum kaydında görünür. Tam %2 sınırındaki ortak karşılaştırma kararı [#54](https://github.com/MAKU-VBA-GBT-II/group-c/issues/54) kapsamındadır.
+Ajan 2 ve Ajan 3 için etkin değerler `--usd-esigi 20981.53`, `--eur-esigi 22103.20`, `--medyan-carpani 3`, `--kur-degisim-orani 0.02` ve `--azami-yas-gun 7`. Çekirdek izinli komutta bu değerleri kontrol eder. Bu canlı zincir tarihsel çalışma modu açmaz. Eski Ajan 3 sürümünde temel denetim çalışır ve bu kapsam oturum kaydında görünür. Tam %2 sınırındaki ortak karşılaştırma kararı [#54](https://github.com/MAKU-VBA-GBT-II/group-c/issues/54) kapsamındadır.
 
 [#48](https://github.com/MAKU-VBA-GBT-II/group-c/issues/48) için mevcut hafta 2 kaydında üç ajan da `end_turn` döndürdü. Her üç `AppServerUnavailableError` iletisi kapanış aşamasında kaydedildi ve her adaptör süreci kod 0 ile kapandı. İstemci, yanıt öncesi bağlantı kaybını ve `end_turn` sonrası sıfır dışı çıkışı veya zaman aşımını hata olarak işler. Adaptör uyarısının kendisi açık takip konusudur.
 

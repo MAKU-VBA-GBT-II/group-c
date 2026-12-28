@@ -9,7 +9,7 @@ import re
 import shlex
 import subprocess
 from datetime import date, datetime, timedelta, timezone
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation
 from itertools import groupby
 from statistics import median
 from pathlib import Path
@@ -102,7 +102,8 @@ def analiz_dogrula(veri, piyasa):
         gorulen.add(kimlik)
         an = zaman(alan(kayit, "islem_zamani", str, yol), yol + ".islem_zamani")
         kod = doviz(kayit, yol)
-        sayisal(alan(kayit, "tutar_try", dict, yol), yol + ".tutar_try")
+        kosul(kod in {"USD", "EUR"} and "tutar_try" not in kayit, yol + ".doviz_tutari")
+        sayisal(alan(kayit, "doviz_tutari", dict, yol), yol + ".doviz_tutari", pozitif=True)
         kosul("referans_kur" in kayit, yol + ".referans_kur")
         kur = kayit["referans_kur"]
         if kur is not None:
@@ -149,10 +150,6 @@ def json_oku(yol):
     return nesne(veri, yol.name), hashlib.sha256(ham).hexdigest()
 
 
-def try_tutari(tutar, kur):
-    return (Decimal(tutar) * Decimal(str(kur))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-
-
 def denetim_sayisi(deger, yol):
     kosul(type(deger) in (str, int, float), yol)
     try:
@@ -166,10 +163,15 @@ def denetim_sayisi(deger, yol):
 def banka_gecmisi(banka):
     kayitlar = []
     with banka.open(encoding="utf-8-sig", newline="") as dosya:
-        for r in csv.DictReader(dosya):
+        reader = csv.DictReader(dosya)
+        native = "doviz_tutari" in (reader.fieldnames or [])
+        key = "doviz_tutari" if native else "islem_tutari_try"
+        for r in reader:
             musteri = alan(r, "musteri_id", str)
             an = datetime.fromisoformat(alan(r, "tarih", str) + "T" + alan(r, "islem_saati", str))
-            tutar = denetim_sayisi(r.get("islem_tutari_try"), "islem_tutari_try")
+            tutar = denetim_sayisi(r.get(key), key)
+            if native:
+                musteri = (musteri, alan(r, "doviz_cinsi", str))
             kayitlar.append((musteri, an, alan(r, "islem_id", str), tutar))
     beklenen = {}
     for _, grup in groupby(sorted(kayitlar), key=lambda r: r[0]):
@@ -181,12 +183,14 @@ def banka_gecmisi(banka):
                 kosul(kimlik not in beklenen, "tam CSV kapsamı")
                 beklenen[kimlik] = ozet
                 tutarlar.append(tutar)
-    return beklenen
+    return beklenen, native
 
 
 def tam_rapor_dogrula(rapor, banka):
     kosul(rapor.get("hesaplama_sinirlari") == [], "hesaplama_sinirlari")
-    beklenen = banka_gecmisi(banka)
+    beklenen, native = banka_gecmisi(banka)
+    esik_key = "islem_esigi" if native else "islem_esigi_try"
+    medyan_key = "gecmis_medyan" if native else "gecmis_medyan_try"
     kimlikler = [r["islem_id"] for r in rapor["islemler"]]
     kosul(beklenen and len(set(kimlikler)) == len(kimlikler) == len(beklenen)
           and set(kimlikler) == set(beklenen), "tam CSV kapsamı")
@@ -203,15 +207,15 @@ def tam_rapor_dogrula(rapor, banka):
         sayi = veri.get("onceki_islem_sayisi")
         adet, beklenen_medyan = beklenen[satir["islem_id"]]
         kosul(type(sayi) is int and sayi == adet, yol + ".onceki_islem_sayisi")
-        esik_yolu = yol + ".islem_esigi_try"
-        kosul(denetim_sayisi(veri.get("islem_esigi_try"), esik_yolu) > 0, esik_yolu)
+        esik_yolu = yol + "." + esik_key
+        kosul(denetim_sayisi(veri.get(esik_key), esik_yolu) > 0, esik_yolu)
         # Yetersiz geçmişte alanlar açıkça null olmalı, anahtar atlanamaz.
-        kosul("gecmis_medyan_try" in veri, yol + ".gecmis_medyan_try")
-        medyan = veri["gecmis_medyan_try"]
+        kosul(medyan_key in veri, yol + "." + medyan_key)
+        medyan = veri[medyan_key]
         if sayi < 3:
-            kosul(medyan is None, yol + ".gecmis_medyan_try")
+            kosul(medyan is None, yol + "." + medyan_key)
         else:
-            medyan_yolu = yol + ".gecmis_medyan_try"
+            medyan_yolu = yol + "." + medyan_key
             kosul(isinstance(medyan, str) and denetim_sayisi(medyan, medyan_yolu) == beklenen_medyan,
                   medyan_yolu)
         kosul("onceki_kur" in veri, yol + ".onceki_kur")
@@ -240,8 +244,8 @@ def banka_uret(yol, piyasa, ekler=()):
               and adres.path == f"/kurlar/{an:%Y%m}/{an:%d%m%Y}.xml"
               and an.date().isoformat() == kayit["tarih"], "TCMB bülteni tarihi ve kaynağı")
         kod = kayit["doviz_cinsi"]
-        if kod not in kurlar or an > kurlar[kod][0]:
-            kurlar[kod] = an, kur["deger"]
+        if kod not in kurlar or an > kurlar[kod]:
+            kurlar[kod] = an
 
     kaynak = Path(__file__).resolve().parents[1] / "data/saml-d-500.csv"
     with kaynak.open(encoding="utf-8", newline="") as dosya:
@@ -250,7 +254,7 @@ def banka_uret(yol, piyasa, ekler=()):
     satirlar = []
     for sira, islem in enumerate(islemler):
         kod = islem["doviz_cinsi"]
-        an, kur = kurlar[kod]
+        an = kurlar[kod]
         zaman_damgasi = an + timedelta(seconds=sira)
         kosul(zaman_damgasi.date() == an.date(), "İşlem bülten gününü aşıyor")
         satirlar.append({
@@ -259,11 +263,11 @@ def banka_uret(yol, piyasa, ekler=()):
             "islem_saati": zaman_damgasi.time().isoformat(),
             "doviz_cinsi": kod,
             "musteri_id": islem["musteri_id"],
-            "islem_tutari_try": try_tutari(islem["doviz_tutari"], kur),
+            "doviz_tutari": islem["doviz_tutari"],
         })
     for i, (kod, tutar) in enumerate(ekler, 1):
         kosul(kod in kurlar, "Ek işlem için TCMB kuru bulunamadı")
-        an = kurlar[kod][0]
+        an = kurlar[kod]
         damga = an + timedelta(seconds=len(satirlar))
         kosul(damga.date() == an.date(), "Ek işlem bülten gününü aşıyor")
         satirlar.append({
@@ -272,7 +276,7 @@ def banka_uret(yol, piyasa, ekler=()):
             "islem_saati": damga.time().isoformat(),
             "doviz_cinsi": kod,
             "musteri_id": f"EK-MUSTERI-{kod}",
-            "islem_tutari_try": tutar,
+            "doviz_tutari": tutar,
         })
     with yol.open("x", encoding="utf-8", newline="") as dosya:
         yazici = csv.DictWriter(dosya, fieldnames=list(satirlar[0]))
@@ -286,7 +290,8 @@ def dosya_ozeti(yol):
 
 
 HESAPLAMA_ESIKLERI = (
-    ("--tutar-esigi", "500000"),
+    ("--usd-esigi", "20981.53"),
+    ("--eur-esigi", "22103.20"),
     ("--medyan-carpani", "3"),
     ("--kur-degisim-orani", "0.02"),
     ("--azami-yas-gun", "7"),
@@ -496,7 +501,7 @@ def _akisi_calistir(kok, oturum, is_metni, calistir, olay_yaz, ekran, denetim_re
                     analiz_dogrula(veri, ciktilar["ajan1"][1])
                     eslesmeler = [satir for satir in veri["islemler"] if satir["referans_kur"] is not None]
                     kosul(bool(eslesmeler), "demo referans kur eşleşmesi (0)")
-                    kosul(all(satir["tutar_try"]["kaynak"] == banka for satir in veri["islemler"]),
+                    kosul(all(satir["doviz_tutari"]["kaynak"] == banka for satir in veri["islemler"]),
                           "analiz tutarlarının banka CSV yolu")
                     yaz("referans_kur_eslesmeleri", ajan=rol, tur=tur, adet=len(eslesmeler))
                     ekran(f"Referans kur eşleşmesi: {len(eslesmeler)}")

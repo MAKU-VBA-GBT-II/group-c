@@ -26,8 +26,8 @@ def dene(page, piyasa, klasor, ayar):
     veri = oku(analiz)
     assert len(veri["islemler"]) == 500 + len(ekler)
     for row in veri["islemler"]:
-        assert row["tutar_try"]["kaynak"] == banka.as_posix()
-        assert row["tutar_try"]["uretim_zamani"]
+        assert row["doviz_tutari"]["kaynak"] == banka.as_posix()
+        assert row["doviz_tutari"]["uretim_zamani"]
     kontrol(page, veri, oku(rapor), None)
     if not ayar:
         durum = dict(oturum="prova", cikis=0, calisiyor=False, mesajlar=[], izin=None,
@@ -56,7 +56,7 @@ def main(piyasa):
                 page.set_default_timeout(6000)
                 page.add_init_script("window.setInterval = () => 0")
                 for ayar in ({}, {"ekler": "USD 650000.50\nEUR 25000\nUSD 50\nEUR 200\nUSD 100"},
-                             {"tutar": 300000}, {"carpan": 2}, {"oran": 1}):
+                             {"usd": 300000}, {"eur": 300000}, {"carpan": 2}, {"oran": 1}):
                     with page.expect_response("**/api/durum"):
                         page.goto(url)
                     with TemporaryDirectory() as klasor:

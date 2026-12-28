@@ -17,7 +17,7 @@ python src/ajan2_analiz.py analiz --piyasa ajan1-t0.json --banka banka.csv --cik
 python -m unittest discover -s tests -p "test_ajan2*.py"
 ```
 
-Sabit sınırlar SAML-D içindeki 250’şer gözlemin sıralı 238. tutarıdır. USD için 20.981,53 ve EUR için 22.103,20 kullanılır. İstenirse `--usd-esigi` ve `--eur-esigi` ayrı verilir. Aynı müşteri ve dövizde üç önceki işlemden itibaren eşik en az medyanın üç katıdır. Kur yalnız değişim sinyalinde kullanılır. Eski panel ve Ajan 3 geçişi tamamlanana kadar aşağıdaki TL demo talimatları eski şemaya aittir.
+Sabit sınırlar SAML-D içindeki 250’şer gözlemin sıralı 238. tutarıdır. USD için 20.981,53 ve EUR için 22.103,20 kullanılır. İstenirse `--usd-esigi` ve `--eur-esigi` ayrı verilir. Aynı müşteri ve dövizde üç önceki işlemden itibaren eşik en az medyanın üç katıdır. Kur yalnız değişim sinyalinde kullanılır. Eski TL oturumları yalnız tarihsel kanıttır.
 
 [Kutu grafiği ve açıklaması](docs/ajan2/duyuru14-92-94.md)
 
@@ -71,14 +71,14 @@ Web panelinde Codex ACP ile 505 işlem yeniden hesaplandı. 437 işlem piyasa il
 ### Derste canlı gösterim
 
 1. ZIP'i bir klasöre çıkar. Windows'ta `python baslat.py` veya `Baslat-Windows.cmd`, macOS ve Linux'ta `python3 baslat.py` kullan. İlk kurulum ve canlı veri için internet gerekir. Açılan terminali açık tut.
-2. Öğretim elemanının kendi hesabıyla kullanacağı ACP aracını seç. **+ 5 örnek işlem** ile aynı müşteriye beş işlem ekle. **Analiz eşikleri** bölümünde 500.000 TL, 3× ve %2 değerlerini kontrol et.
+2. Öğretim elemanının kendi hesabıyla kullanacağı ACP aracını seç. **+ 5 örnek işlem** ile aynı müşteriye beş işlem ekle. **Analiz eşikleri** bölümünde 20.981,53 USD, 22.103,20 EUR, 3× ve %2 değerlerini kontrol et.
 3. **Görevi Başlat** ile çalıştır. Her izin ekranında ajanı, betiği, girdi ve çıktı yollarını doğrula. Beklenmeyen komuta izin verme. **Durdur** koşuyu sonlandırır.
 4. Piyasa kartlarında TCMB tarihini ve kaynak bağlantılarını göster. **İşlem analizi** bölümünde `EK-` ara. Nihai raporda EK-4 ve EK-5'i seçerek tutarları eşikle ve iki ajanın gerekçeleriyle karşılaştır. Tek bültende önceki kur yoksa değişim oranı hesaplanamaz.
 5. Onaylanan JSON raporunu ve JSONL oturumunu indir. **Kontrollü geri gönderme** ile ayrı bir koşu başlat. Ajan 3'ün gerekçeli reddini ve Ajan 2'nin yeni turunu koşu kaydında göster. Her koşunun kanıtı kendi `runs/` dizinindedir.
 
 [Mobil görünüm](docs/web-demo-390.png) · [Gerçek koşunun 505 işlemi](docs/web-sonuc.png) · [İşlem karşılaştırması](docs/web-denetim.png) · [Duyuru 14](https://github.com/MAKU-VBA-GBT-II/ders/blob/HEAD/Duyuru-14_2026-12-10.md)
 
-Panel hesap girişi istemeden açılır. Araç kurulumu koşu başlatıldığında yapılır. Görevi ve eşikleri düzenleyebilir, her satıra döviz kodu ve TL tutarı yazarak en çok 20 sentetik işlem ekleyebilirsin (örneğin USD 650000.50). Gerçek müşteri verisi girme. İki kurla 500 SAML-D işlemi üretilir. Ek tutarlar zaten TL cinsindedir. Her döviz için ayrı bir sentetik müşteri kullanılır. Aynı dövizden en az dört satır ekleyerek medyan eşiğini sınayabilirsin. Sonuçlarda **İnceleme** filtresi yalnızca takip gerektiren satırları gösterir. Her sayfada beş işlem yer alır. **Durdur** çalışan zinciri ve alt süreçlerini sonlandırır.
+Panel hesap girişi istemeden açılır. Araç kurulumu koşu başlatıldığında yapılır. Görevi ve eşikleri düzenleyebilir, her satıra döviz kodu ve o para birimindeki tutarı yazarak en çok 20 sentetik işlem ekleyebilirsin (örneğin USD 650000.50). Gerçek müşteri verisi girme. İki kurla 500 SAML-D işlemi üretilir. Ek tutarlar yazılan döviz cinsindedir. Her döviz için ayrı bir sentetik müşteri kullanılır. Aynı dövizden en az dört satır ekleyerek medyan eşiğini sınayabilirsin. Sonuçlarda **İnceleme** filtresi yalnızca takip gerektiren satırları gösterir. Her sayfada beş işlem yer alır. **Durdur** çalışan zinciri ve alt süreçlerini sonlandırır.
 
 `GRUP_C_ACP_TIMEOUT` izin bekleme dahil her ACP isteğinin toplam süresini, `GRUP_C_IZIN_TIMEOUT` ise tek bir izin için üst sınırı saniye cinsinden belirler. İkisi de varsayılan olarak 300 saniyedir. İlk dolan sınırda oturum kapatılır, bekleyen izin iptal edilir ve `izin_zaman_asimi` kaydedilir. Adaptör yanıt vermezse Çekirdek onu kapatır ve `acp_zaman_asimi` yazar. Başlatıcıda kısa ortam kontrolleri için 90 saniye, bağımlılık ve Chromium kurulum adımları için 600 saniye sınırı vardır.
 
@@ -88,7 +88,7 @@ Linux’ta `python3 baslat.py --sadece-kur` Chromium için eksik sistem paketler
 
 ## Gerçek sonuçlar ve doğrulama
 
-22 Aralık bülteninde 505 işlemin 437'si uyumlu, 68'i inceleme gerektiren işlem olarak etiketlendi. EK-5 için 850.000 TL tutar, 630.000 TL eşiğini 220.000 TL aştı. Önceki kur bulunmadığı için kur değişim oranı hesaplanamadı.
+Eski TL koşusunda 22 Aralık bülteninde 505 işlemin 437'si uyumlu, 68'i inceleme gerektiren işlem olarak etiketlendi. EK-5 için 850.000 TL tutar, 630.000 TL eşiğini 220.000 TL aştı. Önceki kur bulunmadığı için kur değişim oranı hesaplanamadı.
 
 [Normal Codex oturumu](runs/20261222T200813406161Z-72d5b1ab/oturum.jsonl) · [Rapor](runs/20261222T200813406161Z-72d5b1ab/rapor-t0.json) · [Geri gönderme oturumu](runs/20261222T123430931529Z-c309636d/oturum.jsonl) · [Denetim ekranı](docs/web-denetim.png)
 
@@ -123,7 +123,7 @@ Canlı zincir [SAML-D](https://www.kaggle.com/datasets/berkanoztas/synthetic-tra
 
 Kaynak CSV sırasıyla ilk 250 Euro ve ilk 250 US dollar ödemesi seçildi. `Payment_currency` kodları EUR ve USD olarak değiştirildi. `Amount` korundu. `Sender_account` değerleri ilk görülme sırasıyla 161 müşteri koduna eşlendi. İşlem kimliğindeki sayı başlıktan sonraki kaynak kayıt sırasıdır. Kaynak etiketleri kullanılmaz. Örneklem, genel işlem dağılımını temsil etmez.
 
-Demo için tarihler ve saatler [TCMB bültenine uyarlanır](docs/cekirdek-acp.md). Ajan 2, TRY tutarını ve müşteri geçmişini değerlendirir. İnceleme kararı suç tespiti anlamına gelmez.
+Demo için tarihler ve saatler [TCMB bültenine uyarlanır](docs/cekirdek-acp.md). Ajan 2, özgün döviz tutarını ve müşteri geçmişini değerlendirir. İnceleme kararı suç tespiti anlamına gelmez.
 
 Örneklemi yeniden üretmek için Kaggle ZIP dosyasını indirip depo kökünde `python src/saml_ornekle.py "SAML-D.zip"` çalıştırın. Dosya adını indirdiğiniz arşive göre düzenleyin.
 

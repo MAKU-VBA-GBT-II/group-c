@@ -1,6 +1,6 @@
 // Yalnızca sunucunun bildirdiği son tur ve aynı oturumun raporu.
 function hazirla() {
-  const ornek = [180000,200000,220000,550000,850000].map(t => "USD "+t).join("\n");
+  const ornek = [8000,9000,10000,25000,35000].map(t => "USD "+t).join("\n");
   const kutu = el("ekler");
   function say() {
     const n = kutu.value.split(/\r?\n/).filter(s=>s.trim()).length;
@@ -10,9 +10,9 @@ function hazirla() {
     el("bes").setAttribute("aria-pressed", String(kutu.value===ornek));
   }
   function limits(){
-    el("limits").textContent=[para.format(+el("tutar").value),el("carpan").value+"×","%"+el("oran").value].join(" · ");
+    el("limits").textContent=[para(+el("usd").value,"USD"),para(+el("eur").value,"EUR"),el("carpan").value+"×","%"+el("oran").value].join(" · ");
   }
-  for(const id of ["tutar","carpan","oran"]) el(id).oninput=limits;
+  for(const id of ["usd","eur","carpan","oran"]) el(id).oninput=limits;
   limits();
   kutu.oninput=say;
   function sec(deger) {
@@ -43,12 +43,12 @@ function hesaplamaTam(r, kaynak) {
   const sayi=v=>dolu(v) && Number.isFinite(Number(v)) && Number(v)>=0;
   if(!kaynak || !d || !dolu(r.denetim_gerekcesi) || !dolu(r.gerekce) ||
      r.gerekce!==kaynak.gerekce || r.analiz_sonucu!==kaynak.analiz_sonucu ||
-     !r.tutar_try || r.tutar_try.deger!==kaynak.tutar_try?.deger) return false;
+     r.doviz_cinsi!==kaynak.doviz_cinsi || !r.doviz_tutari || r.doviz_tutari.deger!==kaynak.doviz_tutari?.deger) return false;
   const etiket=r.analiz_sonucu==="inceleme_gerekli" ? "aciklanamayan_islem" : r.analiz_sonucu;
   if(!dolu(etiket) || r.denetim_etiketi!==etiket ||
-     !sayi(d.islem_esigi_try) || Number(d.islem_esigi_try)<=0 ||
+     !sayi(d.islem_esigi) || Number(d.islem_esigi)<=0 ||
      !Number.isInteger(d.onceki_islem_sayisi) || d.onceki_islem_sayisi<0) return false;
-  if(d.onceki_islem_sayisi<3 ? d.gecmis_medyan_try!==null : !sayi(d.gecmis_medyan_try)) return false;
+  if(d.onceki_islem_sayisi<3 ? d.gecmis_medyan!==null : !sayi(d.gecmis_medyan)) return false;
 
   // Explicit null records unavailable rates. Missing fields are incomplete.
   if(d.onceki_kur===undefined || r.referans_kur===undefined) return false;
@@ -101,14 +101,14 @@ function denetimGoster(s, aktif, analiz, son) {
   chart.className="comparison";
   const detay=document.createElement("div");
   detay.className="audit";
-  for(const r of [...rows].reverse()) select.add(new Option(r.islem_id+" · "+para.format(r.tutar_try.deger),r.islem_id));
+  for(const r of [...rows].reverse()) select.add(new Option(r.islem_id+" · "+para(r.doviz_tutari.deger,r.doviz_cinsi),r.islem_id));
   function goster(){
     const r=rows.find(i=>i.islem_id===select.value), d=r.hesaplama_denetimi;
     detay.replaceChildren();
     chart.replaceChildren();
-    const tutar=Number(r.tutar_try.deger), esik=Number(d.islem_esigi_try);
+    const tutar=Number(r.doviz_tutari.deger), esik=Number(d.islem_esigi);
     const fark=Math.round((tutar-esik)*100)/100;
-    const durum=fark===0?"Tam eşikte":para.format(Math.abs(fark))+(fark>0?" eşik üzerinde":" eşik altında");
+    const durum=fark===0?"Tam eşikte":para(Math.abs(fark),r.doviz_cinsi)+(fark>0?" eşik üzerinde":" eşik altında");
     const sonuc=document.createElement("strong");
     sonuc.textContent=durum;
     chart.append(sonuc);
@@ -122,15 +122,15 @@ function denetimGoster(s, aktif, analiz, son) {
       cubuk.className=etiket==="İşlem tutarı"?(fark>=0?"risk":"normal"):"limit";
       alan.append(cubuk);
       const sayi=document.createElement("b");
-      sayi.textContent=para.format(deger);
+      sayi.textContent=para(deger,r.doviz_cinsi);
       satir.append(ad,alan,sayi);
       chart.append(satir);
     }
     for(const [baslik,aciklama] of [
       ["Ajan 2 · Analiz",map.get(r.islem_id).gerekce],
       ["Ajan 3 · Denetim",r.denetim_gerekcesi],
-      ["İşlem eşiği · "+para.format(d.islem_esigi_try),d.onceki_islem_sayisi+" önceki işlem · "+
-        (d.gecmis_medyan_try==null?"Medyan uygulanmadı":"Medyan "+para.format(d.gecmis_medyan_try))]]){
+      ["İşlem eşiği · "+para(d.islem_esigi,r.doviz_cinsi),d.onceki_islem_sayisi+" önceki işlem · "+
+        (d.gecmis_medyan==null?"Medyan uygulanmadı":"Medyan "+para(d.gecmis_medyan,r.doviz_cinsi))]]){
       const box=document.createElement("div");
       const title=document.createElement("strong");
       title.textContent=baslik;

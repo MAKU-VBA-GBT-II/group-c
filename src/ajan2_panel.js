@@ -36,7 +36,7 @@ function ajan2Goster(kok, veri, durum, aktif) {
   };
   const tumu = veri.islemler;
   if (!Array.isArray(tumu) || tumu.some(i => !i || !Object.hasOwn(sonuc, i.analiz_sonucu)
-      || !Number.isFinite(i.tutar_try?.deger) || typeof i.islem_id !== "string"
+      || !Number.isFinite(i.doviz_tutari?.deger) || typeof i.islem_id !== "string"
       || !i.islem_id.trim() || typeof i.doviz_cinsi !== "string" || !i.doviz_cinsi.trim())) {
     return mesaj("Analiz verisi eksik veya geçersiz. JSON çıktısını kontrol edin.", true);
   }
@@ -84,7 +84,7 @@ function ajan2Goster(kok, veri, durum, aktif) {
   const tablo = ekle(kok, "table");
   tablo.setAttribute("aria-label", "İşlem analizi");
   const ust = tablo.createTHead().insertRow();
-  for (const ad of ["İşlem kimliği", "Döviz", "Tutar (TL)", "Karar", "Gerekçe"]) {
+  for (const ad of ["İşlem kimliği", "Döviz", "Tutar", "Karar", "Gerekçe"]) {
     ekle(ust, "th", ad).scope = "col";
   }
   const satirlar = tablo.createTBody();
@@ -110,7 +110,7 @@ function ajan2Goster(kok, veri, durum, aktif) {
       const [ad, renk] = sonuc[i.analiz_sonucu];
       ekle(satir, "th", i.islem_id).scope = "row";
       ekle(satir, "td", i.doviz_cinsi);
-      ekle(satir, "td", para.format(i.tutar_try.deger));
+      ekle(satir, "td", para(i.doviz_tutari.deger,i.doviz_cinsi));
       ekle(satir.insertCell(), "span", ad, "a2-etiket " + renk);
       const neden = ekle(satir.insertCell(), "details");
       ekle(neden, "summary", "Gerekçe");

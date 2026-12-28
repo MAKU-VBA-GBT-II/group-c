@@ -11,14 +11,19 @@ from unittest.mock import patch
 
 import baslat
 from src.cekirdek import AcpOturumu, KOK, ayarlari_oku
-from src.cekirdek_zincir import try_tutari
+
 from src.senaryo import senaryo
 from src.web_demo import Demo
 
 
 class SenaryoTest(unittest.TestCase):
-    def test_kurus(self):
-        self.assertEqual(str(try_tutari("100", 55.053)), "5505.30")
+    def test_iki_esik(self):
+        args, extra = senaryo({"usd": "100", "eur": "220.45", "ekler": "EUR 50.30"})
+        self.assertEqual(dict(args)["--usd-esigi"], "100")
+        self.assertEqual(dict(args)["--eur-esigi"], "220.45")
+        self.assertEqual(extra, [("EUR", "50.30")])
+        with self.assertRaises(ValueError):
+            senaryo({"tutar": 500000})
 
     def test_gecersiz(self):
         for veri in ({"oran": "NaN"}, {"carpan": 0}, {"ekler": "USD 1.333"}, {"ekler": "GBP 5"}):

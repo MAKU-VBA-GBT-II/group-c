@@ -36,10 +36,11 @@ def dogrula(klasor):
     tam_rapor_dogrula(rapor, klasor / "sentetik-demo-banka-t0.csv")
     veriler = {i["islem_id"]: i for i in analiz}
     gerekli(len(veriler) == len(analiz) == len(rapor["islemler"]), "kimlikler")
+    tutar = "doviz_tutari" if "--usd-esigi" in ilk.get("esikler", {}) else "tutar_try"
     for satir in rapor["islemler"]:
         kimlik = satir["islem_id"]
         gerekli(kimlik in veriler, kimlik)
-        for alan in ("analiz_sonucu", "gerekce", "tutar_try", "doviz_cinsi", "referans_kur"):
+        for alan in ("analiz_sonucu", "gerekce", tutar, "doviz_cinsi", "referans_kur"):
             gerekli(veriler[kimlik][alan] == satir[alan], f"{kimlik} {alan}")
     return Counter(i["analiz_sonucu"] for i in analiz)
 

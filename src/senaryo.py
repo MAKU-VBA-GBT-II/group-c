@@ -13,8 +13,11 @@ def sayi(deger):
 def senaryo(veri):
     if not isinstance(veri, dict):
         raise ValueError("Geçersiz senaryo.")
+    if "tutar" in veri:
+        raise ValueError("USD ve EUR eşiklerini ayrı girin.")
     esikler = (
-        ("--tutar-esigi", str(sayi(veri.get("tutar", 500000)))),
+        ("--usd-esigi", str(sayi(veri.get("usd", "20981.53")))),
+        ("--eur-esigi", str(sayi(veri.get("eur", "22103.20")))),
         ("--medyan-carpani", str(sayi(veri.get("carpan", 3)))),
         ("--kur-degisim-orani", str(sayi(veri.get("oran", 2)) / 100)),
         ("--azami-yas-gun", "7"),
@@ -28,6 +31,6 @@ def senaryo(veri):
             continue
         alanlar = satir.split()
         if len(alanlar) != 2 or alanlar[0] not in ("USD", "EUR"):
-            raise ValueError("Her satıra döviz ve TL tutarı girin. Örnek: USD 650000.50")
+            raise ValueError("Her satıra döviz kodunu ve o dövizdeki tutarı girin. Örnek: USD 25000.50")
         ekler.append((alanlar[0], format(sayi(alanlar[1]), ".2f")))
     return esikler, ekler

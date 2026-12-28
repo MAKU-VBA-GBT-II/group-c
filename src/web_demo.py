@@ -92,7 +92,7 @@ class Demo:
             self.baslangic, self.bitis = monotonic(), None
             self.iptal = False
             self.sayac["toplam"] += 1
-            self.ayar = {k: ayarlar[k] for k in ("tutar","carpan","oran","ekler") if k in ayarlar}
+            self.ayar = {k: ayarlar[k] for k in ("usd","eur","carpan","oran","ekler") if k in ayarlar}
             self.ayar.update(arac=arac, gorev=gorev.strip())
             self.surec, self.oturum, self.cikis = surec, None, None
             self.mesajlar, self.yanitlanan = [], 0

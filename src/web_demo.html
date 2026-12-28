@@ -83,12 +83,13 @@ main{width:min(100%,1350px);padding:clamp(1rem,4vw,3.2rem);margin:0 auto;min-wid
         <label class="taskText">Görev açıklaması<textarea id="gorev" required maxlength="1000" rows="3">TCMB USD ve EUR alış kurlarını sentetik banka işlemleriyle analiz edip denetle</textarea></label>
         <details class="advanced"><summary>Analiz eşikleri <span id="limits"></span></summary>
           <div class="parameters">
-        <label>Tutar eşiği (TL)<input id="tutar" type="number" required min="0.01" step="0.01" value="500000"></label>
+        <label>USD eşiği<input id="usd" type="number" required min="0.01" step="0.01" value="20981.53"></label>
+        <label>EUR eşiği<input id="eur" type="number" required min="0.01" step="0.01" value="22103.20"></label>
         <label>Medyan çarpanı<input id="carpan" type="number" required min="0.01" step="0.01" value="3"></label>
         <label>Kur değişimi (%)<input id="oran" type="number" required min="0.01" step="0.01" value="2"></label>
           </div>
         </details>
-        <details id="ekAlan"><summary>Ek işlemler <span id="ekOzet"></span></summary><label><small>En fazla 20 sentetik işlem girin. Her satıra USD veya EUR ve TL tutarı yazın.</small><textarea id="ekler" aria-label="Ek işlemler" rows="3" placeholder="USD 650000.50&#10;EUR 25000"></textarea></label></details>
+        <details id="ekAlan"><summary>Ek işlemler <span id="ekOzet"></span></summary><label><small>En fazla 20 sentetik işlem girin. Her satıra USD veya EUR koduyla kendi para birimindeki tutarı yazın.</small><textarea id="ekler" aria-label="Ek işlemler" rows="3" placeholder="USD 26000.50&#10;EUR 25000"></textarea></label></details>
       </fieldset>
       <div class="actions">
 
@@ -170,7 +171,8 @@ main{width:min(100%,1350px);padding:clamp(1rem,4vw,3.2rem);margin:0 auto;min-wid
 __tcmb.js__
 const token = "__DEMO_TOKEN__";
 const el = id => document.getElementById(id);
-const para = new Intl.NumberFormat("tr-TR", {style:"currency",currency:"TRY"});
+const miktar = new Intl.NumberFormat("tr-TR", {minimumFractionDigits:2,maximumFractionDigits:2});
+const para = (deger, kod) => miktar.format(deger) + " " + kod;
 const kur = new Intl.NumberFormat("tr-TR", {maximumFractionDigits: 6});
 let istek = null;
 let islemde = false;
@@ -229,7 +231,7 @@ function islemleriGoster(govde, kayitlar) {
     for (const i of kayit.slice(bas, bas + 5)) {
       const karar = i.denetim_etiketi || i.analiz_sonucu;
       const ref = i.referans_kur ? " · Kur " + kur.format(i.referans_kur.deger) : "";
-      satir(liste, i.islem_id + " · " + i.doviz_cinsi, para.format(i.tutar_try.deger), karar.replaceAll("_", " ") + ref);
+      satir(liste, i.islem_id + " · " + i.doviz_cinsi, para(i.doviz_tutari.deger,i.doviz_cinsi), karar.replaceAll("_", " ") + ref);
     }
     const geri = document.createElement("button"), ileri = document.createElement("button");
     geri.textContent = "Önceki";
@@ -297,11 +299,11 @@ function guncelle(s) {
   if(s.ayar && s.oturum && el("ayarlar").dataset.run!==s.oturum){
     el("ayarlar").dataset.run=s.oturum;
     for(const [id,value] of Object.entries(s.ayar)){
-      if(["arac","gorev","tutar","carpan","oran","ekler"].includes(id)) el(id).value=value;
+      if(["arac","gorev","usd","eur","carpan","oran","ekler"].includes(id)) el(id).value=value;
     }
     el("arac").onchange();
     el("ekler").oninput();
-    el("tutar").oninput();
+    el("usd").oninput();
   }
   el("tur").textContent = aktif ? "Tur " + aktif.tur + " · En fazla 2 geri gönderme" : "En fazla 2 geri gönderme";
   const analizAdi = aktif ? "ajan2-t" + aktif.tur + ".json" :
@@ -407,7 +409,7 @@ function baslat(red) {
       return;
     }
   }
-  const ayarlar = Object.fromEntries(["tutar","carpan","oran","ekler"].map(id => [id, el(id).value]));
+  const ayarlar = Object.fromEntries(["usd","eur","carpan","oran","ekler"].map(id => [id, el(id).value]));
   return gonder("/api/baslat", {arac:el("arac").value, gorev:el("gorev").value, red, ayarlar});
 }
 hazirla();
