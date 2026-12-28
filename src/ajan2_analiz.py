@@ -90,6 +90,8 @@ def load_market(path, max_age_days, *, require_live=False):
             raise InvalidInput(f"{rate_path}.deger", "Kur sonlu ve pozitif olmalı.")
         source(rate, rate_path, require_live)
         moment = timestamp(rate, "uretim_zamani", rate_path)
+        if require_live and moment.astimezone(ISTANBUL).date() != day:
+            raise InvalidInput(f"{rate_path}.uretim_zamani", "Yayın günü kur tarihiyle uyuşmuyor.")
         key = (day, currency)
         if key in rates:
             raise InvalidInput(location, "Tarih ve döviz cinsi çifti yinelenmiş.")
@@ -135,7 +137,7 @@ def load_transactions(path):
         reader = csv.DictReader(stream)
         fields = set(reader.fieldnames or [])
         native = "doviz_tutari" in fields
-        if native == ("islem_tutari_try" in fields):
+        if len(fields & {"doviz_tutari", "islem_tutari_try"}) != 1 or len(fields) != len(reader.fieldnames or []):
             raise ValueError("Tek bir tutar sütunu gerekli.")
         for index, row in enumerate(reader, start=2):
             try:
@@ -191,9 +193,9 @@ def analyse(bank_path, market, threshold, multiplier, rate_threshold):
             limits[code] = Decimal(str(value))
     else:
         # Eski Çekirdek ve Ajan 3 ile ortak tarihsel testler.
-        if isinstance(threshold, dict):
+        if threshold is None or isinstance(threshold, dict):
             raise ValueError("Döviz eşikleri için doviz_tutari sütunu gerekli.")
-        threshold = Decimal(str(500000 if threshold is None else threshold))
+        threshold = Decimal(str(threshold))
     multiplier = Decimal(str(multiplier))
     history = defaultdict(list)
     results = []
@@ -222,7 +224,7 @@ def analyse(bank_path, market, threshold, multiplier, rate_threshold):
         if native:
             reason += f" Uygulanan eşik {limit} {currency}."
             if not reference or not previous:
-                reason += " Kur değişimi hesaplanamadı."
+                reason += " Karşılaştırma için iki uygun kur bulunamadı."
             elif market_move and exact_amount < limit:
                 reason += " Kur değişimi sinyali var."
         results.append({

@@ -3,6 +3,7 @@ import json
 import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 from datetime import datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -10,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from ajan2_analiz import ISTANBUL, analyse, currency_limits
+from ajan2_analiz import ISTANBUL, InvalidInput, analyse, currency_limits, load_market
 
 
 class DovizTesti(unittest.TestCase):
@@ -108,3 +109,39 @@ class DovizTesti(unittest.TestCase):
             flagged = sum(i["doviz_cinsi"] == code and i["analiz_sonucu"] == "inceleme_gerekli"
                           for i in items)
             self.assertEqual(flagged, expected)
+
+    def test_eski_tutar_otomatik_kabul_edilmez(self):
+        self.path.write_text("islem_id,tarih,islem_saati,musteri_id,doviz_cinsi,islem_tutari_try\n"
+                             "A,2026-12-23,15:30:00,M1,USD,20000\n", encoding="utf8")
+        with self.assertRaisesRegex(ValueError, "doviz_tutari"):
+            analyse(self.path, ("ornek", {}, []), None, 3, .02)
+
+    def test_bes_bulten_yedi_gun_ve_eksik_kur(self):
+        now = datetime(2026, 12, 28, 12, tzinfo=ISTANBUL)
+        records = []
+        for day in (25, 24, 23, 22, 21):
+            date = f"2026-12-{day}"
+            for code in ("USD", "EUR"):
+                price = 51 if code == "USD" and day == 23 else 50
+                records.append({"tarih": date, "doviz_cinsi": code, "alis_kuru_try": {
+                    "deger": price, "kaynak": "https://example.org/rates",
+                    "uretim_zamani": date + "T15:30:00+03:00"}})
+        path = self.path.with_suffix(".json")
+        path.write_text(json.dumps({"veri_turu": "canli", "kurlar": records,
+                                    "piyasa_olaylari": []}), encoding="utf8")
+        with patch("ajan2_analiz.datetime", wraps=datetime) as clock:
+            clock.now.return_value = now
+            _, rates, _ = load_market(path, 7, require_live=True)
+            self.assertEqual(len(rates), 10)
+            clock.now.return_value = now + timedelta(days=1)
+            with self.assertRaisesRegex(InvalidInput, "7 günden eski"):
+                load_market(path, 7, require_live=True)
+            self.assertEqual(len(load_market(path, 8, require_live=True)[1]), 10)
+        rows = [("A", "USD", 30000), ("A", "EUR", 30000)]
+        usd, eur = self.hesapla(rows, rates)
+        self.assertEqual(usd["referans_kur"]["deger"], 51)
+        self.assertIn("kur değişimi", usd["gerekce"])
+        self.assertNotIn("kur değişimi", eur["gerekce"])
+        missing = self.hesapla(rows)[0]
+        self.assertEqual(missing["analiz_sonucu"], usd["analiz_sonucu"])
+        self.assertNotIn("kur değişimi", missing["gerekce"].lower())

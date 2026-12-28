@@ -31,6 +31,9 @@ $kayitlar = Get-Content -Encoding UTF8 "$oturum/oturum.jsonl" | ForEach-Object {
 $adim = $kayitlar | Where-Object { $_.olay -eq "ajan_basladi" -and $_.ajan -eq "ajan2" } | Select-Object -Last 1
 if (!$adim) { throw "Bu oturumda Ajan 2 henüz başlamadı." }
 $prova = New-Item -ItemType Directory -Path ("runs/prova-" + [guid]::NewGuid())
-python src/ajan2_analiz.py dogrula --canli-zorunlu --piyasa $adim.girdi --cikti "$prova/dogrulama.json"
+$baslangic = $kayitlar | Where-Object { $_.olay -eq "zincir_basladi" } | Select-Object -First 1
+$yas = $baslangic.esikler.'--azami-yas-gun'
+if ($null -eq $yas) { $yas = 7 }
+python src/ajan2_analiz.py dogrula --azami-yas-gun $yas --canli-zorunlu --piyasa $adim.girdi --cikti "$prova/dogrulama.json"
 $LASTEXITCODE
 ```
