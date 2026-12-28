@@ -50,3 +50,7 @@ python src/banka_veri_uret.py --kayit-sayisi 500 --min-tutar 1000 --max-tutar 50
 # Tarih aralığı ve özel dosya yoluyla üretim
 python src/banka_veri_uret.py --baslangic 2026-10-01 --bitis 2026-11-20 --cikti data/banka-islemleri.csv
 ```
+
+## Ajan 1 kur geçmişi (#93)
+
+TCMB canlı girdisindeki her kaydı `tarih` ve `doviz_cinsi` birlikte tanımlar. Beş yayın günü için toplam on kayıt vardır. `alis_kuru_try.deger` bir birim USD veya EUR için TL alış kurudur. `kaynak` tarihli XML adresini, `uretim_zamani` İstanbul saatiyle 15.30’u gösterir. Kur değişimi aynı dövizin birbirini izleyen iki bülteni üzerinden hesaplanır.

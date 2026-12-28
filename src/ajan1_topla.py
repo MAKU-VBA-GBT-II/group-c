@@ -2,7 +2,7 @@
 
 import argparse
 import asyncio
-from datetime import date, datetime, time, timezone
+from datetime import date, datetime, time, timedelta, timezone
 import json
 from math import isfinite
 from pathlib import Path
@@ -19,6 +19,8 @@ ARCHIVE = f"{ORIGIN}/press/govcdec/mopo/html/index.en.html"
 USER_AGENT = "VBA-Bankacilik-Ajan1"
 TCMB = "https://www.tcmb.gov.tr"
 TCMB_BULLETIN = f"{TCMB}/kurlar/today.xml"
+BULLETIN_COUNT = 5
+ARCHIVE_DAYS = 21
 
 
 async def collect_tcmb(channel, timeout_ms):
@@ -31,6 +33,7 @@ async def collect_tcmb(channel, timeout_ms):
             robots_url = f"{TCMB}/robots.txt"
             response = await context.request.get(robots_url, max_redirects=0, timeout=timeout_ms)
             delay = 5
+            robots = None
             if response.ok:
                 robots = RobotFileParser(robots_url)
                 robots.parse((await response.text()).splitlines())
@@ -53,10 +56,40 @@ async def collect_tcmb(channel, timeout_ms):
             if response is None or not response.ok:
                 raise RuntimeError("TCMB gösterge kur bülteni açılamadı.")
             xml = await asyncio.wait_for(response.body(), timeout=timeout_ms / 1000)
+            payload = normalize_tcmb(xml)
+            await add_history(payload, context.request, robots, delay, timeout_ms)
             await browser.close()
-            return xml
+            return payload
     except (Error, TimeoutError) as error:
         raise RuntimeError(f"TCMB tarayıcı çalıştırması başarısız: {error}") from error
+
+
+async def add_history(payload, request, robots, delay, timeout_ms):
+    """Son bültenden geriye doğru dört farklı yayın günü bul."""
+    latest = date.fromisoformat(payload["kurlar"][0]["tarih"])
+    history = []
+    for offset in range(1, ARCHIVE_DAYS + 1):
+        day = latest - timedelta(days=offset)
+        if day.weekday() >= 5:
+            continue
+        url = f"{TCMB}/kurlar/{day:%Y%m}/{day:%d%m%Y}.xml"
+        if robots is not None and not robots.can_fetch(USER_AGENT, url):
+            raise RuntimeError(f"TCMB robots.txt arşiv yoluna izin vermiyor: {url}")
+        await asyncio.sleep(delay)
+        response = await request.get(url, max_redirects=0, timeout=timeout_ms)
+        if response.status == 404:
+            continue
+        if not response.ok:
+            raise RuntimeError(f"TCMB arşivi okunamadı: {day} (HTTP {response.status}).")
+        bulletin = normalize_tcmb(await response.body(), enforce_freshness=False)
+        if bulletin["kurlar"][0]["tarih"] != day.isoformat():
+            raise ValueError(f"TCMB arşiv tarihi istenen günle uyuşmuyor: {day}.")
+        history.append(bulletin["kurlar"])
+        if len(history) == BULLETIN_COUNT - 1:
+            for rates in history:
+                payload["kurlar"].extend(rates)
+            return
+    raise RuntimeError(f"{ARCHIVE_DAYS} günlük arşivde yeterli TCMB bülteni bulunamadı.")
 
 
 def normalize_tcmb(xml, *, enforce_freshness=True):
@@ -231,8 +264,8 @@ def main():
                              ensure_ascii=False), flush=True)
         timeout_ms = args.bekleme_sn * 1000
         if args.kaynak == "tcmb":
-            payload = normalize_tcmb(asyncio.run(collect_tcmb(args.tarayici, timeout_ms)))
-            summary = "TCMB | 2 kur"
+            payload = asyncio.run(collect_tcmb(args.tarayici, timeout_ms))
+            summary = f"TCMB | {BULLETIN_COUNT} bülten, {len(payload['kurlar'])} kur"
         else:
             payload = normalize(asyncio.run(collect(args.tarayici, timeout_ms)))
             summary = "ECB | 1 olay"

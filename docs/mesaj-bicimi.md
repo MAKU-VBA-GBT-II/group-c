@@ -71,3 +71,7 @@ Tüm alanlar zorunludur. Eksik üretim zamanı için örnek red yanıtı:
   "sorunlu_alanlar": ["$.kurlar[0].alis_kuru_try.uretim_zamani"]
 }
 ```
+
+## TCMB canlı çıktısı (#93)
+
+Ajan 1, `kurlar` içinde en yeniden en eskiye beş farklı bülten tarihi verir. Her tarihte bir USD ve bir EUR kaydı bulunur. Son bülten en fazla yedi günlük olabilir. Önceki dört yayın için en fazla 21 takvim günü geriye gidilir. Arşiv tarihi XML ile uyuşmazsa veya beş bülten tamamlanamazsa yeni çıktı yayımlanmaz. ECB ve tarihsel arşiv modları bu sayıya tabi değildir.

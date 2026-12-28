@@ -115,3 +115,7 @@ Demo için tarihler ve saatler [TCMB bültenine uyarlanır](docs/cekirdek-acp.md
 Örneklemi yeniden üretmek için Kaggle ZIP dosyasını indirip depo kökünde `python src/saml_ornekle.py "SAML-D.zip"` çalıştırın. Dosya adını indirdiğiniz arşive göre düzenleyin.
 
 Kaynak ve uyarlanmış veri [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) kapsamındadır. B. Oztas, D. Cetinkaya, F. Adedoyin, M. Budka, H. Dogan ve G. Aksu, [Enhancing Anti-Money Laundering: Development of a Synthetic Transaction Monitoring Dataset](https://doi.org/10.1109/ICEBE59045.2023.00028), ICEBE 2023, s. 47–54.
+
+## Ajan 1 – Son beş TCMB bülteni
+
+`python src/ajan1_topla.py --cikti runs/demo/ajan1.json` son beş yayın gününün USD ve EUR alış kurlarını toplar. Hafta sonları ve bülten bulunmayan günler atlanır. Her döviz için son iki yayın karşılaştırılabilir. [Canlı örnek ve doğrulama](reports/ajan1-93/README.md)

@@ -10,7 +10,7 @@ description: Ajan 1 canlı JSON çıktısını ve çalıştırma kanıtını Aja
 3. Çıkış kodu sıfırsa o turun JSON’unu aç ve [mesaj sözleşmesine](../../docs/mesaj-bicimi.md) göre `veri_turu`, `kurlar` ve `piyasa_olaylari` alanlarını kontrol et. Sıfır dışı kodu toplama hatası olarak kaydet ve akışı durdur.
 4. Çekirdek, çalıştırılan komutu, terminal özetini ve çıktı yolunu oturum kaydına ekler. Ajan 2’ye aynı turda üretilen JSON yolunu verir.
 
-Varsayılan TCMB çıktısını Ajan 2 ve Ajan 3’ün yedi günlük ayarıyla kullan. Aynı gün kur eşleşmesi göstermek için sentetik banka CSV’sindeki işlem tarihlerini ve saatlerini gerçek bültenin geçerli olduğu zamanla hizala. Eski tarihli ECB demosunu `--kaynak ecb` ile seç.
+Beş bültenin tamamını Ajan 2’ye ilet. Ajan 2 ve Ajan 3 her kayda yedi günlük yaş sınırı uygular. Uzun tatillerde en eski bülten bu sınırı aşarsa red gerekçesini bildir. Aynı gün kur eşleşmesi göstermek için sentetik banka CSV’sindeki işlem tarihlerini ve saatlerini gerçek bültenin geçerli olduğu zamanla hizala. Eski tarihli ECB demosunu `--kaynak ecb` ile seç.
 
 ## Tek başına toplama
 
@@ -42,10 +42,10 @@ if ($piyasa.veri_turu -ne 'canli' -or -not $piyasa.kurlar) {
     throw 'Canlı TCMB kur çıktısı gerekli.'
 }
 $tarihler = @($piyasa.kurlar.tarih | Sort-Object -Unique)
-if ($tarihler.Count -ne 1 -or $tarihler[0] -notmatch '^\d{4}-\d{2}-\d{2}$') {
-    throw 'Tek bir TCMB bülten tarihi gerekli.'
+if ($tarihler.Count -ne 5 -or $tarihler[0] -notmatch '^\d{4}-\d{2}-\d{2}$') {
+    throw 'Beş TCMB bülten tarihi gerekli.'
 }
-$gun = $tarihler[0]
+$gun = $tarihler[-1]
 $banka = "$run/banka-demo.csv"
 python src/banka_veri_uret.py --baslangic $gun --bitis $gun --doviz-listesi USD,EUR --cikti $banka
 if ($LASTEXITCODE -ne 0) { throw 'Demo banka CSV üretimi başarısız.' }
