@@ -41,9 +41,10 @@ Rolüne uygun `skills/<rol>-<iş>/SKILL.md` dosyasını çalışmaya başlamadan
 
 ### 7. Ajan 2 Skill'leri
 - **Sorumlu:** Ajan 2 (Rüveyda Başboğa)
-- **Alma:** `skills/ajan2-alma/SKILL.md` piyasa girdisini doğrular ve gerekçeli red üretir.
-- **İşleme:** `skills/ajan2-isleme/SKILL.md` piyasa verisini banka işlemleriyle eşleştirir ve analiz eder.
-- **Teslim:** `skills/ajan2-teslim/SKILL.md` analiz ile red kanıtını kontrol edip teslim eder.
+- **Alma:** [ajan2-alma](skills/ajan2-alma/SKILL.md) çok günlük kur verisini doğrular, hatalı kaydı alan yoluyla Ajan 1’e bildirir.
+- **İşleme:** [ajan2-isleme](skills/ajan2-isleme/SKILL.md) USD ve EUR eşiklerini ayrı uygular. Müşteri geçmişini döviz bazında tutar. Kur yalnız değişim sinyalinde kullanılır.
+- **Teslim:** [ajan2-teslim](skills/ajan2-teslim/SKILL.md) özgün tutarı, döviz kodunu, kaynak ve zaman bilgilerini kontrol eder. Gerekçeli kararları Ajan 3’e iletir.
+- [Duyuru 14 görevleri, testler ve sunum hazırlığı](docs/ajan2/duyuru14-92-94.md)
 
 ### 8. Ajan 3 Skill'leri
 - **Sorumlu:** Ajan 3 (Gürol Pekmezci)

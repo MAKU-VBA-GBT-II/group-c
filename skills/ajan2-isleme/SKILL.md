@@ -1,6 +1,6 @@
 ---
 name: ajan2-isleme
-description: Ajan 1 kur ve olay kayıtlarını sentetik banka CSV verisiyle eşleştir ve Ajan 2 analizini çalıştır.
+description: Özgün tutarı USD veya EUR eşiği ve aynı müşterinin aynı dövizdeki geçmişiyle değerlendir. Kur değişimini ayrı sinyal olarak işle.
 ---
 
 # Ajan 2 işleme
@@ -15,6 +15,8 @@ description: Ajan 1 kur ve olay kayıtlarını sentetik banka CSV verisiyle eşl
 2. Gün ve döviz cinsi üzerinden eşleştir, işlem anından sonra yayımlanan kuru dışarıda bırak ve önceki 24 saatteki olayları aday olarak ekle.
 3. Her USD ve EUR işlemini özgün biriminde değerlendir. SAML-D örnekleminden ayrı hesaplanan en yakın sıra P95’leri 20.981,53 USD ve 22.103,20 EUR. Panelin açıkça verdiği döviz eşikleri önceliklidir. Aynı müşterinin aynı dövizde en az üç önceki işlemi varsa sabit eşik ile medyan × çarpanın büyüğünü kullan. Eşitlik de inceleme gerektirir.
 4. Kuru yalnız değişim sinyali için kullan. Önceki uygun kura göre mutlak değişim en az %2 ise gerekçeye ekle. Eksik kurda sinyal hesaplanamaz ama tutar kararı korunur.
+
+5. Aynı zaman damgasındaki işlemleri geçmişe katma. USD ve EUR eşiklerini ayrı uygula. Oturum CSV’sinde yalnız eski TL alanı varsa #93 provası için Çekirdeğe bildir. Girdi dosyasını değiştirme.
 
 ## Dosyalar
 

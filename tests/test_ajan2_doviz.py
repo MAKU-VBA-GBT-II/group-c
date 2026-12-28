@@ -94,7 +94,13 @@ class DovizTesti(unittest.TestCase):
             self.assertEqual(set(sample), {i["islem_id"] for i in items})
             for i in items:
                 self.assertNotIn("tutar_try", i)
-                self.assertEqual(i["doviz_tutari"]["deger"], float(sample[i["islem_id"]]["doviz_tutari"]))
+                original = sample[i["islem_id"]]
+                amount = i["doviz_tutari"]
+                self.assertEqual(i["doviz_cinsi"], original["doviz_cinsi"])
+                self.assertEqual(amount["deger"], float(original["doviz_tutari"]))
+                self.assertEqual(amount["kaynak"], self.path.as_posix())
+                self.assertEqual(amount["uretim_zamani"], i["islem_zamani"])
+                self.assertTrue(i["gerekce"].strip())
             decisions.append({i["islem_id"]: i["analiz_sonucu"] for i in items})
         self.assertEqual(decisions[0], decisions[1])
         self.assertEqual(decisions[0], decisions[2])
