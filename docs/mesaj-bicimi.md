@@ -52,6 +52,10 @@ Eski TL oturumlarının `tutar_try` alanı yalnız eski şemaya aittir. Döviz �
 
 Tüm alanlar zorunludur. Çekirdek, referans kur nesnesinin Ajan 1 çıktısında yer almasını, bülten tarihinin işlemin İstanbul takvimindeki günüyle ve döviz kodunun işlemin döviz koduyla eşleşmesini doğrular. Kur işlem anında veya daha önce yayımlanmış olmalıdır. Olayın zamansal yakınlığı tek başına işlemle nedensel bağ kurmaz.
 
+### Döviz denetiminde teslim (#93)
+
+Ajan 3 özgün `doviz_tutari` nesnesini ve `doviz_cinsi` kodunu korur. Her satırın `hesaplama_denetimi` alanında `gecmis_medyan` ve `islem_esigi` aynı dövizdedir. Üç önceki işlem yoksa medyan null olur. Ajan 2 ve Ajan 3 aynı isteğe bağlı `--usd-esigi` ve `--eur-esigi` değerlerini alır. Varsayılan sınırlar ayrı hesaplanır. `mutlak_kur_degisim_orani` hesaplanamayan satır varsa sayısı `hesaplama_sinirlari` listesinde yer alır.
+
 ## Ortak onay ve red yanıtı
 
 Ajan 2 ve Ajan 3, doğrulama sonucunu aynı UTF-8 JSON biçiminde bildirir.

@@ -11,8 +11,8 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from ajan2_analiz import ISTANBUL, analyse, load_market
-from ajan3_denetim import market_records, verify_market
+from ajan2_analiz import ISTANBUL, analyse, load_market, load_transactions
+from ajan3_denetim import audit, market_records, verify_market
 
 
 def kontrol(path, age, bank):
@@ -54,6 +54,12 @@ def kontrol(path, age, bank):
             raise ValueError("Kur sinyali doğrulanamadı " + row["islem_id"])
         ratios[code] = checks["mutlak_kur_degisim_orani"]
         totals[code, row["analiz_sonucu"]] += 1
+    records = {r["islem_id"]: (t, v, r) for t, v, r in load_transactions(bank)}
+    report = audit(result, records, bank.resolve(), age, complete=True,
+                   market=json.loads(path.read_text(encoding="utf-8-sig")),
+                   limits=(None, Decimal("3"), Decimal("0.02")))
+    if report["hesaplama_sinirlari"] or len(report["islemler"]) != len(sample):
+        raise ValueError("Denetim eksik.")
     print(days, totals, ratios)
     return result
 

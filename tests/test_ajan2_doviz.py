@@ -11,7 +11,8 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from ajan2_analiz import ISTANBUL, InvalidInput, analyse, currency_limits, load_market
+from ajan2_analiz import ISTANBUL, InvalidInput, analyse, currency_limits, load_market, load_transactions
+from ajan3_denetim import audit
 
 
 class DovizTesti(unittest.TestCase):
@@ -145,3 +146,29 @@ class DovizTesti(unittest.TestCase):
         missing = self.hesapla(rows)[0]
         self.assertEqual(missing["analiz_sonucu"], usd["analiz_sonucu"])
         self.assertNotIn("kur değişimi", missing["gerekce"].lower())
+
+    def test_teslim_birim_medyan_ve_eksik_kur(self):
+        rows = [("A", code, value) for i in range(3)
+                for code, value in (("USD", 8999+i), ("EUR", 999+i))]
+        rows += [("A", "USD", 25000), ("A", "EUR", 25000)]
+        items = self.hesapla(rows)
+        bank = {r["islem_id"]: (t, v, r) for t, v, r in load_transactions(self.path)}
+        payload = {"veri_turu": "ornek", "islemler": items}
+
+        def denetle():
+            return audit(payload, bank, self.path.resolve(), 7,
+                         market={"veri_turu": "ornek", "kurlar": [], "piyasa_olaylari": []},
+                         limits=(None, Decimal(3), Decimal(".02")), complete=True)
+
+        report = denetle()
+        self.assertEqual(report["hesaplama_sinirlari"], ["8 işlemde kur değişimi hesaplanamadı."])
+        usd, eur = report["islemler"][-2:]
+        self.assertEqual(Decimal(usd["hesaplama_denetimi"]["islem_esigi"]), 27000)
+        self.assertEqual(Decimal(eur["hesaplama_denetimi"]["islem_esigi"]), Decimal("22103.20"))
+        self.assertEqual(usd["analiz_sonucu"], "piyasa_ile_uyumlu")
+        self.assertEqual(eur["analiz_sonucu"], "inceleme_gerekli")
+        for key, bad in (("doviz_cinsi", "USD"), ("analiz_sonucu", "piyasa_ile_uyumlu"),
+                         ("tutar_try", items[-1]["doviz_tutari"])):
+            with self.subTest(key=key), patch.dict(items[-1], {key: bad}):
+                with self.assertRaises(InvalidInput):
+                    denetle()

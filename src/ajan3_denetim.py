@@ -119,18 +119,33 @@ def verify_market(row, path, moment, rates, events, change_limit, checks):
     return decimal_signal
 
 
+def audit_limits(overrides):
+    """Örneklemin her dövizinde P95 sırasını Ajan 2 sonucundan bağımsız bul."""
+    samples = defaultdict(list)
+    with (Path(__file__).resolve().parents[1] / "data/saml-d-500.csv").open(encoding="utf-8-sig") as f:
+        for row in csv.DictReader(f):
+            samples[row["doviz_cinsi"]].append(Decimal(row["doviz_tutari"]))
+    limits = {}
+    for code, values in samples.items():
+        rank = (95 * len(values) + 99) // 100
+        limits[code] = sorted(values)[rank - 1]
+    limits.update(overrides or {})
+    return limits
+
+
 def verify_threshold(row, path, bank_row, history, fixed_limit, multiplier, checks):
     if history is None:
         checks["islem_esigi_durumu"] = "Banka kaydında müşteri kimliği yok. Geçmiş ve işlem eşiği doğrulanamadı."
         return
     checks["onceki_islem_sayisi"] = len(history)
     middle = median(history) if len(history) >= 3 else None
-    checks["gecmis_medyan_try"] = str(middle) if middle is not None else None
+    native = "doviz_tutari" in bank_row
+    checks["gecmis_medyan" if native else "gecmis_medyan_try"] = str(middle) if middle is not None else None
     if fixed_limit is None or multiplier is None:
         return
     limit = max(fixed_limit, middle * multiplier) if middle is not None else fixed_limit
-    checks["islem_esigi_try"] = str(limit)
-    anomaly = Decimal(bank_row["islem_tutari_try"]) >= limit
+    checks["islem_esigi" if native else "islem_esigi_try"] = str(limit)
+    anomaly = Decimal(bank_row["doviz_tutari" if native else "islem_tutari_try"]) >= limit
     if anomaly != (row["analiz_sonucu"] == "inceleme_gerekli"):
         raise InvalidInput(f"{path}.analiz_sonucu", "Analiz kararı yeniden hesaplanan işlem eşiğiyle uyuşmuyor.")
 
@@ -152,6 +167,13 @@ def audit(payload, bank, bank_path, max_age, *, market=None, limits=(None, None,
             raise ValueError(f"Özgün piyasa girdisi geçersiz: {error}") from error
         if kind != market_kind:
             raise InvalidInput("$.veri_turu", "Analiz veri türü özgün piyasa girdisiyle uyuşmuyor.")
+    native = bool(bank) and "doviz_tutari" in next(iter(bank.values()))[2]
+    if native:
+        if fixed_limit is not None and not isinstance(fixed_limit, dict):
+            raise ValueError("Döviz denetimi için ayrı eşikler gerekli.")
+        fixed_limit = audit_limits(fixed_limit)
+    elif isinstance(fixed_limit, dict):
+        raise ValueError("Döviz eşikleri için doviz_tutari gerekli.")
     histories = defaultdict(list)
     for bank_time, _, bank_row in bank.values():
         customer = bank_row.get("musteri_id")
@@ -159,7 +181,9 @@ def audit(payload, bank, bank_path, max_age, *, market=None, limits=(None, None,
             if complete or (fixed_limit is not None and multiplier is not None):
                 raise ValueError("Banka CSV'si geçersiz: musteri_id boş olamaz.")
         else:
-            histories[customer].append((bank_time, Decimal(bank_row["islem_tutari_try"])))
+            key = (customer, bank_row["doviz_cinsi"]) if native else customer
+            value = bank_row["doviz_tutari" if native else "islem_tutari_try"]
+            histories[key].append((bank_time, Decimal(value)))
     seen = set()
     decisions = []
     for index, row in enumerate(rows):
@@ -176,10 +200,13 @@ def audit(payload, bank, bank_path, max_age, *, market=None, limits=(None, None,
         if not re.fullmatch(r"[A-Z]{3}", currency) or currency != bank_row["doviz_cinsi"]:
             raise InvalidInput(f"{path}.doviz_cinsi", "Döviz kodu veya banka CSV'si ile eşleşmesi geçersiz.")
 
-        total_path = f"{path}.tutar_try"
-        total = field(row, "tutar_try", (dict,), path)
+        amount_key = "doviz_tutari" if native else "tutar_try"
+        if native and "tutar_try" in row:
+            raise InvalidInput(f"{path}.tutar_try", "Döviz işleminde ikinci bir TL tutarı olamaz.")
+        total_path = f"{path}.{amount_key}"
+        total = field(row, amount_key, (dict,), path)
         if amount(total, total_path) != bank_amount:
-            raise InvalidInput(f"{total_path}.deger", "TRY tutarı banka CSV'siyle uyuşmuyor.")
+            raise InvalidInput(f"{total_path}.deger", "İşlem tutarı banka CSV'siyle uyuşmuyor.")
         source = field(total, "kaynak", (str,), total_path)
         try:
             matches_bank = Path(source).resolve() == bank_path
@@ -217,7 +244,9 @@ def audit(payload, bank, bank_path, max_age, *, market=None, limits=(None, None,
         if outcome not in LABELS:
             raise InvalidInput(f"{path}.analiz_sonucu", "Analiz sonucu sözleşmedeki değerlerden biri olmalı.")
         missing_rate = currency != "TRY" and rate is None
-        if outcome == "piyasa_ile_uyumlu" and missing_rate:
+        if native and outcome == "yetersiz_veri":
+            raise InvalidInput(f"{path}.analiz_sonucu", "Döviz tutarı kararı kur eksikliğine bağlı olamaz.")
+        if not native and outcome == "piyasa_ile_uyumlu" and missing_rate:
             raise InvalidInput(f"{path}.analiz_sonucu", "Kur bilgisi eksik döviz işlemi piyasa ile uyumlu olarak işaretlenmiş.")
         if outcome == "yetersiz_veri" and not missing_rate:
             raise InvalidInput(f"{path}.analiz_sonucu", "Yetersiz veri sonucu, Ajan 2'nin eksik döviz kuru kuralıyla uyuşmuyor.")
@@ -227,20 +256,22 @@ def audit(payload, bank, bank_path, max_age, *, market=None, limits=(None, None,
             upstream_signal = verify_market(
                 row, path, bank_time, rates.get(currency, {}), market_events, change_limit, checks,
             )
-            if outcome == "inceleme_gerekli" and change_limit is not None:
+            if (native or outcome == "inceleme_gerekli") and change_limit is not None:
                 if ("kur değişimi" in reason.casefold()) != (upstream_signal is True):
                     raise InvalidInput(
                         f"{path}.gerekce", "Kur değişimi sinyali özgün kurlarla yeniden hesaplanan Ajan 2 sonucuyla uyuşmuyor.",
                     )
         customer = bank_row.get("musteri_id")
-        history = [value for time, value in histories[customer] if time < bank_time] if customer in histories else None
-        verify_threshold(row, path, bank_row, history, fixed_limit, multiplier, checks)
+        key = (customer, currency) if native else customer
+        history = [value for time, value in histories[key] if time < bank_time] if key in histories else None
+        effective_limit = fixed_limit[currency] if native else fixed_limit
+        verify_threshold(row, path, bank_row, history, effective_limit, multiplier, checks)
         label = LABELS[outcome]
         decisions.append({
             "islem_id": transaction_id,
             "islem_zamani": row["islem_zamani"],
             "doviz_cinsi": currency,
-            "tutar_try": total,
+            amount_key: total,
             "referans_kur": rate,
             "eslesen_olaylar": events,
             "analiz_sonucu": outcome,
@@ -253,6 +284,10 @@ def audit(payload, bank, bank_path, max_age, *, market=None, limits=(None, None,
         first = min(missing)
         raise InvalidInput("$.islemler", f"Banka CSV'sindeki {len(missing)} işlem eksik. İlk eksik kimlik: {first}.")
     limitations = []
+    if native:
+        missing = sum(r["hesaplama_denetimi"].get("mutlak_kur_degisim_orani") is None for r in decisions)
+        if missing:
+            limitations.append(f"{missing} işlemde kur değişimi hesaplanamadı.")
     if market is None:
         limitations.append("Özgün piyasa girdisi yok. Referans kur, önceki kur, oran ve piyasa kaynakları bağımsız doğrulanamadı.")
     if fixed_limit is None or multiplier is None:
@@ -330,10 +365,16 @@ def main():
     parser.add_argument("--azami-yas-gun", type=int, default=7)
     parser.add_argument("--piyasa", type=Path, help="Ajan 2'nin kullandığı özgün piyasa JSON'u")
     parser.add_argument("--tutar-esigi", type=positive_decimal)
+    parser.add_argument("--usd-esigi", type=positive_decimal)
+    parser.add_argument("--eur-esigi", type=positive_decimal)
     parser.add_argument("--medyan-carpani", type=positive_decimal)
     parser.add_argument("--kur-degisim-orani", type=positive_decimal)
     parser.add_argument("--tam-csv", action="store_true", help="CSV'deki tüm işlemlerin analizde yer almasını zorunlu tut")
     args = parser.parse_args()
+    overrides = {code: value for code, value in (("USD", args.usd_esigi), ("EUR", args.eur_esigi))
+                 if value is not None}
+    if overrides and args.tutar_esigi is not None:
+        parser.error("TL ve döviz eşikleri birlikte kullanılamaz.")
     if args.azami_yas_gun < 0:
         parser.error("Azami yaş negatif olamaz.")
     try:
@@ -371,7 +412,7 @@ def main():
             raise InvalidInput("$", f"Ajan 2 girdisi UTF-8 JSON olarak okunamadı. {error}") from error
         report = audit(
             payload, bank, args.banka.resolve(), args.azami_yas_gun,
-            market=market, limits=(args.tutar_esigi, args.medyan_carpani, args.kur_degisim_orani),
+            market=market, limits=(overrides or args.tutar_esigi, args.medyan_carpani, args.kur_degisim_orani),
             complete=args.tam_csv,
         )
         write_json(args.rapor, report)
