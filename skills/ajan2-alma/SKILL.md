@@ -15,6 +15,8 @@ Ajan 1 verisini ortak sözleşmeye göre kabul et veya geri gönder.
 2. Oturumdaki gerçek Ajan 1 çıktı yolunu al ve `--canli-zorunlu` ile doğrula. Örnek JSON yalnız geliştirme testi içindir. Canlı girdide her kur ve olay kaydının yaşı varsayılan olarak en çok yedi takvim günüdür. İlk hatalı alan red zarfında JSON yoluyla bildirilir.
 3. Doğrulamayı çalıştır. Çıkış kodu 2 ise red zarfını Ajan 1’e iletilecek kanıt olarak sakla. Onay gelirse aynı girdiyi işleme adımına geçir.
 
+Aynı dövizin farklı günlere ait kayıtlarını koru. Aynı gün ve döviz çiftinin tekrarını reddet. İşlem değerini kurla çarpma.
+
 ## Dosyalar
 
 `docs/mesaj-bicimi.md`, `data/ornek-ajan1.json`, `data/ajan2-bozuk-girdi.json`, `data/ajan2-red.json`, `src/ajan2_analiz.py`.

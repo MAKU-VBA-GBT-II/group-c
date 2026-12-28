@@ -42,11 +42,13 @@ UTF-8 JSON dosyası `veri_turu` (`ornek` veya `canli`, Ajan 1 girdisinden aktar�
 | `islem_id` | string | Banka işlem kimliği. Dosyada benzersizdir. |
 | `islem_zamani` | string | Banka CSV’sindeki tarih ve saatin saat dilimi içeren ISO 8601 karşılığı. |
 | `doviz_cinsi` | string | Banka işlemindeki ISO 4217 kodu. |
-| `tutar_try` | nesne | CSV’deki TRY tutarı. `deger` JSON sayısı, `kaynak` banka dosyasının yolu, `uretim_zamani` işlem zamanıdır. |
+| `doviz_tutari` | nesne | #93 CSV’sindeki özgün USD veya EUR tutarı. `deger` JSON sayısı, `kaynak` banka dosyasının yolu, `uretim_zamani` işlem zamanıdır. |
 | `referans_kur` | nesne veya null | Ajan 1’deki `alis_kuru_try` nesnesi. Uygun kur yoksa null. |
 | `eslesen_olaylar` | nesne dizisi | Ajan 1 biçiminde, işlemden önce yayımlanmış ve analizde değerlendirilen aday olaylar. Aday yoksa boş dizi. |
 | `analiz_sonucu` | string | `piyasa_ile_uyumlu`, `inceleme_gerekli` veya `yetersiz_veri`. |
 | `gerekce` | string | Analiz sonucunu destekleyen gözlem. |
+
+Eski TL oturumlarının `tutar_try` alanı yalnız eski şemaya aittir. Döviz şemasında eksik kur değişim sinyalini engeller, tutar kararını değiştirmez.
 
 Tüm alanlar zorunludur. Çekirdek, referans kur nesnesinin Ajan 1 çıktısında yer almasını, bülten tarihinin işlemin İstanbul takvimindeki günüyle ve döviz kodunun işlemin döviz koduyla eşleşmesini doğrular. Kur işlem anında veya daha önce yayımlanmış olmalıdır. Olayın zamansal yakınlığı tek başına işlemle nedensel bağ kurmaz.
 

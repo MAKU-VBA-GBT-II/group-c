@@ -50,3 +50,13 @@ python src/banka_veri_uret.py --kayit-sayisi 500 --min-tutar 1000 --max-tutar 50
 # Tarih aralığı ve özel dosya yoluyla üretim
 python src/banka_veri_uret.py --baslangic 2026-10-01 --bitis 2026-11-20 --cikti data/banka-islemleri.csv
 ```
+
+## Ajan 2 döviz oturumu (#93)
+
+Önceki bölümler Duyuru 10 verisini anlatır. Yeni oturum CSV’sinin başlığı aşağıdadır.
+
+```csv
+islem_id,tarih,islem_saati,musteri_id,doviz_cinsi,doviz_tutari
+```
+
+İşlem kimliği benzersizdir. Tarih ve saat İstanbul yerel zamanıdır. Müşteri kodu ve USD veya EUR kodu birlikte geçmiş anahtarını oluşturur. Tutar pozitif ondalıktır ve kaynak döviz birimindedir. Kurla çarpılmaz. Ajan 2 JSON çıktısında aynı tutarı kaynak ve zaman bilgileriyle birlikte verir.

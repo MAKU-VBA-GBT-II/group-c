@@ -13,7 +13,8 @@ Ajan 3’e doğrulanabilir analiz dosyasını ve Ajan 1’e yönelik red kanıt�
 
 1. İşleme becerisindeki komutu çalıştır. Çıkış kodu 0 ise Çekirdeğin belirttiği `ajan2-t<N>.json` dosyasını Ajan 3'e ilet. Kod 2 ise aynı dosyadaki red zarfını Çekirdeğe ilet. Kod 1 yerel CSV veya çıktı hatasıdır. Bu durumda terminaldeki hatayı bildir.
 2. JSON dosyasını aç. İşlem kimliklerinin benzersiz olduğunu, her girdinin bir çıktı satırı olduğunu ve sayısal verilerin kaynak ile üretim zamanını taşıdığını kontrol et.
-3. Almanın red senaryosundaki çıkış kodunu, sorunlu alanı ve gerekçeyi kontrol et. Rol Issue’suna normal çıktı, red kanıtı, PR ve kullanılan beceri bağlantılarını ekle.
+3. #93 döviz oturumunda CSV ve JSON için her kimliğin `doviz_cinsi` ile `doviz_tutari` değerini karşılaştır. JSON tutarı `deger`, `kaynak` ve `uretim_zamani` taşır. TL tutarı içeren çıktıyı döviz teslimi sayma.
+4. Almanın red senaryosundaki çıkış kodunu, sorunlu alanı ve gerekçeyi kontrol et. Rol Issue’suna normal çıktı, red kanıtı, PR ve kullanılan beceri bağlantılarını ekle.
 
 ## Dosyalar
 

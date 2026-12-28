@@ -8,6 +8,19 @@ VBA II (Veri Bilimi ve Analitik) dersi kapsamındaki **veri şirketi simülasyon
 
 Ajan 1 TCMB piyasa verisini toplar. Ajan 2 bu veriyi sentetik banka işlemleriyle eşleştirir. Ajan 3 analizi denetler ve nihai rapor ya da gerekçeli red üretir. [Canlı zincirin banka verisi](#kaggle-saml-d) · [Gerçek koşu örnekleri](docs/coklu-arac-testi.md)
 
+## Ajan 2 döviz analizi (#93)
+
+[CSV şeması](docs/veri-sozlugu.md) ve [JSON sözleşmesi](docs/mesaj-bicimi.md) ile bağımsız analiz aşağıdaki komutla çalışır. Girdiler aynı oturuma ait olmalıdır.
+
+```powershell
+python src/ajan2_analiz.py analiz --piyasa ajan1-t0.json --banka banka.csv --cikti ajan2.json --canli-zorunlu
+python -m unittest discover -s tests -p "test_ajan2*.py"
+```
+
+Sabit sınırlar SAML-D içindeki 250’şer gözlemin sıralı 238. tutarıdır. USD için 20.981,53 ve EUR için 22.103,20 kullanılır. İstenirse `--usd-esigi` ve `--eur-esigi` ayrı verilir. Aynı müşteri ve dövizde üç önceki işlemden itibaren eşik en az medyanın üç katıdır. Kur yalnız değişim sinyalinde kullanılır. Eski panel ve Ajan 3 geçişi tamamlanana kadar aşağıdaki TL demo talimatları eski şemaya aittir.
+
+[Kutu grafiği ve açıklaması](docs/ajan2/duyuru14-92-94.md)
+
 ## Çekirdek mimarisi ve ortak mesaj sözleşmesi
 
 Yerel tarayıcı paneli görev metnini ve eşikleri Çekirdek'e iletir. Çekirdek her rol için seçilen ACP adaptörünü çalıştırır, rolün üç beceri dosyasını okur, özetlerini kaydeder ve içeriklerini rol istemine ekler. Okuma izi dosyanın isteme eklendiğini gösterir. Ajanın ne yaptığını doğrulamak için araç kimliği ve çıktı kayıtlarını da kontrol edin.
