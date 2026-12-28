@@ -1,6 +1,6 @@
 ---
 name: ajan2-alma
-description: Ajan 1 piyasa JSON girdisini doğrula ve eksik veya bayat kayıt için gerekçeli red üret.
+description: Canlı bültenlerin kaynak, tarih ve döviz bilgilerini doğrula. İlk hatayı alan yoluyla Ajan 1’e bildir.
 ---
 
 # Ajan 2 alma
@@ -14,6 +14,8 @@ Ajan 1 verisini ortak sözleşmeye göre kabul et veya geri gönder.
 1. `docs/mesaj-bicimi.md` dosyasındaki Ajan 1 girdisi ile onay ve red zarfını oku.
 2. Oturumdaki gerçek Ajan 1 çıktı yolunu al ve `--canli-zorunlu` ile doğrula. Örnek JSON yalnız geliştirme testi içindir. Canlı girdide her kur ve olay kaydının yaşı varsayılan olarak en çok yedi takvim günüdür. İlk hatalı alan red zarfında JSON yoluyla bildirilir.
 3. Doğrulamayı çalıştır. Çıkış kodu 2 ise red zarfını Ajan 1’e iletilecek kanıt olarak sakla. Onay gelirse aynı girdiyi işleme adımına geçir.
+
+4. #93 entegrasyon kontrolünde her döviz için farklı bülten tarihlerini say. Ajan 1’in beş iş günü hedefindeki eksikleri raporla. Tek bültenin şema doğrulamasını geçmesi, kur değişiminin hesaplanabildiğini göstermez. Aynı dövizin farklı günlere ait kayıtlarını koru. Aynı gün ve döviz çiftinin tekrarını reddet. İşlem değerini kurla çarpma.
 
 ## Dosyalar
 
@@ -29,6 +31,9 @@ $kayitlar = Get-Content -Encoding UTF8 "$oturum/oturum.jsonl" | ForEach-Object {
 $adim = $kayitlar | Where-Object { $_.olay -eq "ajan_basladi" -and $_.ajan -eq "ajan2" } | Select-Object -Last 1
 if (!$adim) { throw "Bu oturumda Ajan 2 henüz başlamadı." }
 $prova = New-Item -ItemType Directory -Path ("runs/prova-" + [guid]::NewGuid())
-python src/ajan2_analiz.py dogrula --canli-zorunlu --piyasa $adim.girdi --cikti "$prova/dogrulama.json"
+$baslangic = $kayitlar | Where-Object { $_.olay -eq "zincir_basladi" } | Select-Object -First 1
+$yas = $baslangic.esikler.'--azami-yas-gun'
+if ($null -eq $yas) { $yas = 7 }
+python src/ajan2_analiz.py dogrula --azami-yas-gun $yas --canli-zorunlu --piyasa $adim.girdi --cikti "$prova/dogrulama.json"
 $LASTEXITCODE
 ```

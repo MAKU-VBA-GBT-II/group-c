@@ -1,6 +1,6 @@
 ---
 name: ajan2-teslim
-description: Ajan 2 analiz JSON dosyasını ve gerekçeli red kanıtını ortak biçimde doğrula ve teslim et.
+description: CSV ile JSON arasında kimliği, döviz kodunu, özgün tutarı, kaynağı ve zamanı karşılaştır. Gerekçeli sonucu Ajan 3’e hazırla.
 ---
 
 # Ajan 2 teslim
@@ -13,7 +13,9 @@ Ajan 3’e doğrulanabilir analiz dosyasını ve Ajan 1’e yönelik red kanıt�
 
 1. İşleme becerisindeki komutu çalıştır. Çıkış kodu 0 ise Çekirdeğin belirttiği `ajan2-t<N>.json` dosyasını Ajan 3'e ilet. Kod 2 ise aynı dosyadaki red zarfını Çekirdeğe ilet. Kod 1 yerel CSV veya çıktı hatasıdır. Bu durumda terminaldeki hatayı bildir.
 2. JSON dosyasını aç. İşlem kimliklerinin benzersiz olduğunu, her girdinin bir çıktı satırı olduğunu ve sayısal verilerin kaynak ile üretim zamanını taşıdığını kontrol et.
-3. Almanın red senaryosundaki çıkış kodunu, sorunlu alanı ve gerekçeyi kontrol et. Rol Issue’suna normal çıktı, red kanıtı, PR ve kullanılan beceri bağlantılarını ekle.
+3. #93 döviz oturumunda CSV ve JSON için her kimliğin `doviz_cinsi` ile `doviz_tutari` değerini karşılaştır. JSON tutarı `deger`, `kaynak` ve `uretim_zamani` taşır. TL tutarı içeren çıktıyı döviz teslimi sayma.
+4. Aynı tutarlarda kur değişince kararların sabit kaldığını ve aynı müşterinin USD ile EUR medyanlarının ayrıldığını test et. Arşiv tekrarını yeni canlı koşu olarak sunma.
+5. Almanın red senaryosundaki çıkış kodunu, sorunlu alanı ve gerekçeyi kontrol et. Rol Issue’suna normal çıktı, red kanıtı, PR ve kullanılan beceri bağlantılarını ekle.
 
 ## Dosyalar
 
@@ -24,6 +26,7 @@ Ajan 3’e doğrulanabilir analiz dosyasını ve Ajan 1’e yönelik red kanıt�
 Bağımsız kontrolde [işleme](../ajan2-isleme/SKILL.md) adımından sonra aynı PowerShell oturumunda çalıştır. Canlı teslimde özgün çıktıyı kontrol etmek için `$adim.beklenen_cikti` yolunu kullan.
 
 ```powershell
+python -m unittest discover -s tests -p "test_ajan2*.py"
 python -m json.tool "$prova/ajan2.json" > $null
 ```
 

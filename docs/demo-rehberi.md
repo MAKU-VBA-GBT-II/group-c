@@ -6,6 +6,10 @@
 
 Öğretim elemanının bilgisayarında Python 3.10+, internet, yazılabilir bir klasör ve seçilen sağlayıcıda kendi oturumu gerekir. ZIP'i çıkartın. Terminali içinde `baslat.py` olan klasörde açın. Hesap, çerez, anahtar ve sanal ortam taşımayın.
 
+## Ajan 2 sunumu · Duyuru 14
+
+[Yeni görevler ve hesap örneği](ajan2/duyuru14-92-94.md) üzerinden USD ve EUR eşiklerini, ayrı müşteri geçmişlerini ve kur sinyalini anlatın. Aşağıdaki TL örnekleri eski panel içindir. Döviz entegrasyonu doğrulanana kadar #93 için bağımsız test sonuçlarını gösterin.
+
 ## Canlı gösterim
 
 1. Windows'ta `python baslat.py`, macOS veya Linux'ta `python3 baslat.py` çalıştırın. Windows'ta `Baslat-Windows.cmd` aynı paneli boş bir portta açar. İlk kurulumun bitmesini bekleyin. Tarayıcı açılmazsa terminaldeki yerel adresi kullanın. Port doluysa `--port 0` ekleyin.
@@ -24,5 +28,5 @@
 - Kurulum için `python baslat.py --sadece-kur` çalıştırın. Linux tarayıcı sistem paketi isterse ekrandaki yönergeyi izleyin. Global Python paketleri yüklemeyin.
 - Bekleyen izin varsa önce komutu inceleyin. Adaptör yanıt vermiyorsa **Durdur** ile koşuyu bitirin. Aktif terminali kapatmadan tanıyı ve oturum kimliğini alın.
 - TCMB erişimi yoksa kayıtlı ekranları yalnızca geçmiş kanıt olarak gösterin. Canlı başarı beyan etmeyin.
-- Dört kişilik provada her üye kendi rolü dışındaki bir bölümü anlatıp bir soru yanıtlasın. Katılımcı teyidi ve gerçek kanıtlar geldikten sonra #76 ve #65 güncellensin. #75 için birleşimden sonra temiz klonla yeniden çalıştırın.
+- [#94](https://github.com/MAKU-VBA-GBT-II/group-c/issues/94) kapsamında Melih tüm akışı anlatır. Hiranur veri toplamayı, Rüveyda döviz bazlı işlem analizini, Gürol denetimi açıklar. Herkes kendi bölümünde Melih’e destek verir. Birlikte prova yapıldığında gerçek tarihi issue’ya ekleyin. Kura ve katılım tablosu kaldırıldı.
 - Her ajan için İzin Merkezi’ni takip edin. Geri sayım her istek için ayrı başlar (varsayılan 300 saniye). Süre dolarsa komut çalışmaz. Görevi yeniden başlatın. İlk Codex girişinde tarayıcıda hesap doğrulamasını tamamlayın.

@@ -4,6 +4,16 @@ Bu doküman, Çok Ajanlı Şirket Programı (Duyuru 10) kapsamında dış piyasa
 
 ---
 
+## Ajan 2 döviz oturumu (#93)
+
+Aşağıdaki bölümler Duyuru 10 verisini anlatır. Yeni oturum CSV’sinin başlığı aşağıdadır.
+
+```csv
+islem_id,tarih,islem_saati,musteri_id,doviz_cinsi,doviz_tutari
+```
+
+İşlem kimliği benzersizdir. Tarih ve saat İstanbul yerel zamanıdır. Müşteri kodu ve USD veya EUR kodu birlikte geçmiş anahtarını oluşturur. Tutar pozitif ondalıktır ve kaynak döviz birimindedir. Kurla çarpılmaz. Ajan 2 JSON çıktısında aynı tutarı kaynak ve zaman bilgileriyle birlikte verir.
+
 ## Veri Seti Özeti
 
 * **Dosya Yolu:** `data/banka-islemleri.csv`

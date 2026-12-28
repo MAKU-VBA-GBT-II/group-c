@@ -90,6 +90,8 @@ def load_market(path, max_age_days, *, require_live=False):
             raise InvalidInput(f"{rate_path}.deger", "Kur sonlu ve pozitif olmalı.")
         source(rate, rate_path, require_live)
         moment = timestamp(rate, "uretim_zamani", rate_path)
+        if require_live and moment.astimezone(ISTANBUL).date() != day:
+            raise InvalidInput(f"{rate_path}.uretim_zamani", "Yayın günü kur tarihiyle uyuşmuyor.")
         key = (day, currency)
         if key in rates:
             raise InvalidInput(location, "Tarih ve döviz cinsi çifti yinelenmiş.")
@@ -117,14 +119,32 @@ def load_market(path, max_age_days, *, require_live=False):
     return kind, rates, events
 
 
+def currency_limits():
+    """SAML-D sabit örnekleminde en yakın sıra ile P95."""
+    groups = defaultdict(list)
+    sample = Path(__file__).resolve().parents[1] / "data/saml-d-500.csv"
+    with sample.open(encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream):
+            groups[row["doviz_cinsi"]].append(Decimal(row["doviz_tutari"]))
+    return {code: sorted(values)[math.ceil(len(values) * 95 / 100) - 1]
+            for code, values in groups.items()}
+
+
 def load_transactions(path):
     transactions = []
     ids = set()
     with path.open(encoding="utf-8-sig", newline="") as stream:
-        for index, row in enumerate(csv.DictReader(stream), start=2):
+        reader = csv.DictReader(stream)
+        fields = set(reader.fieldnames or [])
+        native = "doviz_tutari" in fields
+        if len(fields & {"doviz_tutari", "islem_tutari_try"}) != 1 or len(fields) != len(reader.fieldnames or []):
+            raise ValueError("Tek bir tutar sütunu gerekli.")
+        for index, row in enumerate(reader, start=2):
             try:
                 moment = datetime.fromisoformat(f"{row['tarih']}T{row['islem_saati']}")
-                amount = float(row["islem_tutari_try"])
+                if native and (row["doviz_cinsi"] not in ("USD", "EUR") or not (row["musteri_id"] or "").strip()):
+                    raise ValueError("USD veya EUR ve müşteri kimliği gerekli.")
+                amount = float(row["doviz_tutari" if native else "islem_tutari_try"])
                 transaction_id = row["islem_id"]
                 if not math.isfinite(amount) or amount <= 0 or not transaction_id or transaction_id in ids:
                     raise ValueError("Geçersiz tutar veya işlem kimliği.")
@@ -135,7 +155,7 @@ def load_transactions(path):
     return sorted(transactions, key=lambda entry: entry[0])
 
 
-def classify(anomaly, basis, currency, reference, market_move, events):
+def classify(anomaly, basis, currency, reference, market_move, events, *, native=False):
     if anomaly:
         signals = []
         if market_move:
@@ -147,7 +167,7 @@ def classify(anomaly, basis, currency, reference, market_move, events):
             if signals else "Eşleşen piyasa sinyali bulunamadı."
         )
         return "inceleme_gerekli", f"Tutar {basis} ulaştı. {detail}"
-    if currency != "TRY" and reference is None:
+    if not native and currency != "TRY" and reference is None:
         return "yetersiz_veri", "İşlem anında yayımlanmış aynı gün ve döviz cinsine ait kur yok."
     return "piyasa_ile_uyumlu", f"İşlem tutarı {basis} ulaşmadı."
 
@@ -159,14 +179,32 @@ def rate_signal(current, previous, threshold):
 
 def analyse(bank_path, market, threshold, multiplier, rate_threshold):
     kind, rates, events = market
-    threshold = Decimal(str(threshold))
+    transactions = load_transactions(bank_path)
+    if not transactions:
+        raise ValueError("Banka dosyası boş.")
+    native = "doviz_tutari" in transactions[0][2]
+    if native:
+        if threshold is not None and not isinstance(threshold, dict):
+            raise ValueError("Döviz tutarları için ayrı USD ve EUR eşikleri kullanın.")
+        limits = currency_limits()
+        for code, value in (threshold or {}).items():
+            if code not in limits or not math.isfinite(value) or value <= 0:
+                raise ValueError("Geçersiz döviz eşiği.")
+            limits[code] = Decimal(str(value))
+    else:
+        # Eski Çekirdek ve Ajan 3 ile ortak tarihsel testler.
+        if threshold is None or isinstance(threshold, dict):
+            raise ValueError("Döviz eşikleri için doviz_tutari sütunu gerekli.")
+        threshold = Decimal(str(threshold))
     multiplier = Decimal(str(multiplier))
     history = defaultdict(list)
     results = []
-    for moment, amount, row in load_transactions(bank_path):
+    for moment, amount, row in transactions:
         currency = row["doviz_cinsi"]
-        exact_amount = Decimal(row["islem_tutari_try"])
-        customer_history = history[row["musteri_id"]]
+        if native:
+            threshold = limits[currency]
+        exact_amount = Decimal(row["doviz_tutari" if native else "islem_tutari_try"])
+        customer_history = history[(row["musteri_id"], currency) if native else row["musteri_id"]]
         earlier = [value for time, value in customer_history if time < moment]
         limit = max(threshold, median(earlier) * multiplier) if len(earlier) >= 3 else threshold
         basis = "müşteri geçmişine dayalı eşiğe" if limit > threshold else "sabit eşiğe"
@@ -182,12 +220,18 @@ def analyse(bank_path, market, threshold, multiplier, rate_threshold):
             and rate_signal(reference["deger"], max(previous)[1], rate_threshold)
         )
         candidates = [event for time, event in events if moment - timedelta(hours=24) <= time < moment]
-        outcome, reason = classify(exact_amount >= limit, basis, currency, reference, market_move, candidates)
+        outcome, reason = classify(exact_amount >= limit, basis, currency, reference, market_move, candidates, native=native)
+        if native:
+            reason += f" Uygulanan eşik {limit} {currency}."
+            if not reference or not previous:
+                reason += " Karşılaştırma için iki uygun kur bulunamadı."
+            elif market_move and exact_amount < limit:
+                reason += " Kur değişimi sinyali var."
         results.append({
             "islem_id": row["islem_id"],
             "islem_zamani": moment.isoformat(),
             "doviz_cinsi": currency,
-            "tutar_try": {
+            ("doviz_tutari" if native else "tutar_try"): {
                 "deger": amount,
                 "kaynak": bank_path.as_posix(),
                 "uretim_zamani": moment.isoformat(),
@@ -209,11 +253,19 @@ def main():
     parser.add_argument("--cikti", type=Path, required=True)
     parser.add_argument("--canli-zorunlu", action="store_true", help="Yalnız Ajan 1'in canlı çıktısını kabul et.")
     parser.add_argument("--azami-yas-gun", type=int, default=7)
-    parser.add_argument("--tutar-esigi", type=float, default=500_000)
+    parser.add_argument("--tutar-esigi", type=float, help="Eski CSV şeması")
+    parser.add_argument("--usd-esigi", type=float)
+    parser.add_argument("--eur-esigi", type=float)
     parser.add_argument("--medyan-carpani", type=float, default=3)
     parser.add_argument("--kur-degisim-orani", type=float, default=0.02)
     args = parser.parse_args()
-    limits = (args.tutar_esigi, args.medyan_carpani, args.kur_degisim_orani)
+    overrides = {code: value for code, value in (("USD", args.usd_esigi), ("EUR", args.eur_esigi))
+                 if value is not None}
+    if overrides and args.tutar_esigi is not None:
+        parser.error("Tek tutar eşiği ve döviz eşikleri birlikte kullanılamaz.")
+    limits = [args.medyan_carpani, args.kur_degisim_orani, *overrides.values()]
+    if args.tutar_esigi is not None:
+        limits.append(args.tutar_esigi)
     if args.azami_yas_gun < 0 or any(not math.isfinite(value) or value <= 0 for value in limits):
         parser.error("Azami yaş negatif olamaz ve eşikler sonlu, pozitif olmalı.")
     if args.cikti.resolve() in {args.piyasa.resolve(), args.banka.resolve()}:
@@ -232,7 +284,8 @@ def main():
             result = {"durum": "onay", "hedef_ajan": "ajan1", "gerekce": "Girdi doğrulandı.", "sorunlu_alanlar": []}
         else:
             try:
-                result = analyse(args.banka, market, *limits)
+                result = analyse(args.banka, market, overrides or args.tutar_esigi,
+                                 args.medyan_carpani, args.kur_degisim_orani)
             except (OSError, UnicodeError, ValueError, csv.Error) as error:
                 print(error, file=sys.stderr)
                 return 1

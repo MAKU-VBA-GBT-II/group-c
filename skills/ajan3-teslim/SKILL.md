@@ -13,6 +13,7 @@ Kararı ortak sözleşme zarfıyla bildir ve başarılı denetimin nihai raporun
 
 1. Python çalıştırmasının çıkış kodunu ve UTF-8 JSON yanıtını kontrol et. Yanıt `durum`, `hedef_ajan`, `gerekce` ve `sorunlu_alanlar` alanlarıyla kaydedilir. Hedef `ajan2` olmalıdır.
 2. Onayda çıkış kodunun 0, `sorunlu_alanlar` dizisinin boş ve raporun mevcut olduğunu doğrula. Rapordaki sayısal tutar ve kur verileri kendi `kaynak` ve `uretim_zamani` alanlarını taşımalıdır.
+   Döviz raporunda `doviz_tutari`, `doviz_cinsi` ve denetimde `gecmis_medyan` ile `islem_esigi` alanlarını doğrula. Kur değişimi hesaplanamayan işlemler varsa sayıyı `hesaplama_sinirlari` ile karşılaştır.
 3. Redde çıkış kodunun 2, gerekçenin dolu ve sorunlu alanın JSON yoluyla belirtilmiş olduğunu doğrula. Red çalıştırmasının rapor yolunda dosya bulunmamalıdır.
 4. Onay zarfını, nihai raporu, bozuk girdiyi ve red zarfını sakla. Rol Issue'sundaki kanıt yorumuna ilgili dosya ve PR veya commit bağlantılarıyla gerçekten kullanılan aracı ve beceriyi ekle.
 5. Raporda atlanan kontrolleri `hesaplama_sinirlari` alanından, işlem bazındaki sonuçları `hesaplama_denetimi` alanından kontrol et. Onay yalnızca yapılan kontrolleri kapsar. Medyan ve işlem eşiği hesaplandığında ondalık metin olarak verilir. Üçten az geçmiş işlem varsa medyan `null` olur.

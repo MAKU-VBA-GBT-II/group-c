@@ -1,6 +1,6 @@
 ---
 name: ajan2-isleme
-description: Ajan 1 kur ve olay kayıtlarını sentetik banka CSV verisiyle eşleştir ve Ajan 2 analizini çalıştır.
+description: Özgün tutarı USD veya EUR eşiği ve aynı müşterinin aynı dövizdeki geçmişiyle değerlendir. Kur değişimini ayrı sinyal olarak işle.
 ---
 
 # Ajan 2 işleme
@@ -13,11 +13,14 @@ description: Ajan 1 kur ve olay kayıtlarını sentetik banka CSV verisiyle eşl
 
 1. Aynı oturumda Ajan 1'in ürettiği JSON yolunu ve sentetik banka CSV yolunu kullan. Analiz komutu girdiyi tekrar doğrular ve hata varsa analiz dosyası yerine ortak red zarfını yazar.
 2. Gün ve döviz cinsi üzerinden eşleştir, işlem anından sonra yayımlanan kuru dışarıda bırak ve önceki 24 saatteki olayları aday olarak ekle.
-3. Panelde seçilen eşikleri kullan. Varsayılan ayarlarda tutarı 500.000 TL eşiğiyle karşılaştır. En az üç önceki müşteri işlemi varsa 500.000 TL ile medyanın üç katından yüksek olanı kullan. Ondalık aritmetikle |referans − önceki| ≥ önceki × oran kuralını uygula. En az %2 kur değişimini ve aday olayları gerekçede değerlendir. Piyasa sinyallerini tek başına kesin açıklama olarak kullanma.
+3. Her USD ve EUR işlemini özgün biriminde değerlendir. SAML-D örnekleminden ayrı hesaplanan en yakın sıra P95’leri 20.981,53 USD ve 22.103,20 EUR. Panelin açıkça verdiği döviz eşikleri önceliklidir. Aynı müşterinin aynı dövizde en az üç önceki işlemi varsa sabit eşik ile medyan × çarpanın büyüğünü kullan. Eşitlik de inceleme gerektirir.
+4. Kuru yalnız değişim sinyali için kullan. Önceki uygun kura göre mutlak değişim en az %2 ise gerekçeye ekle. Eksik kurda sinyal hesaplanamaz ama tutar kararı korunur.
+
+5. Aynı zaman damgasındaki işlemleri geçmişe katma. USD ve EUR eşiklerini ayrı uygula. Oturum CSV’sinde yalnız eski TL alanı varsa #93 provası için Çekirdeğe bildir. Girdi dosyasını değiştirme.
 
 ## Dosyalar
 
-Çekirdek, [Kaggle SAML-D örneklemindeki](../../README.md#kaggle-saml-d) 250 USD ve 250 EUR işlemini mevcut TCMB alış kurlarıyla TL’ye çevirir. İki kur varsa 500 satır, tek kur varsa o dövize ait 250 satır üretilir. Panelde eklenen işlemler ayrıca sayılır. Ham `data/saml-d-500.csv` döviz tutarlarını içerir. Ajan 2, tarih, saat ve TL tutarı eklenmiş oturum CSV’sini okur.
+Oturum CSV’sinde işlem kimliği, tarih, saat, müşteri kodu, `doviz_cinsi` ve `doviz_tutari` bulunur. Eşik örneklemi `data/saml-d-500.csv` dosyasıdır. Ek işlemler örneklemi değiştirmez. Eski TL kayıtlarını döviz girişi olarak kullanma.
 
 ## Çalıştırma
 
@@ -29,8 +32,8 @@ Bağımsız kontrol için önce [alma adımını](../ajan2-alma/SKILL.md) çalı
 $baslangic = $kayitlar | Where-Object { $_.olay -eq "zincir_basladi" } | Select-Object -First 1
 $ayarlar = @()
 if ($baslangic.esikler) {
-    foreach ($ad in "--tutar-esigi", "--medyan-carpani", "--kur-degisim-orani", "--azami-yas-gun") {
-        $ayarlar += $ad, $baslangic.esikler.$ad
+    foreach ($ad in "--usd-esigi", "--eur-esigi", "--medyan-carpani", "--kur-degisim-orani", "--azami-yas-gun") {
+        if ($null -ne $baslangic.esikler.$ad) { $ayarlar += $ad, $baslangic.esikler.$ad }
     }
 }
 python src/ajan2_analiz.py analiz --canli-zorunlu --piyasa $adim.girdi --banka $adim.banka --cikti "$prova/ajan2.json" @ayarlar
