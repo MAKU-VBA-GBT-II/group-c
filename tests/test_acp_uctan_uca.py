@@ -58,8 +58,19 @@ class AcpUctanUcaTest(unittest.TestCase):
         self.assertTrue(any(o.get("tam_hesaplama_denetimi") for o in olaylar))
         self.assertTrue(all("arac_id" in o for o in olaylar if o["olay"] == "ara_dosya"))
 
+    def test_ayri_esikler_ve_ayni_tutar(self):
+        ayar = {"usd": "25000", "eur": "26000", "ekler": "USD 25000\nEUR 25000"}
+        sonuc, olaylar, oturum = self.kos(ek=("--senaryo", json.dumps(ayar)))
+        self.dogrula(sonuc, olaylar, 0, [("ajan1", 0), ("ajan2", 0), ("ajan3", 0)])
+        rapor = json.loads((oturum / "rapor-t0.json").read_bytes())
+        rows = {r["islem_id"]: r for r in rapor["islemler"]}
+        self.assertEqual(rows["EK-1"]["analiz_sonucu"], "inceleme_gerekli")
+        self.assertEqual(rows["EK-2"]["analiz_sonucu"], "piyasa_ile_uyumlu")
+        self.assertTrue(all(r["hesaplama_denetimi"]["onceki_kur"] for r in rows.values()))
+        self.assertTrue(all("tutar_try" not in r and "doviz_tutari" in r for r in rows.values()))
+
     def test_ozel_esikler_ve_ek_islem(self):
-        ayar = {"tutar": "900000", "carpan": "4", "oran": "1.5", "ekler": "USD 2500000.25"}
+        ayar = {"usd": "900000", "carpan": "4", "oran": "1.5", "ekler": "USD 2500000.25"}
         sonuc, olaylar, oturum = self.kos(ek=("--senaryo", json.dumps(ayar)))
         self.dogrula(sonuc, olaylar, 0, [("ajan1", 0), ("ajan2", 0), ("ajan3", 0)])
         satirlar = json.loads((oturum / "ajan2-t0.json").read_bytes())["islemler"]
@@ -68,7 +79,7 @@ class AcpUctanUcaTest(unittest.TestCase):
         self.assertEqual(rapor["hesaplama_sinirlari"], [])
         self.assertEqual(len(rapor["islemler"]), 501)
         self.assertTrue(all(i["hesaplama_denetimi"] for i in rapor["islemler"]))
-        self.assertEqual([s["tutar_try"]["deger"] for s in satirlar
+        self.assertEqual([s["doviz_tutari"]["deger"] for s in satirlar
                           if s["islem_id"] == "EK-1" and s["analiz_sonucu"] == "inceleme_gerekli"], [2500000.25])
         self.assertEqual(olaylar[-1]["durum"], "onay")
 

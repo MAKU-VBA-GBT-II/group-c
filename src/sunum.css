@@ -44,7 +44,7 @@ main{padding-top:16px}.section-head{gap:6px}.lede{font-size:14px}.panel select{m
 .command .field select{min-height:38px;padding:6px 12px}
 .advanced{grid-column:1/4;margin:0;align-self:start;border:1px solid #dce5ef;padding:11px 14px;border-radius:9px}
 .advanced summary{font-size:15px}#limits{display:inline-block;margin-left:10px;font-weight:400;color:#536989}
-.parameters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.parameters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 #ayarlar .parameters label{display:grid;grid-column:auto;grid-row:auto}
 #ayarlar textarea{min-height:126px}
 #hint{margin:14px 0 0}#aracNotu{margin:3px 0}

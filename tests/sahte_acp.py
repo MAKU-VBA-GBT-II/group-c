@@ -41,7 +41,12 @@ def bulten_uret(cikti, bayat):
         for kod in ("USD", "EUR")
     )
     xml = f'<Tarih_Date Tarih="{gun:%d.%m.%Y}">{kurlar}</Tarih_Date>'
-    publish(Path(cikti), normalize_tcmb(xml, enforce_freshness=not bayat))
+    data = normalize_tcmb(xml, enforce_freshness=not bayat)
+    for offset in range(1, 5):
+        day = gun - timedelta(days=offset)
+        prior = xml.replace(gun.strftime("%d.%m.%Y"), day.strftime("%d.%m.%Y"))
+        data["kurlar"].extend(normalize_tcmb(prior, enforce_freshness=False)["kurlar"])
+    publish(Path(cikti), data)
 
 
 def main():

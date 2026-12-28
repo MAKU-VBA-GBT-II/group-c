@@ -4,10 +4,36 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.cekirdek_zincir import banka_uret, tam_rapor_dogrula
+from src.senaryo import senaryo
 
 from playwright.sync_api import sync_playwright
 
 RUN = Path("runs/20261222T200813406161Z-72d5b1ab")
+
+
+def doviz_dosyalari():
+    # Arşivdeki eski TL raporunu dönüştürmeden yeni betiklerle döviz raporu üret.
+    data = json.loads(Path("reports/ajan1-93/ajan1.json").read_bytes())
+    data["veri_turu"] = "ornek"
+    with TemporaryDirectory() as folder:
+        root = Path(folder)
+        market = root / "ajan1-t0.json"
+        market.write_text(json.dumps(data), encoding="utf8")
+        bank = root / "banka.csv"
+        limits, extra = senaryo({"ekler": "\n".join("USD "+str(x) for x in (8000,9000,10000,25000,35000))})
+        banka_uret(bank, data, extra)
+        args = ["--piyasa", market, "--banka", bank, *(arg for pair in limits for arg in pair)]
+        output = root / "ajan2-t0.json"
+        subprocess.run([sys.executable, "src/ajan2_analiz.py", "analiz", "--cikti", output, *args], check=True)
+        subprocess.run([sys.executable, "src/ajan3_denetim.py", "--girdi", output, "--tam-csv",
+                        "--yanit", root / "ajan3-t0.json", "--rapor", root / "rapor-t0.json", *args], check=True)
+        files = {p.name: json.loads(p.read_bytes()) for p in root.glob("*.json")}
+        tam_rapor_dogrula(files["rapor-t0.json"], bank)
+        return files
 
 
 def kontrol(page):
@@ -15,14 +41,16 @@ def kontrol(page):
     assert olaylar[-1]["durum"] == "onay"
     assert next(e for e in olaylar if e["olay"] == "zincir_basladi")["tam_hesaplama_denetimi"]
     assert len({o["beceri"] for o in olaylar if o["olay"]=="beceri_okundu"})==9
-    durum = dict(oturum=RUN.name, tamDenetim=True, calisiyor=False, cikis=0, izin=None, mesajlar=[],izler=olaylar,
+    durum = dict(oturum="doviz-panel-testi", tamDenetim=True, calisiyor=False, cikis=0, izin=None, mesajlar=[],izler=olaylar,
                  olaylar=[e for e in olaylar if e["olay"] in ("ajan_basladi","ara_dosya","zincir_bitti")],
-                 dosyalar={p.name:json.loads(p.read_text(encoding="utf8")) for p in RUN.glob("*.json")})
+                 dosyalar=doviz_dosyalari())
     def goster():
         page.evaluate("s=>guncelle(s)",durum)
     page.click("#bes")
     assert "505" in page.inner_text("#adet")
     page.click(".advanced summary")
+    assert page.input_value("#usd") == "20981.53"
+    assert page.input_value("#eur") == "22103.20"
     page.fill("#carpan","4")
     assert "4×" in page.inner_text("#limits")
     page.fill("#carpan","3")
@@ -47,7 +75,7 @@ def kontrol(page):
     page.locator("#ajan2 input").fill("EK-")
     assert page.locator("#ajan2 tbody tr").count() == 5
     page.locator("#akis").screenshot(path=ekran/"web-sonuc.png")
-    for key,limit in [("EK-4","600.000"),("EK-5","630.000")]:
+    for key,limit in [("EK-4","27.000,00 USD"),("EK-5","28.500,00 USD")]:
         page.select_option("#karsilastir select",key)
         assert limit in page.inner_text(".audit")
     page.locator("#nihaiBolum").screenshot(path=ekran/"web-denetim.png")
@@ -57,7 +85,7 @@ def kontrol(page):
     item = durum["dosyalar"]["rapor-t0.json"]["islemler"][0]
     checks = item["hesaplama_denetimi"]
     for obj, key in [(item, "gerekce"), (item, "denetim_etiketi"),
-                     (checks, "gecmis_medyan_try"), (checks, "onceki_kur"),
+                     (checks, "gecmis_medyan"), (checks, "onceki_kur"),
                      (checks, "mutlak_kur_degisim_orani")]:
         original = obj.pop(key)
         goster()

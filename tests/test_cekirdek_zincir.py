@@ -16,7 +16,7 @@ from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 from src.cekirdek import AcpOturumu, acp_calistir, olay_yaz
-from src.cekirdek_zincir import banka_uret, try_tutari, analiz_dogrula, dosya_arac_baglantisi, piyasa_dogrula, zinciri_calistir, zarf_dogrula
+from src.cekirdek_zincir import banka_uret, analiz_dogrula, dosya_arac_baglantisi, piyasa_dogrula, zinciri_calistir, zarf_dogrula
 
 
 class ZincirTest(unittest.TestCase):
@@ -36,7 +36,7 @@ class ZincirTest(unittest.TestCase):
         self.piyasa = {"veri_turu": "canli", "kurlar": [self.bulten], "piyasa_olaylari": [self.olay]}
         self.analiz = {"veri_turu": "canli", "islemler": [{
             "islem_id": "1", "islem_zamani": "2026-12-03T15:00:00+03:00", "doviz_cinsi": "EUR",
-            "tutar_try": {"deger": 20, "kaynak": "data/banka-islemleri.csv",
+            "doviz_tutari": {"deger": 20, "kaynak": "data/banka-islemleri.csv",
                           "uretim_zamani": "2026-12-03T15:00:00+03:00"},
             "referans_kur": self.kur, "eslesen_olaylar": [self.olay],
             "analiz_sonucu": "piyasa_ile_uyumlu", "gerekce": "Çevrimdışı birim testi",
@@ -60,7 +60,7 @@ class ZincirTest(unittest.TestCase):
                 return yanit
             if rol == "ajan2":
                 banka = re.search(r"--banka (runs/\S+)", istem)[1]
-                self.analiz["islemler"][0]["tutar_try"]["kaynak"] = banka
+                self.analiz["islemler"][0]["doviz_tutari"]["kaynak"] = banka
                 if tam_denetim:
                     with (self.kok / banka).open(encoding="utf-8") as dosya:
                         satirlar = list(csv.DictReader(dosya))
@@ -68,7 +68,7 @@ class ZincirTest(unittest.TestCase):
                         dict(self.analiz["islemler"][0], islem_id=r["islem_id"]) for r in satirlar]
                     for r in satirlar:
                         gecmisler[r["islem_id"]] = [
-                            Decimal(s["islem_tutari_try"]) for s in satirlar
+                            Decimal(s["doviz_tutari"]) for s in satirlar
                             if s["musteri_id"] == r["musteri_id"] and
                             (s["tarih"], s["islem_saati"]) < (r["tarih"], r["islem_saati"])]
                 if banka_degistir:
@@ -81,8 +81,8 @@ class ZincirTest(unittest.TestCase):
                 yol = re.search(r"--rapor (runs/\S+)", istem)[1]
                 rapor = dict(self.analiz, hesaplama_sinirlari=[], islemler=[
                     dict(r, denetim_etiketi="piyasa_ile_uyumlu", denetim_gerekcesi="Doğrulandı",
-                         hesaplama_denetimi={"onceki_islem_sayisi": 0, "islem_esigi_try": "500000",
-                                             "gecmis_medyan_try": None, "onceki_kur": None,
+                         hesaplama_denetimi={"onceki_islem_sayisi": 0, "islem_esigi": "500000",
+                                             "gecmis_medyan": None, "onceki_kur": None,
                                              "mutlak_kur_degisim_orani": None,
                                              "kur_degisim_durumu": "Önceki kur yok."})
                     for r in self.analiz["islemler"]])
@@ -92,7 +92,7 @@ class ZincirTest(unittest.TestCase):
                         hesap = satir["hesaplama_denetimi"]
                         hesap["onceki_islem_sayisi"] = len(onceki)
                         if len(onceki) >= 3:
-                            hesap["gecmis_medyan_try"] = str(median(onceki))
+                            hesap["gecmis_medyan"] = str(median(onceki))
                 if eksik_alan:
                     satir = rapor["islemler"][0]
                     if eksik_alan not in satir:
@@ -117,9 +117,16 @@ class ZincirTest(unittest.TestCase):
         olaylar = [json.loads(line) for line in kayit.read_text(encoding="utf-8").splitlines()]
         return sonuc, olaylar
 
-    def test_kurus_yuvarlama(self):
-        self.assertEqual(str(try_tutari("100", 55.053)), "5505.30")
-        self.assertEqual(str(try_tutari("1", 1.005)), "1.01")
+    def test_kur_degisimi_banka_tutarini_degistirmez(self):
+        ilk, ikinci = self.kok / "ilk.csv", self.kok / "ikinci.csv"
+        banka_uret(ilk, self.piyasa, [("EUR", "415.25")])
+        self.kur["deger"] *= 1.2
+        banka_uret(ikinci, self.piyasa, [("EUR", "415.25")])
+        self.assertEqual(ilk.read_bytes(), ikinci.read_bytes())
+        with ilk.open(encoding="utf8") as f:
+            rows = list(csv.DictReader(f))
+        self.assertNotIn("islem_tutari_try", rows[0])
+        self.assertEqual(rows[-1]["doviz_tutari"], "415.25")
 
     def test_saml_tam_denetim(self):
         self.piyasa["veri_turu"] = "ornek"
@@ -136,11 +143,11 @@ class ZincirTest(unittest.TestCase):
         self.assertEqual(len({r["musteri_id"] for r in rows}), 161)
         self.assertEqual(sum(r["doviz_cinsi"] == "USD" for r in rows), 250)
         for row in rows:
-            self.assertRegex(row["islem_tutari_try"], r"^\d+\.\d{2}$")
+            self.assertGreater(Decimal(row["doviz_tutari"]), 0)
         analiz = self.kok / "analiz.json"
         rapor = self.kok / "rapor.json"
         src = Path(__file__).resolve().parents[1] / "src"
-        ortak = ["--piyasa", piyasa, "--banka", banka, "--tutar-esigi", "500000",
+        ortak = ["--piyasa", piyasa, "--banka", banka, "--usd-esigi", "20981.53", "--eur-esigi", "22103.20",
                  "--medyan-carpani", "3", "--kur-degisim-orani", "0.02"]
         subprocess.run([sys.executable, src / "ajan2_analiz.py", "analiz",
                         "--cikti", analiz, *ortak], check=True)
@@ -153,7 +160,7 @@ class ZincirTest(unittest.TestCase):
                         "--tam-csv", *ortak], check=True)
         sonuc = json.loads(rapor.read_text(encoding="utf-8"))
         self.assertEqual(len(sonuc["islemler"]), 500)
-        self.assertEqual(sonuc["hesaplama_sinirlari"], [])
+        self.assertEqual(sonuc["hesaplama_sinirlari"], ["500 işlemde kur değişimi hesaplanamadı."])
 
     def eksik_raporu_sina(self, alan, null_yap=False):
         kod, olaylar = self.calistir([self.piyasa, self.analiz, self.onay],
@@ -170,7 +177,7 @@ class ZincirTest(unittest.TestCase):
         self.eksik_raporu_sina("denetim_etiketi")
 
     def test_eksik_gecmis_medyan(self):
-        self.eksik_raporu_sina("gecmis_medyan_try")
+        self.eksik_raporu_sina("gecmis_medyan")
 
     def test_eksik_onceki_kur(self):
         self.eksik_raporu_sina("onceki_kur")
@@ -191,7 +198,7 @@ class ZincirTest(unittest.TestCase):
         self.assertEqual(denetim["piyasa"], analiz["girdi"])
         self.assertEqual(denetim["piyasa_sha256"], analiz["girdi_sha256"])
         self.assertIn("--tam-csv", self.cagrilar[2][2])
-        for secenek in ("--tutar-esigi 500000", "--medyan-carpani 3",
+        for secenek in ("--usd-esigi 20981.53", "--eur-esigi 22103.20", "--medyan-carpani 3",
                         "--kur-degisim-orani 0.02", "--azami-yas-gun 7"):
             self.assertIn(secenek, self.cagrilar[1][2])
             self.assertIn(secenek, self.cagrilar[2][2])
@@ -246,7 +253,7 @@ class ZincirTest(unittest.TestCase):
         satir = satirlar[0]
         self.assertEqual(satir["tarih"], self.bulten["tarih"])
         self.assertEqual(satir["doviz_cinsi"], self.bulten["doviz_cinsi"])
-        self.assertEqual(satir["islem_tutari_try"], "184766.80")
+        self.assertEqual(satir["doviz_tutari"], "4619.17")
         self.assertEqual(len(dosyalar), 4)
         self.assertEqual([o["arac_id"] for o in dosyalar],
                          ["ajan1-0-arac", "ajan2-0-arac", "ajan3-0-arac", "ajan3-0-arac"])

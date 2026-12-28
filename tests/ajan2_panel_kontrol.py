@@ -36,18 +36,18 @@ def kontrol(page, analiz, rapor, ekran):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             page.locator(".a2-genis").screenshot(path=ekran / f"ajan2-{width}.png")
     assert panel.evaluate("""(root, amounts) => {
-        const fmt = new Intl.NumberFormat("tr-TR", {style:"currency", currency:"TRY"});
+        const fmt = new Intl.NumberFormat("tr-TR", {minimumFractionDigits:2,maximumFractionDigits:2});
         const ids = [];
         const next = root.querySelector('.a2-alt button:last-child');
         for (let n = 0; n < 200; n++) {
             for (const row of root.querySelectorAll('tbody tr')) {
-                if (row.cells[2].textContent !== fmt.format(amounts[ids.length])) return false;
+                if (row.cells[2].textContent !== fmt.format(amounts[ids.length][0]) + " " + amounts[ids.length][1]) return false;
                 ids.push(row.cells[0].textContent);
             }
             if (next.disabled) return ids;
             next.click();
         }
-    }""", [r["tutar_try"]["deger"] for r in rows]) == ids
+    }""", [[r["doviz_tutari"]["deger"],r["doviz_cinsi"]] for r in rows]) == ids
     panel.locator(".incele:is(button)").click()
     hedef = next(r for r in rows if r["analiz_sonucu"] == "inceleme_gerekli")
     panel.locator("select").select_option(hedef["doviz_cinsi"])
