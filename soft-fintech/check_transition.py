@@ -8,7 +8,7 @@ count=next(e["count"] for e in reversed(log) if e["live"] and e["id"]==last["id"
 with sync_playwright() as p:
     b=p.chromium.launch()
     page=b.new_page(viewport=dict(width=1366,height=768))
-    page.goto("http://127.0.0.1:8791/")
+    page.goto("http://127.0.0.1:8795/studio")
     page.locator(".node").first.wait_for()
     assert page.evaluate("s.session")==last["id"]
     assert page.evaluate("s.summary.complete")

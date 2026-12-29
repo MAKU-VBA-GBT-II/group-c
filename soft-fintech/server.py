@@ -366,7 +366,9 @@ class Handler(BaseHTTPRequestHandler):
         if not self.valid():
             return self.send_error(403)
         path=urlsplit(self.path)
-        static={"/vba.svg":("vba.svg","image/svg+xml"),"/":("studio.html","text/html"),"/studio.js":("studio.js","text/javascript"),
+        static={"/":("fx.html","text/html"),"/fx.js":("fx.js","text/javascript"),
+                "/snapshot.json":("snapshot.json","application/json"),
+                "/vba.svg":("vba.svg","image/svg+xml"),"/studio":("studio.html","text/html"),"/studio.js":("studio.js","text/javascript"),
                 "/studio.css":("studio.css","text/css"),"/visuals.js":("visuals.js","text/javascript")}
         if path.path in static:
             file,mime=static[path.path]
@@ -411,7 +413,7 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
-    parser.add_argument("--port",type=int,default=8791)
+    parser.add_argument("--port",type=int,default=8795)
     parser.add_argument("--no-browser",action="store_true")
     args=parser.parse_args()
     with ThreadingHTTPServer(("127.0.0.1",args.port),Handler) as http:

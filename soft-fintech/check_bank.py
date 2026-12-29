@@ -6,7 +6,7 @@ with sync_playwright() as pw:
     p=b.new_page(viewport=dict(width=1280,height=720))
     errors=[]
     p.on("pageerror",lambda e:errors.append(str(e)))
-    p.goto("http://127.0.0.1:8791/")
+    p.goto("http://127.0.0.1:8795/studio")
     p.wait_for_selector(".node")
     p.click('[data-tab="history"]')
     p.locator("#other .between").filter(has_text="Onaylandı").first.locator("button").first.click()

@@ -1,6 +1,12 @@
 # Soft Fintech AI Command Center
 
-Windows'ta `Baslat.cmd` dosyasını açın. Diğer sistemlerde Playwright, Chromium ve tzdata bulunan Python ortamında `python -B server.py` çalıştırın. [Yerel paneli açın](http://127.0.0.1:8791/).
+Windows'ta `Baslat.cmd` dosyasını açın. Diğer sistemlerde Playwright, Chromium ve tzdata bulunan Python ortamında `python -B server.py` çalıştırın. [Yerel paneli açın](http://127.0.0.1:8795/).
+
+## Döviz simülasyonu
+
+Ana sayfa #95 kapsamındaki iki onaylı koşunun kayıtlarını gösterir. Akışı oynat düğmesi üç aşamayı hızlandırılmış olarak gösterir. USD ve EUR eşiklerini değiştirip Hesapla düğmesine basın. Kararı değişenler filtresi denemeyi kayıtlı raporla karşılaştırır. Yeni bir ACP oturumu açılmaz.
+
+Kayıtları yeniden üretmek için bu dizinde `python snapshot.py <493604d-çalışma-dizini>` çalıştırın. Önceki canlı panel ve geçmiş oturumlar [burada](http://127.0.0.1:8795/studio) açılır. Aşağıdaki bölüm önceki panel içindir.
 
 ## Sunum
 

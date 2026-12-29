@@ -6,7 +6,7 @@ with sync_playwright() as pw:
     errors=[]
     p.on("pageerror",lambda e:errors.append(str(e)))
     p.set_default_timeout(9000)
-    p.goto("http://127.0.0.1:8791/")
+    p.goto("http://127.0.0.1:8795/studio")
     p.locator(".node").first.wait_for()
     for w,h in ((1366,768),(1280,720),(1920,1080),(390,844)):
         p.set_viewport_size({"width":w,"height":h})

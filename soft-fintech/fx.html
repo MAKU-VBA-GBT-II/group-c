@@ -1,0 +1,26 @@
+﻿<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VBA Bankacılık · Döviz simülasyonu</title><link rel="icon" href="/vba.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f5;color:#173933;font:15px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main,header div{width:min(1180px,94%);margin:auto}header{background:#103a32;color:white}header div,section,.line{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header div{padding:16px 0}header b{margin-right:auto;font-size:18px}header a{color:white}a{color:#086858;text-underline-offset:4px}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,3vw,36px);letter-spacing:-1px}h2{font-size:18px}section{margin:26px 0 18px}
+small,p,label{color:#536e69;font-size:14px}small{display:block}button,input,select{border:1px solid #c9dad6;border-radius:9px;padding:10px 14px;background:white;color:inherit;font:inherit}button,select{cursor:pointer}button:hover{background:#dcf6eb}button.primary{background:#116853;color:white;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:16px;margin-bottom:16px}
+article{background:white;border:1px solid #dfe9e6;border-radius:17px;padding:21px;min-width:0}strong{font-size:31px;letter-spacing:-1px;display:block}em{font:600 13px "Segoe UI";color:#097254;background:#dff6eb;padding:6px 10px;border-radius:16px}
+.dark{background:#123e35;color:white}.dark small,.dark p{color:#b7d9cf}.dark strong{font-size:42px}
+.track{border-radius:10px;background:#eeab64;height:9px;margin:14px 0;overflow:hidden}.track i{display:block;background:#41c797;height:100%}
+svg{width:100%;height:72px;display:block;margin:8px 0}.form{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:15px 0}label input{display:block;width:150px;margin-top:4px}
+.scroll{overflow:auto;max-height:480px;margin-top:14px}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right}td,th{padding:11px;border-bottom:1px solid #e6efeb}th{background:#f1f6f4;position:sticky;top:0;font-size:13px}th:first-child,td:first-child{text-align:left}.flag{color:#9e490b;font-weight:600}footer{padding:25px 0}#steps article.active{outline:2px solid #1ba177;background:#effff8}#steps b{color:#08775c}#steps p{margin-top:6px}#tools{margin:20px 0 0}#query{max-width:100%}
+</style><script defer src="/fx.js"></script></head>
+<body><header><div><img src="/vba.svg" width="52" alt="VBA"><b>VBA Bankacılık</b><a href="/studio">Önceki canlı panel</a><button id="full">Tam ekran</button></div></header>
+<main><section><div><small>29 ARALIK 2026　 /　 KAYITLI KOŞU　 /　 #95</small><h1>Döviz işlemleri simülasyonu</h1><p id="status">Kayıtlar yükleniyor…</p></div><button class="primary" id="play" disabled>▶　Akışı oynat</button></section>
+<div id="steps" class="grid"></div>
+<div class="grid"><article class="dark"><div class="line"><h2>İnceleme gereken</h2><em id="mode"></em></div><strong id="count"></strong><div class="track"><i id="bar"></i></div><p id="result"></p></article><div id="usd"></div><div id="eur"></div></div>
+<article><div class="line"><h2>Eşik simülasyonu</h2><button id="reset">Kayıtlı eşiklere dön</button></div>
+<form class="form" id="scenario"><label>USD sabit eşiği<input type="number" min=".01" max="100000000" step=".01" required value="20981.53" id="u"></label><label>EUR sabit eşiği<input type="number" min=".01" max="100000000" step=".01" required value="22103.20" id="e"></label><label>Medyan çarpanı<input type="number" min=".01" max="100" step=".01" required value="3" id="factor"></label><button class="primary">Hesapla</button><span id="delta" aria-live="polite"></span></form>
+<p>Aynı müşteri ve dövizde en az üç önceki işlem varsa sabit eşik ile geçmiş medyanın çarpanla çarpımından büyük olanı kullanılır. Eşiğe ulaşan işlem incelemeye girer. Kur değişimi ayrı bir sinyaldir.</p>
+<div class="line" id="tools"><h2 id="total"></h2><input type="search" id="query" placeholder="İşlem veya müşteri ara" aria-label="İşlem veya müşteri ara"><select id="code" aria-label="Döviz"><option value="">Tüm dövizler</option><option>USD</option><option>EUR</option></select><select id="filter" aria-label="Karar"><option value="">Tüm kararlar</option><option value="yes">İnceleme</option><option value="no">Uyumlu</option><option value="diff">Kararı değişenler</option></select></div>
+<div class="scroll"><table><thead><tr><th>İşlem</th><th>Müşteri</th><th>Döviz</th><th>Tutar</th><th>Geçmiş adet</th><th>Medyan</th><th>Uygulanan eşik</th><th>Karar</th></tr></thead><tbody id="list"></tbody></table></div></article>
+<section><div><h2>Codex ve Mistral Vibe karşılaştırması</h2><p>Kayıtlı sonuçlar · Aynı banka dosyası ve aynı 5 TCMB bülteni · İzin bekleme süreleri dahil</p></div><em>500 / 500 karar eşleşti</em></section>
+<div class="grid" id="compare"></div><footer><a href="https://github.com/MAKU-VBA-GBT-II/group-c/pull/102">PR #102 ve çalışma kanıtları ↗</a>　·　Senaryo değişiklikleri kayıtlı raporları etkilemez.</footer></main></body></html>

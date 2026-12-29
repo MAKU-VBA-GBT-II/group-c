@@ -11,7 +11,7 @@ with sync_playwright() as p:
     b=p.chromium.launch()
     page=b.new_page(viewport={"width":1366,"height":768})
     page.on("pageerror",lambda e:print("ERROR",str(e),flush=True))
-    page.goto("http://127.0.0.1:8791/")
+    page.goto("http://127.0.0.1:8795/studio")
     page.set_default_timeout(10000)
     page.locator(".node").first.wait_for()
     page.click("#fullscreen")
