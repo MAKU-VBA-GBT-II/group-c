@@ -100,3 +100,16 @@ Aynı web göreviyle TCMB USD ve EUR alış kurları, 500 SAML-D işlemi ve ayn�
 | [Mistral Vibe](../runs/20261222T123411726662Z-26e8fdf2/oturum.jsonl) | 8,40 sn | Oturum oluşturma sırasında sağlayıcının hesap anahtarı bulunamadı. Araç çağrısı olmadı. | Tamamlanmadı |
 
 Önceki iki normal denemede Ajan 2 yanıt süresi doldu. Kullanıcı izin beklemesi, adaptörün yanıt süresinden ayrıldı. Düzeltme sonrasında normal Codex koşusu tamamlandı. Bu sürümde yalnızca bir gerçek sağlayıcı uçtan uca doğrulandı. 14 Aralık tarihli Vibe ve Codex kayıtları eski sürüme aittir.
+
+## #95 — Döviz eşikleriyle tam CSV denetimi
+
+Vibe koşusunu 29 Aralık 2026’da `main` dalının `9a75929` sürümünde çalıştırdık. 28 Aralık Codex kaydıyla karşılaştırdık. İki koşuda da USD eşiği 20.981,53, EUR eşiği 22.103,20, medyan çarpanı 3, kur değişimi eşiği %2 ve azami yaş 7 gündü.
+
+| Araç ve oturum kaydı | Süre | Tek seferlik izin | Sonuç ve rapor |
+|---|---:|---:|---|
+| [Codex · 28 Aralık](../runs/20261228T123205815993Z-5db9e358/oturum.jsonl) | 146,98 sn | 3 | [Tur 0’da onay](../runs/20261228T123205815993Z-5db9e358/rapor-t0.json) |
+| [Mistral Vibe · 29 Aralık](../runs/20261229T093911789279Z-3c97d257/oturum.jsonl) | 278,12 sn | 12 | [Tur 0’da onay](../runs/20261229T093911789279Z-3c97d257/rapor-t0.json) |
+
+Süreler zincirin başlangıcından bitişine kadar geçen zamanı ve izin beklemelerini içerir. Vibe üç rol komutuna ek olarak dosya ve hesap kontrolleri için dokuz yardımcı komuta izin istedi.
+
+Beş TCMB bülteninden alınan 10 kuru içeren JSON ve 500 işlemli sentetik banka CSV’si iki koşuda da bayt düzeyinde aynıydı. Dosya yollarındaki oturum kimliklerini eşitlediğimizde üç ajan çıktısı ve nihai rapor birebir eşleşti. İki araç da 485 işlemi piyasa ile uyumlu, 15 işlemi açıklanamayan işlem olarak etiketledi. Tam CSV denetiminde atlanan hesaplama yoktu.
