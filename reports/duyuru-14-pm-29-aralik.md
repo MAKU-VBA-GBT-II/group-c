@@ -18,8 +18,19 @@ Banka CSV’si, [Ajan 2 çıktısı](../runs/20261228T123205815993Z-5db9e358/aja
 ## Kapanış takibi
 
 - [#92](https://github.com/MAKU-VBA-GBT-II/group-c/issues/92) · [Grafik, veri ve kod](../visuals/kutu-grafigi.md) #96 ile birleşti. [Rüveyda](https://github.com/MAKU-VBA-GBT-II/group-c/issues/92#issuecomment-8146867619) ve Hiranur yanıtladı. Melih ve Gürol kendi yorumlarını ekleyecek.
-- [#93](https://github.com/MAKU-VBA-GBT-II/group-c/issues/93) · [Koşu bağlantısı](https://github.com/MAKU-VBA-GBT-II/group-c/issues/93#issuecomment-8150538283) yayımlandı. Kapanıştan önce #99 için inceleme durumunu ve final etiketini doğrula. Kontrolde etiket 17 Aralık tarihli 0ce3231, main ise 9a75929 idi.
+- [#93](https://github.com/MAKU-VBA-GBT-II/group-c/issues/93) · [Koşu bağlantısı](https://github.com/MAKU-VBA-GBT-II/group-c/issues/93#issuecomment-8150538283) yayımlandı. 29 Aralık kontrolünde hem `final` hem de `main` [9a75929](https://github.com/MAKU-VBA-GBT-II/group-c/commit/9a75929) sürümünü gösteriyor. Kapanıştan önce #99 için inceleme durumunu netleştirin.
 - [#94](https://github.com/MAKU-VBA-GBT-II/group-c/issues/94) · [Ajan 2 anlatımı](https://github.com/MAKU-VBA-GBT-II/group-c/issues/94#issuecomment-8146949933) ve Ajan 1 hazır. Gürol denetimi, Melih bütün akışı anlatacak. Birlikte prova sonrası gerçekleşen tarih yoruma eklenecek.
-- [#95](https://github.com/MAKU-VBA-GBT-II/group-c/issues/95) · [Hiranur Vibe bağlantısını doğruladı](https://github.com/MAKU-VBA-GBT-II/group-c/issues/95#issuecomment-8147812368). Melih güncel sürümde aynı eşiklerle üç ajanlı koşuyu kaydedecek ve Türkçe oturum uyarısını kontrol edecek. Hiranur [karşılaştırmaya](../docs/coklu-arac-testi.md) süre, izin sayısı ve sonucu ekleyecek. Onaylı PR birleşince final etiketinin son commit ile eşleşmesini kontrol et.
+- [#95](https://github.com/MAKU-VBA-GBT-II/group-c/issues/95) · [PR #102](https://github.com/MAKU-VBA-GBT-II/group-c/pull/102) kapsamında Mistral Vibe ile [üç ajanlı canlı koşu](https://github.com/MAKU-VBA-GBT-II/group-c/tree/493604d9099472287ee57de3664c9f070bbdc088/runs/20261229T093911789279Z-3c97d257) tamamlandı. Tam CSV denetimi ilk turda onaylandı. [Karşılaştırmada](https://github.com/MAKU-VBA-GBT-II/group-c/blob/493604d9099472287ee57de3664c9f070bbdc088/docs/coklu-arac-testi.md) aynı girdiler ve eşiklerle 500 işlemin tamamında kararlar eşleşti. Her iki araç da 485 işlemi piyasa ile uyumlu, 15 işlemi açıklanamayan işlem olarak etiketledi.
+
+| Araç | Süre | İzin sayısı |
+|---|---:|---:|
+| Codex | 146,98 saniye | 3 |
+| Mistral Vibe | 278,12 saniye | 12 |
+
+## PR ve sürüm kontrolü
+
+29 Aralık kontrolünde [PR #101](https://github.com/MAKU-VBA-GBT-II/group-c/pull/101) ve [PR #102](https://github.com/MAKU-VBA-GBT-II/group-c/pull/102) açıktı. İkisinde de kayıtlı inceleme onayı yoktu. Windows, Ubuntu ve macOS testleri hem [#101 için ddcabbc](https://github.com/MAKU-VBA-GBT-II/group-c/actions/runs/52391911161) hem de [#102 için 493604d](https://github.com/MAKU-VBA-GBT-II/group-c/actions/runs/52494691146) sürümünde geçti.
+
+Melih paneldeki Türkçe oturum uyarısını doğrulayacak. PM, inceleme onaylarını ve birleşmeleri takip edecek. Son birleşmeden sonra `final` etiketinin güncel `main` ile eşleştiğini yeniden kontrol edecek.
 
 Kanıt: skills/pm-rapor/SKILL.md becerisini kullanarak GitHub API, Git ve Python ile ürettim.
