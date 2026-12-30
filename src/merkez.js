@@ -1,4 +1,13 @@
 const profilAd = {codex:"Codex", claude:"Claude Code", vibe:"Mistral Vibe"};
+const oturumAdimlari = {
+  codex:"Terminalde codex login komutunu çalıştırıp tarayıcıda oturum aç.",
+  claude:"Claude Code içinde /login komutunu çalıştırıp oturum aç.",
+  vibe:"Terminalde vibe komutunu çalıştırıp Mistral hesabınla oturum aç."
+};
+function oturumUyarisi(s, arac){
+  if(s?.baglantilar?.[arac]!=="Kimlik doğrulama gerekli" || !oturumAdimlari[arac]) return "";
+  return profilAd[arac]+" için kimlik doğrulama gerekli. "+oturumAdimlari[arac]+" Ardından görevi yeniden başlat.";
+}
 const roller = ["ajan1","ajan2","ajan3"];
 const isler = ["TCMB bültenini al ve kaynakları doğrula", "Banka işlemlerini kurlarla eşleştir", "Hesapları yeniden denetle ve karar ver"];
 const olayAd = {
@@ -51,7 +60,9 @@ function ikonlarEkle(){
   }
 }
 function profilSecimi(){
-  for(const n of el("profiller").children) n.setAttribute("aria-pressed",String(n.dataset.key===el("arac").value));
+  const arac=el("arac").value;
+  for(const n of el("profiller").children) n.setAttribute("aria-pressed",String(n.dataset.key===arac));
+  yaz("aracNotu",oturumUyarisi(sonDurum,arac)||aracNotlari[arac]);
 }
 function merkeziHazirla(){
   const ci=ek(el("sistem").querySelector(".section-head"),"button","GitHub CI kontrolü","secondary");
@@ -201,6 +212,7 @@ function testGoster(s,iz){
 }
 function merkeziGuncelle(s,aktif,son){
   sonDurum=s;
+  profilSecimi();
   const say=s.sayac||{},iz=s.izler||s.olaylar,reds=iz.filter(o=>o.olay==="red_zarfi");
   const arac=profilAd[s.ayar?.arac],tamam=!el("nihaiBolum").hidden;
   rozet("bagli","Çekirdek bağlı","ok");
@@ -300,7 +312,7 @@ function akisGoster(s, iz, aktif, son, tamam) {
   durum(5,tamam?"done":hata||iptal?"error":"",iptal?"Durduruldu":hata?"Rapor üretilemedi":el("resultStep").textContent);
   donusKonumla();
   const notlar = redler.map(o=>"↶  "+rolAdi(o.ajan)+" → "+rolAdi(o.hedef_ajan)+" · Tur "+o.tur+" · "+saatTSI(o.zaman)+" TSİ");
-  if(hata) notlar.push(son?.gerekce || s.mesajlar.at(-1) || "Çıkış kodu "+s.cikis);
+  if(hata) notlar.push(oturumUyarisi(s,s.ayar?.arac) || son?.gerekce || s.mesajlar.at(-1) || "Çıkış kodu "+s.cikis);
   const not = el("akisNot");
   not.hidden = !notlar.length;
   yaz("akisNot",notlar.join("\n"));
