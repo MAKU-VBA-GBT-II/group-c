@@ -2,6 +2,8 @@
 import io
 import json
 import os
+import shutil
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
@@ -17,6 +19,47 @@ KOK = Path(__file__).resolve().parents[1]
 
 
 class PanelDurumTest(unittest.TestCase):
+    def test_oturum_ve_baglanti_hatalari_ayrilir(self):
+        for mesaj in ("Authentication failed", "Login required", "Please run /login",
+                      "Missing API key", "Kimlik doğrulama gerekli"):
+            with self.subTest(mesaj=mesaj):
+                self.assertEqual(baglanti([{"gerekce": mesaj}], [], False, 1),
+                                 "Kimlik doğrulama gerekli")
+        for mesaj in ("Connection refused", "Login server timeout", "403 Forbidden"):
+            with self.subTest(mesaj=mesaj):
+                self.assertEqual(baglanti([], [mesaj], False, 1), "Bağlantı hatası")
+
+    @unittest.skipUnless(shutil.which("node"), "Panel testi için Node.js gerekli")
+    def test_secili_profil_oturum_uyarisi(self):
+        kod = (KOK / "src/merkez.js").read_text(encoding="utf-8")
+        ortam = """
+        const assert = require("node:assert/strict");
+        class ResizeObserver { observe() {} }
+        const document = {querySelector:()=>({addEventListener(){}})};
+        const alanlar = {profiller:{children:[]}, arac:{}, aracNotu:{}};
+        const el = id => alanlar[id];
+        const aracNotlari = {codex:"C", claude:"A", vibe:"V"};
+        """
+        senaryo = """
+        for(const [key,adim] of Object.entries({codex:"codex login",claude:"/login",vibe:"Mistral hesabınla"})){
+          sonDurum={baglantilar:{[key]:"Kimlik doğrulama gerekli"}};
+          for(const arac of Object.keys(aracNotlari)){
+            el("arac").value=arac;
+            profilSecimi();
+            const not=el("aracNotu").textContent;
+            if(arac===key) assert.ok(not.includes(adim) && not.includes("oturum aç"));
+            else assert.equal(not,aracNotlari[arac]);
+          }
+          el("arac").value=key;
+          for(const durum of ["Bağlantı hatası","Bağlandı","Hazır"]){
+            sonDurum.baglantilar[key]=durum;
+            profilSecimi();
+            assert.equal(el("aracNotu").textContent,aracNotlari[key]);
+          }
+        }
+        """
+        subprocess.run(["node", "-"], input=ortam+kod+senaryo, encoding="utf-8", check=True)
+
     def test_izin_suresi_dolunca_komut_iptal_edilir(self):
         from threading import Event
         bekle=Event()

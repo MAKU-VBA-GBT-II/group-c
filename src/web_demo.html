@@ -98,7 +98,7 @@ main{width:min(100%,1350px);padding:clamp(1rem,4vw,3.2rem);margin:0 auto;min-wid
         <button id="red" data-icon="return" class="secondary">Kontrollü geri gönderme</button>
       </div>
 
-      <p id="aracNotu" class="caption">Codex hesap kontrolü koşuyu başlattığında yapılır.</p>
+      <p id="aracNotu" class="caption" role="status">Codex hesap kontrolü koşuyu başlattığında yapılır.</p>
       <p id="ilerleme" hidden role="status"></p>
       <p id="hata" class="error" role="alert"></p>
       <p id="kosuHatasi" class="error" role="status"></p>
@@ -417,7 +417,7 @@ merkeziHazirla();
 el("normal").onclick = () => baslat(false);
 el("red").onclick = () => baslat(true);
 el("durdur").onclick = () => gonder("/api/durdur", {});
-el("arac").onchange = () => { profilSecimi(); el("aracNotu").textContent = aracNotlari[el("arac").value]; };
+el("arac").onchange = profilSecimi;
 el("evet").onclick = () => istek && gonder("/api/izin", {oturum:istek.oturum, sira:istek.sira, onay:true});
 el("hayir").onclick = () => istek && gonder("/api/izin", {oturum:istek.oturum, sira:istek.sira, onay:false});
 oku();
