@@ -122,7 +122,7 @@ function showTab(){
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('selected',b.dataset.tab===tab))
  if(tab==='home')home()
  else if(tab==='bank')put('other',ledger(s,false,false))
- else if(tab==='report')put('other',s.session?'<div class="row between"><div class="actions">'+btn('pdf','PDF indir')+btn('xlsx','Excel indir')+btn('rows','İşlemler')+'</div>'+btn('current','Güncel oturuma dön')+'</div>'+report(s):empty('Rapor için oturum bekleniyor'))
+ else if(tab==='report')put('other',s.data.invalid?empty('Kanıt doğrulanamadı. Rapor dışa aktarılamaz.'):s.session?'<div class="row between"><div class="actions">'+btn('pdf','PDF indir')+btn('xlsx','Excel indir')+btn('rows','İşlemler')+'</div>'+btn('current','Güncel oturuma dön')+'</div>'+report(s):empty('Rapor için oturum bekleniyor'))
  else if(tab==='history')put('other',paper('Oturumlar · TSİ',s.history.map(h=>'<div class="row between"><span>'+stamp(h.start)+' · '+(h.demo?'Örnek oturum · ':'')+safe(mark(h.status))+' · #'+safe(h.id.slice(-8))+'</span><div>'+btn('open:'+h.id,'Rapor')+btn('compare:'+h.id,'Seçili koşuyla karşılaştır')+'</div></div>').join('')+btn('current','Güncel oturuma dön')))
  else put('other',paper('Çekirdek kayıtları',key('Oturum',s.session)+key('Kaynak oturum',s.events[0]?.kaynak_oturum)+key('SAML-D özeti',s.events[0]?.orneklem_sha256)+'<h3>Terminal</h3><pre>'+safe(s.terminal.map(t=>clock(t[0])+' '+t[1]).join('\n')||s.externalLines.join('\n')||'Kayıt yok')+'</pre><h3>ACP olayları ve görevler</h3><pre>'+safe(s.events.map(e=>JSON.stringify(e,null,2)).join('\n'))+'</pre>'))
 }

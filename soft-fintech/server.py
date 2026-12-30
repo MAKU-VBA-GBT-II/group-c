@@ -27,6 +27,7 @@ sys.path.append(str(SOURCE))
 from src.kayit_gizlilik import kayit_verisini_temizle as clean, guvenli_ortam
 from src.web_demo import windows_is_grubu
 from src.panel_durum import baglanti
+from src.cekirdek_zincir import zarf_dogrula, tam_rapor_dogrula
 from demo_data import DEMO_ID, BEGIN, demo
 demo_begin = BEGIN.timestamp
 from bank import project
@@ -274,6 +275,35 @@ def measures(events, running):
     return result
 
 
+def verify_approval(folder, events, evidence):
+    final = events[-1]
+    turn = final["tur"]
+    analysis, entries = evidence["ajan2"]
+    envelope, decision = evidence["ajan3"]
+    report, result = evidence["rapor"]
+    bank, _ = evidence["banka"]
+    audit = next((e for e in reversed(events) if e["olay"]=="ajan_basladi"
+                  and e["ajan"]=="ajan3"), {})
+    if (final["ajan"] != "ajan3" or audit["tur"] != turn
+            or analysis["ajan"] != "ajan2" or analysis["yol"] != audit["girdi"]
+            or analysis["sha256"] != audit["girdi_sha256"]
+            or bank["yol"] != audit["banka"] or bank["sha256"] != audit["banka_sha256"]
+            or envelope["yol"] != audit["beklenen_cikti"] or report["yol"] != final["rapor"]
+            or any(e["ajan"]!="ajan3" or e["tur"]!=turn for e in (envelope, report))
+            or zarf_dogrula(decision, "ajan2") != "onay"):
+        raise ValueError("Ajan 3 onayı ve son tur kanıtları uyuşmuyor.")
+    tam_rapor_dogrula(result, folder / Path(bank["yol"]).name)
+    by_id = {r["islem_id"]: r for r in entries["islemler"]}
+    if not len(by_id) == len(entries["islemler"]) == len(result["islemler"]):
+        raise ValueError("Analiz ve rapor kapsamı uyuşmuyor.")
+    amount = "doviz_tutari" if "--usd-esigi" in events[0].get("esikler", {}) else "tutar_try"
+    for row in result["islemler"]:
+        original = by_id[row["islem_id"]]
+        if any(original[k] != row[k] for k in ("analiz_sonucu", "gerekce", amount,
+                   "doviz_cinsi", "referans_kur", "islem_zamani", "eslesen_olaylar")):
+            raise ValueError("Ajan 2 analizi ve nihai rapor uyuşmuyor.")
+
+
 def snapshot(selected="",full=False):
     folders=sessions()
     running=bool(job and job.running())
@@ -299,8 +329,11 @@ def snapshot(selected="",full=False):
         status="Çalışıyor" if (name==current and running) or name==external_id else final.get("durum") if final["olay"]=="zincir_bitti" else "Sonuç yok"
         if f.is_relative_to(STORE) and (f.parents[2]/"stopped").exists():
             status="Durduruldu"
+        if name != identity and status=="onay":
+            status="Doğrulama bekliyor"
         history.append(dict(id=name,start=ts(hist[0]),status=status,target=hist[0].get("hedef","all")))
     if folder:
+        evidence={}
         term=folder.parents[2]/"terminal.jsonl"
         if folder.is_relative_to(STORE) and term.is_file() and not term.is_symlink():
             terminal=[json.loads(l) for l in term.read_text(encoding="utf-8").split("\n")[:-1] if l]
@@ -308,9 +341,13 @@ def snapshot(selected="",full=False):
             if e["olay"]=="ajan_basladi":
                 if e["ajan"]=="ajan1":
                     data.clear()
+                    evidence.clear()
                 if e["ajan"] in ("ajan1","ajan2"):
                     data.pop("ajan2",None)
+                    evidence.pop("ajan2",None)
                     rows=[]
+                evidence.pop("ajan3",None)
+                evidence.pop("rapor",None)
                 data.pop("ajan3",None)
                 data.pop("rapor",None)
             if e["olay"] not in ("ara_dosya","sentetik_demo_banka"):
@@ -319,9 +356,16 @@ def snapshot(selected="",full=False):
                 raw=artifact(folder,e)
                 if e["olay"]=="sentetik_demo_banka":
                     data["bank"]=len(list(csv.DictReader(raw.decode("utf-8-sig").splitlines())))
+                    evidence["banka"]=(e,None)
                     continue
                 obj=json.loads(raw)
                 key=Path(e["yol"]).stem.split("-")[0]
+                if not isinstance(obj,dict) or key not in (*ROLES,"rapor"):
+                    raise ValueError("Geçersiz ajan çıktısı.")
+                if key in ("ajan2","ajan3","rapor"):
+                    if key in evidence:
+                        raise ValueError("Yinelenen ajan çıktısı.")
+                    evidence[key]=(e,obj)
                 if key=="ajan1":
                     data["rates"]=obj.get("kurlar",[])
                     data["marketType"]=obj.get("veri_turu")
@@ -331,6 +375,22 @@ def snapshot(selected="",full=False):
             except (ValueError, OSError, KeyError, TypeError) as exc:
                 data["invalid"]=True
                 errors.append(str(exc))
+        if events and events[-1]["olay"]=="zincir_bitti" and events[-1].get("durum")=="onay":
+            try:
+                verify_approval(folder, events, evidence)
+                data["verified"]=not data.get("invalid")
+            except (ValueError, OSError, KeyError, TypeError, AttributeError, ArithmeticError) as exc:
+                data["invalid"]=True
+                errors.append("Onay kanıtı eksik veya tutarsız: "+str(exc))
+            if data.get("invalid"):
+                rows=[]
+                data.pop("ajan3",None)
+                data.pop("rapor",None)
+                # Yalnızca panel görünümünü değiştir, diskteki olay kaydı korunur.
+                events=[*events[:-1],dict(events[-1],durum="hata",gerekce="Kanıt doğrulanamadı")]
+                for entry in history:
+                    if entry["id"]==identity:
+                        entry["status"]="Kanıt doğrulanamadı"
     if job and not current and not running:
         errors.extend(job.errors)
     if job and job.stopped and own:

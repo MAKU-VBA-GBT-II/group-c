@@ -1,4 +1,6 @@
 import json
+import hashlib
+from tempfile import TemporaryDirectory
 from pathlib import Path
 import re
 import shutil
@@ -23,6 +25,42 @@ class StudioDemoTest(unittest.TestCase):
     def setUp(self):
         mock = patch.object(server, 'sessions', return_value={})
         mock.start();self.addCleanup(mock.stop)
+
+    def test_approval_requires_matching_analysis_envelope_and_report(self):
+        source=ROOT/"runs/20261230T192846939798Z-018ac1b0"
+        with TemporaryDirectory() as tmp:
+            folder=shutil.copytree(source,Path(tmp).resolve()/"runs"/source.name)
+            server.sessions.return_value={folder.name:folder}
+            log=folder/"oturum.jsonl"
+            events=list(map(json.loads,log.read_bytes().splitlines()))
+            self.assertTrue(server.snapshot(folder.name,True)["summary"]["complete"])
+
+            def rejected(records):
+                log.write_text("".join(json.dumps(e)+"\n" for e in records),encoding="utf8")
+                state=server.snapshot(folder.name,True)
+                self.assertFalse(state["summary"]["complete"])
+                self.assertNotEqual(state["summary"]["status"],"onay")
+                for kind in ("pdf","xlsx"):
+                    with self.assertRaisesRegex(ValueError,"Kanıt"):
+                        server.export(state,kind)
+
+            for name in ("ajan2-t0.json","ajan3-t0.json","rapor-t0.json"):
+                with self.subTest(missing=name):
+                    rejected([e for e in events if not (e["olay"]=="ara_dosya"
+                              and e["yol"].endswith(name))])
+            for name in ("ajan3-t0.json","rapor-t0.json"):
+                with self.subTest(changed=name):
+                    path=folder/name
+                    obj=json.loads(path.read_bytes())
+                    if name.startswith("ajan3"):
+                        obj={"durum":"red"}
+                    else:
+                        obj["islemler"][0]["gerekce"]="Değiştirilmiş gerekçe"
+                    path.write_bytes(json.dumps(obj).encode())
+                    digest=hashlib.sha256(path.read_bytes()).hexdigest()
+                    rejected([dict(e,sha256=digest) if e.get("yol","").endswith(name) else e
+                              for e in events])
+                    shutil.copyfile(source/name,path)
 
     def test_login_per_attempt_and_role(self):
         def event(kind, **fields):

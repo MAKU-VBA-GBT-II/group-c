@@ -5,12 +5,64 @@ import json
 from pathlib import Path
 import re
 
-from src.cekirdek_zincir import BETIKLER, dosya_ozeti, tam_rapor_dogrula
+from src.cekirdek_zincir import BETIKLER, dosya_ozeti, json_oku, tam_rapor_dogrula, zarf_dogrula
 
 
 def gerekli(kosul, alan):
     if not kosul:
         raise ValueError(f"Eksik veya tutarsız kanıt: {alan}")
+
+
+def oturumlari_dogrula(olaylar):
+    ilk = olaylar[0]
+    secimler = ilk.get("secimler", [ilk.get("acp_araci")] * 3)
+    gerekli(isinstance(secimler, list) and len(secimler) == 3, "ACP seçimleri")
+    sira = ("ajan_basladi", "initialize", "session/new", "session/prompt",
+            "oturum_bitti", "adaptor_kapandi")
+    beklenen = [(rol, olay) for rol in BETIKLER for olay in sira]
+    gerekli([(o.get("ajan"), o["olay"]) for o in olaylar if o["olay"] in sira] == beklenen,
+            "ACP oturum sırası")
+    rol = asama = profil = None
+    rol_cagrilari = {o.get("arac_id") for o in olaylar if o["olay"] == "ara_dosya"}
+    for o in olaylar[1:-1]:
+        olay = o["olay"]
+        gerekli(olay not in ("baglanti_hatasi", "acp_zaman_asimi", "izin_zaman_asimi",
+                              "red_zarfi", "zincir_bitti", "zincir_basladi")
+                and o.get("durum") not in ("hata", "iptal")
+                and not (o.get("durum") == "failed" and
+                         (olay != "tool_call" or o.get("arac_id") in rol_cagrilari)), "ACP hatası")
+        if olay == "ajan_basladi":
+            rol = o["ajan"]
+            profil = secimler[list(BETIKLER).index(rol)]
+            gerekli(isinstance(profil, str) and profil.strip(), "ACP profili")
+        if olay in sira:
+            asama = olay
+        if olay not in sira and olay not in ("baglanti", "ara_dosya", "adaptor_stderr",
+                "tool_call", "tool_call_update", "izin_istegi", "izin_karari"):
+            continue
+        gerekli(rol and o.get("ajan") == rol and o.get("tur") == 0, "ACP rol ve tur")
+        if olay not in ("ajan_basladi", "ara_dosya"):
+            gerekli(o.get("acp_araci") == profil, "ACP profili")
+        if olay == "baglanti":
+            gerekli(asama == "ajan_basladi", "bağlantı sırası")
+        elif olay == "initialize":
+            arac = str(o.get("adaptor") or "").lower()
+            adlar = ("codex", "vibe", "claude")
+            secilen = [ad for ad in adlar if ad in profil.lower()]
+            gerekli(o.get("protokol") == 1 and len(secilen) == 1
+                    and secilen == [ad for ad in adlar if ad in arac], "ACP adaptörü")
+        elif olay == "session/new":
+            gerekli(isinstance(o.get("acp_oturum"), str) and o["acp_oturum"].strip(), "ACP oturumu")
+        elif olay == "oturum_bitti":
+            gerekli(o.get("neden") == "end_turn", "end_turn")
+        elif olay == "adaptor_kapandi":
+            gerekli(o.get("acp_bitis_nedeni") == "end_turn" and o.get("normal_kapanis") is True
+                    and o.get("zaman_asimi") is False and type(o.get("surec_cikis_kodu")) is int
+                    and o["surec_cikis_kodu"] == 0, "ACP kapanışı")
+        elif olay == "ara_dosya":
+            gerekli(asama == "adaptor_kapandi", "çıktı sırası")
+        elif olay in ("tool_call", "tool_call_update", "izin_istegi", "izin_karari"):
+            gerekli(asama == "session/prompt", "araç sırası")
 
 
 def izinleri_dogrula(olaylar, oturum):
@@ -90,6 +142,7 @@ def dogrula(klasor):
             "tam hesaplama")
     gerekli(son.get("olay") == "zincir_bitti" and son.get("durum") == "onay"
             and son.get("tur") == 0 and son.get("ajan") == "ajan3", "ilk tur onayı")
+    oturumlari_dogrula(olaylar)
     izinleri_dogrula(olaylar, klasor.name)
     gerekli(len({o["beceri"] for o in olaylar if o["olay"] == "beceri_okundu"}) == 9, "beceriler")
     yollar = {o["yol"]: o["sha256"] for o in olaylar
@@ -97,6 +150,8 @@ def dogrula(klasor):
     for ad in ("ajan1-t0.json", "ajan2-t0.json", "ajan3-t0.json", "rapor-t0.json",
                "sentetik-demo-banka-t0.csv"):
         gerekli(yollar.get(f"runs/{klasor.name}/{ad}") == dosya_ozeti(klasor / ad), ad)
+    zarf, _ = json_oku(klasor / "ajan3-t0.json")
+    gerekli(zarf_dogrula(zarf, "ajan2") == "onay", "Ajan 3 onayı")
     analiz = json.loads((klasor / "ajan2-t0.json").read_bytes())["islemler"]
     rapor = json.loads((klasor / "rapor-t0.json").read_bytes())
     tam_rapor_dogrula(rapor, klasor / "sentetik-demo-banka-t0.csv")

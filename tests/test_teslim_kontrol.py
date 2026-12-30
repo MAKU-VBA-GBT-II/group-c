@@ -1,5 +1,6 @@
 """PM teslim kontrolü yalnızca kaydın geçici kopyalarını değiştirir."""
 import json
+import hashlib
 from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
@@ -65,6 +66,58 @@ class RolIzniTest(unittest.TestCase):
                 cikti["arac_id"] = yardimci["arac_id"]
                 with self.assertRaises(ValueError):
                     izinleri_dogrula(olaylar, klasor.name)
+
+
+class Duyuru15Test(unittest.TestCase):
+    def setUp(self):
+        kaynak = Path(__file__).resolve().parents[1] / "runs/20261230T192846939798Z-018ac1b0"
+        gecici = TemporaryDirectory()
+        self.addCleanup(gecici.cleanup)
+        self.klasor = shutil.copytree(kaynak, Path(gecici.name).resolve() / "runs" / kaynak.name)
+        self.log = self.klasor / "oturum.jsonl"
+        self.olaylar = list(map(json.loads, self.log.read_bytes().splitlines()))
+
+    def yaz(self, olaylar):
+        self.log.write_text("".join(json.dumps(o)+"\n" for o in olaylar), encoding="utf8")
+
+    def test_acp_kapanis_ve_sira(self):
+        self.assertEqual(sum(dogrula(self.klasor).values()), 500)
+        for olay, degisim in (
+            ("adaptor_kapandi", dict(zaman_asimi=True, normal_kapanis=False, surec_cikis_kodu=1)),
+            ("adaptor_kapandi", dict(surec_cikis_kodu=1)),
+            ("adaptor_kapandi", dict(normal_kapanis=False)),
+            ("oturum_bitti", dict(neden="cancelled")),
+            ("session/new", dict(acp_araci="codex")),
+            ("initialize", dict(adaptor="codex")),
+            ("initialize", dict(tur=1)),
+        ):
+            with self.subTest(olay=olay, degisim=degisim):
+                self.yaz([dict(o, **degisim) if o.get("ajan")=="ajan3" and o["olay"]==olay
+                          else o for o in self.olaylar])
+                with self.assertRaises(ValueError):
+                    dogrula(self.klasor)
+        self.yaz([o for o in self.olaylar if o["olay"] not in
+                  ("initialize", "oturum_bitti", "adaptor_kapandi")])
+        with self.assertRaises(ValueError):
+            dogrula(self.klasor)
+        i = next(i for i,o in enumerate(self.olaylar) if o["olay"]=="session/new")
+        self.olaylar[i], self.olaylar[i+1] = self.olaylar[i+1], self.olaylar[i]
+        self.yaz(self.olaylar)
+        with self.assertRaises(ValueError):
+            dogrula(self.klasor)
+
+    def test_ozeti_guncellenmis_gecersiz_zarf(self):
+        yol = self.klasor / "ajan3-t0.json"
+        asil = json.loads(yol.read_bytes())
+        kayit = next(o for o in self.olaylar if o.get("yol","").endswith(yol.name))
+        for zarf in ({"durum":"red"}, dict(asil, hedef_ajan="ajan1"), dict(asil, gerekce=" "),
+                     dict(asil, sorunlu_alanlar=["$.islemler"]), dict(asil, durum="red", sorunlu_alanlar=["$"])):
+            with self.subTest(zarf=zarf):
+                yol.write_bytes(json.dumps(zarf).encode())
+                kayit["sha256"] = hashlib.sha256(yol.read_bytes()).hexdigest()
+                self.yaz(self.olaylar)
+                with self.assertRaises(ValueError):
+                    dogrula(self.klasor)
 
 
 class TeslimTest(unittest.TestCase):

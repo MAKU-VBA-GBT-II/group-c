@@ -230,6 +230,8 @@ def portable_export(s, kind):
 
 
 def export(s,kind):
+    if s["data"].get("invalid") or (s["summary"]["status"]=="onay" and not s["summary"]["complete"]):
+        raise ValueError("Kanıt doğrulanamadı. Rapor dışa aktarılamaz.")
     # Main launch installs Playwright Chromium; this fallback also works offline
     # without a browser on presentation computers.
     try:

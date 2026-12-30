@@ -121,7 +121,7 @@ def analyze(s,rows,source,events,folder,root):
             a["status"]="Çıktı denetleniyor"
     rate_event=next((e for e in reversed(events) if e["olay"]=="ara_dosya" and e.get("ajan")=="ajan1"),None)
     s["summary"]=dict(start=start,stop=stop,status=status,finished=finished,closed=closed,
-        complete=closed and status=="onay" and "rapor" in data and not data.get("invalid"),
+        complete=closed and status=="onay" and data.get("verified") is True and not data.get("invalid"),
         tasks=tasks,transfers=traces,archive=history,sample=stats,
         amounts=distribution([r["tutar_try"]["deger"] for r in rows if r["tutar_try"]["deger"] is not None]),
         missingAmounts=sum(r["tutar_try"]["deger"] is None for r in rows),
