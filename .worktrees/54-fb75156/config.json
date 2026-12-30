@@ -1,0 +1,7 @@
+{
+  "komut": "codex-acp",
+  "argumanlar": [],
+  "ortam": {
+    "INITIAL_AGENT_MODE": "workspace-write"
+  }
+}

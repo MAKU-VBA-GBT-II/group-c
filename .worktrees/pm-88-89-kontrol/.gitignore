@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# R
+.Rhistory
+.RData
+
+# Geçici çıktılar ve araçlar
+*.tmp
+.aider*
+.codex/
+.env
+.env.*
+logs/yerel-*.jsonl
+runs/

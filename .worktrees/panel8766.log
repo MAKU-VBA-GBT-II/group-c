@@ -1,0 +1,103 @@
+İzole Python ortamı oluşturuluyor…
+Python bağımlılıkları kuruluyor…
+Collecting playwright<2,>=1.51 (from -r C:\Users\DELL\group-c\.worktrees\ajan2-2112\requirements.txt (line 1))
+  Downloading playwright-1.66.1-py3-none-win_amd64.whl.metadata (3.9 kB)
+Collecting tzdata>=2025.2 (from -r C:\Users\DELL\group-c\.worktrees\ajan2-2112\requirements.txt (line 2))
+  Using cached tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Collecting pandas<3,>=2.2 (from -r C:\Users\DELL\group-c\.worktrees\ajan2-2112\requirements.txt (line 3))
+  Using cached pandas-2.3.3-cp313-cp313-win_amd64.whl.metadata (19 kB)
+Collecting matplotlib<4,>=3.9 (from -r C:\Users\DELL\group-c\.worktrees\ajan2-2112\requirements.txt (line 4))
+  Using cached matplotlib-3.11.2-cp313-cp313-win_amd64.whl.metadata (80 kB)
+Collecting greenlet<4.0.0,>=3.1.1 (from playwright<2,>=1.51->-r C:\Users\DELL\group-c\.worktrees\ajan2-2112\requirements.txt (line 1))
+  Using cached greenlet-3.5.6-cp313-cp313-win_amd64.whl.metadata (3.9 kB)
+Collecting numpy>=1.26.0 (from pandas<3,>=2.2->-r C:\Users\DELL\group-c\.worktrees\ajan2-2112\requirements.txt (line 3))
+  Using cached numpy-2.5.5-cp313-cp313-win_amd64.whl.metadata (6.6 kB)
+Collecting python-dateutil>=2.8.2 (from pandas<3,>=2.2->-r C:\Users\DELL\group-c\.worktrees\ajan2-2112\requirements.txt (line 3))
+  Using cached python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting pytz>=2020.1 (from pandas<3,>=2.2->-r C:\Users\DELL\group-c\.worktrees\ajan2-2112\requirements.txt (line 3))
+  Using cached pytz-2026.6-py2.py3-none-any.whl.metadata (22 kB)
+Collecting contourpy>=1.0.1 (from matplotlib<4,>=3.9->-r C:\Users\DELL\group-c\.worktrees\ajan2-2112\requirements.txt (line 4))
+  Using cached contourpy-1.4.0-cp313-cp313-win_amd64.whl.metadata (3.8 kB)
+Collecting cycler>=0.10 (from matplotlib<4,>=3.9->-r C:\Users\DELL\group-c\.worktrees\ajan2-2112\requirements.txt (line 4))
+  Using cached cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting fonttools>=4.28.2 (from matplotlib<4,>=3.9->-r C:\Users\DELL\group-c\.worktrees\ajan2-2112\requirements.txt (line 4))
+  Using cached fonttools-4.69.1-cp313-cp313-win_amd64.whl.metadata (150 kB)
+Collecting kiwisolver>=1.3.1 (from matplotlib<4,>=3.9->-r C:\Users\DELL\group-c\.worktrees\ajan2-2112\requirements.txt (line 4))
+  Using cached kiwisolver-1.5.1-cp313-cp313-win_amd64.whl.metadata (5.2 kB)
+Collecting packaging>=20.0 (from matplotlib<4,>=3.9->-r C:\Users\DELL\group-c\.worktrees\ajan2-2112\requirements.txt (line 4))
+  Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pillow>=9 (from matplotlib<4,>=3.9->-r C:\Users\DELL\group-c\.worktrees\ajan2-2112\requirements.txt (line 4))
+  Using cached pillow-13.0.0-cp313-cp313-win_amd64.whl.metadata (9.3 kB)
+Collecting pyparsing>=3 (from matplotlib<4,>=3.9->-r C:\Users\DELL\group-c\.worktrees\ajan2-2112\requirements.txt (line 4))
+  Using cached pyparsing-3.3.4-py3-none-any.whl.metadata (5.8 kB)
+Downloading playwright-1.66.1-py3-none-win_amd64.whl (42.9 MB)
+   ---------------------------------------- 42.9/42.9 MB 4.0 MB/s  0:00:11
+Using cached pandas-2.3.3-cp313-cp313-win_amd64.whl (11.0 MB)
+Using cached matplotlib-3.11.2-cp313-cp313-win_amd64.whl (9.3 MB)
+Using cached greenlet-3.5.6-cp313-cp313-win_amd64.whl (324 kB)
+Using cached tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Using cached contourpy-1.4.0-cp313-cp313-win_amd64.whl (234 kB)
+Using cached cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Using cached fonttools-4.69.1-cp313-cp313-win_amd64.whl (3.0 MB)
+Using cached kiwisolver-1.5.1-cp313-cp313-win_amd64.whl (70 kB)
+Using cached numpy-2.5.5-cp313-cp313-win_amd64.whl (12.6 MB)
+Using cached packaging-26.4-py3-none-any.whl (140 kB)
+Using cached pillow-13.0.0-cp313-cp313-win_amd64.whl (7.3 MB)
+Using cached pyparsing-3.3.4-py3-none-any.whl (124 kB)
+Using cached python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Using cached pytz-2026.6-py2.py3-none-any.whl (506 kB)
+Installing collected packages: pytz, tzdata, pyparsing, pillow, packaging, numpy, kiwisolver, greenlet, fonttools, cycler, python-dateutil, playwright, contourpy, pandas, matplotlib
+
+Successfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.69.1 greenlet-3.5.6 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pandas-2.3.3 pillow-13.0.0 playwright-1.66.1 pyparsing-3.3.4 python-dateutil-4.0.0 pytz-2026.6 tzdata-2026.6
+No broken requirements found.
+Playwright Chromium kuruluyor…
+Downloading Chrome for Testing 161.0.8219.4 (playwright chromium v1260)[2m from https://cdn.playwright.dev/builds/cft/161.0.8219.4/win64/chrome-win64.zip[22m
+|                                                                                |   0% of 316.7 MiB
+|■■■■■■■■                                                                        |  10% of 316.7 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 316.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 316.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 316.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 316.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 316.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 316.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 316.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 316.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 316.7 MiB
+Chrome for Testing 161.0.8219.4 (playwright chromium v1260) downloaded to C:\Users\DELL\group-c\.worktrees\ajan2-2112\.venv\playwright-browsers\chromium-1260
+Downloading FFmpeg (playwright ffmpeg v1013)[2m from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1013/ffmpeg-win64.zip[22m
+|                                                                                |   0% of 1.6 MiB
+|■■■■■■■■                                                                        |  10% of 1.6 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 1.6 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 1.6 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 1.6 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 1.6 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 1.6 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 1.6 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 1.6 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 1.6 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 1.6 MiB
+FFmpeg (playwright ffmpeg v1013) downloaded to C:\Users\DELL\group-c\.worktrees\ajan2-2112\.venv\playwright-browsers\ffmpeg-1013
+Downloading Chrome Headless Shell 161.0.8219.4 (playwright chromium-headless-shell v1260)[2m from https://cdn.playwright.dev/builds/cft/161.0.8219.4/win64/chrome-headless-shell-win64.zip[22m
+|                                                                                |   0% of 138.9 MiB
+|■■■■■■■■                                                                        |  10% of 138.9 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 138.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 138.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 138.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 138.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 138.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 138.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 138.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 138.9 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 138.9 MiB
+Chrome Headless Shell 161.0.8219.4 (playwright chromium-headless-shell v1260) downloaded to C:\Users\DELL\group-c\.worktrees\ajan2-2112\.venv\playwright-browsers\chromium_headless_shell-1260
+Downloading Winldd (playwright winldd v1007)[2m from https://cdn.playwright.dev/dbazure/download/playwright/builds/winldd/1007/winldd-win64.zip[22m
+Downloading Winldd (playwright winldd v1007)[2m from https://playwright.download.prss.microsoft.com/dbazure/download/playwright/builds/winldd/1007/winldd-win64.zip[22m
+|■■■■■■■■                                                                        |  12% of 0.1 MiB
+|■■■■■■■■■■■■■■■■                                                                |  25% of 0.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  38% of 0.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  51% of 0.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 0.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  82% of 0.1 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 0.1 MiB
+Winldd (playwright winldd v1007) downloaded to C:\Users\DELL\group-c\.worktrees\ajan2-2112\.venv\playwright-browsers\winldd-1007
+VBA Bankacılık ders demosu: http://localhost:8766/

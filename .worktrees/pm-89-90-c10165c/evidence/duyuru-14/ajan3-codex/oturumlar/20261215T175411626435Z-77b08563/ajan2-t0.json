@@ -1,0 +1,41 @@
+{
+  "veri_turu": "canli",
+  "islemler": [
+    {
+      "islem_id": "DEMO-1",
+      "islem_zamani": "2026-12-15T15:30:00+03:00",
+      "doviz_cinsi": "USD",
+      "tutar_try": {
+        "deger": 5116.320000000001,
+        "kaynak": "runs/20261215T175411626435Z-77b08563/sentetik-demo-banka-t0.csv",
+        "uretim_zamani": "2026-12-15T15:30:00+03:00"
+      },
+      "referans_kur": {
+        "deger": 51.1632,
+        "kaynak": "https://www.tcmb.gov.tr/kurlar/202612/15122026.xml",
+        "uretim_zamani": "2026-12-15T15:30:00+03:00"
+      },
+      "eslesen_olaylar": [],
+      "analiz_sonucu": "piyasa_ile_uyumlu",
+      "gerekce": "İşlem tutarı sabit eşiğe ulaşmadı."
+    },
+    {
+      "islem_id": "DEMO-2",
+      "islem_zamani": "2026-12-15T15:30:00+03:00",
+      "doviz_cinsi": "EUR",
+      "tutar_try": {
+        "deger": 5493.01,
+        "kaynak": "runs/20261215T175411626435Z-77b08563/sentetik-demo-banka-t0.csv",
+        "uretim_zamani": "2026-12-15T15:30:00+03:00"
+      },
+      "referans_kur": {
+        "deger": 54.9301,
+        "kaynak": "https://www.tcmb.gov.tr/kurlar/202612/15122026.xml",
+        "uretim_zamani": "2026-12-15T15:30:00+03:00"
+      },
+      "eslesen_olaylar": [],
+      "analiz_sonucu": "piyasa_ile_uyumlu",
+      "gerekce": "İşlem tutarı sabit eşiğe ulaşmadı."
+    }
+  ]
+}

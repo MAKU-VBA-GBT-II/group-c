@@ -1,0 +1,91 @@
+/* Keep the existing three compact stages while the analysis is pending. */
+.grid:has(.a2-genis) { grid-template-columns: minmax(0, 1fr); }
+#ajan2 {
+  --a2-navy: #163356;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#ajan2 .toplam { --ton: #2059bc; --zemin: #edf4ff; }
+#ajan2 .uyum { --ton: #087763; --zemin: #e7f6ef; }
+#ajan2 .incele { --ton: #a45505; --zemin: #fff2d7; }
+#ajan2 .eksik { --ton: #55647a; --zemin: #eef1f7; }
+.a2-kartlar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+#ajan2 button {
+  background: white;
+  color: var(--a2-navy);
+  border: 1px solid var(--line);
+  font-size: .86rem;
+}
+#ajan2 button:hover:not(:disabled) { background: #f5f9ff; border-color: #92abd5; }
+#ajan2 .a2-kartlar button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 6px;
+  padding: 14px 16px;
+  text-align: left;
+  border-radius: 12px;
+}
+#ajan2 button[aria-pressed="true"] {
+  background: var(--zemin);
+  border-color: var(--ton);
+  box-shadow: inset 0 0 0 1px var(--ton);
+}
+.a2-kartlar span { grid-column: 1/-1; color: var(--ton); }
+.a2-kartlar strong { font-size: 1.85rem; line-height: 1.2; letter-spacing: -.04em; }
+.a2-kartlar small { color: var(--ton); font-size: .82rem; }
+.a2-grafik { display: flex; height: 12px; border-radius: 8px; overflow: hidden; margin: 18px 0 10px; }
+.a2-grafik span { background: var(--ton); }
+.a2-grafik .incele { background: #e79a22; }
+.a2-not, .a2-alt { font-size: .84rem; color: var(--muted); }
+.a2-arac, .a2-alt { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.a2-arac { margin: 24px 0 12px; }
+.a2-arac h4 { margin: 0 auto 0 0; font-size: 1.05rem; }
+.a2-arac input, .a2-arac select {
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 12px;
+  color: var(--ink);
+  background: white;
+  font: inherit;
+  font-size: .88rem;
+  border: 1px solid #bbcadd;
+  border-radius: 8px;
+}
+#ajan2 table { width: 100%; border-collapse: collapse; text-align: left; font-size: .88rem; }
+#ajan2 :is(td, th) { padding: 13px 12px; border-bottom: 1px solid var(--line); }
+#ajan2 thead { background: #f2f6fb; color: var(--muted); font-size: .8rem; }
+#ajan2 tr > :nth-child(3) { text-align: right; font-weight: 600; }
+#ajan2 tbody tr:hover { background: #f9fbff; }
+#ajan2 tr > :last-child { width: 24%; }
+#ajan2 td details { margin: 0; }
+#ajan2 td summary { color: var(--blue); font-weight: 600; }
+#ajan2 td p { margin-top: 6px; color: var(--muted); }
+.a2-etiket { display: inline-block; background: var(--zemin); color: var(--ton); border-radius: 20px; padding: 4px 10px; font-weight: 650; font-size: .8rem; }
+.a2-alt { margin: 14px 0; }
+.a2-alt span { margin-right: auto; }
+#ajan2 .a2-alt button { min-height: 36px; }
+@media (max-width: 1050px) {
+  .a2-kartlar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #ajan2 .a2-kartlar button { padding: 12px; font-size: .79rem; }
+  .a2-kartlar strong { font-size: 1.5rem; }
+  .a2-arac h4 { width: 100%; }
+  .a2-arac input { flex: 1; width: 50%; }
+  #ajan2 thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  #ajan2 tbody, #ajan2 table:not([hidden]) { display: block; }
+  #ajan2 tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+    align-items: center;
+    border-top: 1px solid var(--line);
+    padding: 14px 0;
+  }
+  #ajan2 tbody :is(th, td) { padding: 0; border: 0; width: auto; }
+  #ajan2 tbody td:nth-child(2) { color: var(--muted); font-size: .8rem; }
+  #ajan2 tbody td:nth-child(3) { grid-area: 1 / 2; }
+  #ajan2 tbody td:nth-child(4) { text-align: right; }
+  #ajan2 tbody td:last-child { grid-column: 1/-1; }
+  .a2-alt { gap: 5px; }
+  #ajan2 .a2-alt button { padding: 6px 9px; }
+}

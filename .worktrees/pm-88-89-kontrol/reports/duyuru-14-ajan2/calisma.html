@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ajan 2 · Bir dakikalık prova</title>
+<style>
+body{margin:5vh auto;padding:0 18px;max-width:670px;background:#f2f5f6;color:#142f3d;font:18px/1.5 system-ui}
+section,details{background:white;padding:16px 22px;border-radius:14px;margin:10px 0}
+strong{font:700 52px monospace;color:#08695b}button{background:#08695b;color:white;border:none;padding:12px 17px;border-radius:8px;margin-right:6px;font:inherit}summary,button{cursor:pointer}summary{font-weight:600}progress{width:100%;accent-color:#08695b}
+</style>
+<main><small>GRUP C · RÜVEYDA BAŞBOĞA</small><h1>Ajan 2’yi bir dakikada anlat</h1>
+<section><strong id="time">60 sn</strong><progress id="bar" max="60" value="0"></progress>
+<p id="hint" aria-live="polite">Önce sesli anlat. Ardından aşağıdaki sorulara cevap verip kartları aç.</p>
+<button id="start">Başlat</button><button id="reset">Sıfırla</button></section>
+<details><summary>Konuşma metnini göster</summary><p>Ajan 2’de önce piyasa verisinin kaynağını ve üretim zamanını kontrol ediyorum. Zaman bilgisi eksikse Ajan 1’e hangi alanı düzeltmesi gerektiğini bildiriyorum.</p>
+<p>İşlemle aynı gün ve para birimindeki kurları seçiyorum. Saat ikideki işlem için üç buçukta yayımlanan kuru kullanmıyorum.</p>
+<p>Önceki üç işlem yüz, iki yüz ve üç yüz bin liraysa medyan iki yüz bin liradır. Üç katı altı yüz bin lira eder. Bu tutar sabit eşiği geçtiği için altı yüz bin liradan itibaren inceleme başlar.</p>
+<p>Yüzde iki kur hareketini gerekçeye ekliyorum. Bu hareket tek başına işlemin nedenini kanıtlamaz. Son provada beş yüz işlemin tamamı denetlendi. Dördünde referans kur eşleşti. Şimdi Gürol aynı hesabı nasıl kontrol ettiğini gösterecek.</p></details>
+<h2>Sözlü prova</h2>
+<details><summary>Üretim zamanı eksikse?</summary>Kod 2 ile Ajan 1’e gerekçeli red gider. Eksik alanın JSON yolu gösterilir.</details>
+<details><summary>Yalnız iki geçmiş işlem varsa?</summary>Sabit 500.000 TL eşiği uygulanır. Üç geçmiş işlemden itibaren medyanın üç katı ve sabit eşiğin büyüğü seçilir.</details>
+<details><summary>40,02’den 39,2196’ya düşüş sinyal mi?</summary>Evet. Mutlak fark 0,8004 ve tam %2. Eşitlik de sinyal üretir.</details>
+<details><summary>500 işlemden yalnız dördü mü denetlendi?</summary>500 işlem denetlendi. Dördünde uygun referans kur bulundu. Kayıtlı canlı örneklerde ise her oturumdaki iki işlem de eşleşti.</details>
+<details><summary>Hatalı karar tekrar gelirse?</summary>Çekirdek iki geri gönderme hakkı tanır. Üçüncü redde durur.</details></main>
+<script>
+const el=id=>document.getElementById(id);
+const cues=['Kaynak, üretim zamanı ve eksik alanın reddi','Aynı gün, aynı para birimi ve yayın saati','100, 200, 300 bin TL → medyan ve eşik','Kur sinyali, 500 işlem ve Ajan 3’e devir','Süre doldu. Şimdi kartları cevapla.'];
+let timer,begin;
+function tick(){
+ const n=Math.min(60,Math.floor((performance.now()-begin)/1000));
+ el('time').textContent=(60-n)+' sn';
+ el('bar').value=n;
+ el('hint').textContent=cues[Math.floor(n/15)];
+ if(n===60)clearInterval(timer);
+}
+el('start').onclick=()=>{clearInterval(timer);begin=performance.now();tick();timer=setInterval(tick,200)};
+el('reset').onclick=()=>{clearInterval(timer);begin=performance.now();tick();document.querySelectorAll('details').forEach(d=>d.open=false)};
+</script></html>

@@ -1,0 +1,10 @@
+
+[notice] A new release of pip is available: 25.2 -> 26.3.1
+[notice] To update, run: C:\Users\DELL\group-c\.worktrees\ajan2-2112\.venv\Scripts\python.exe -m pip install --upgrade pip
+Error: getaddrinfo ENOTFOUND cdn.playwright.dev
+    at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:internal/dns/promises:101:17) {
+  errno: -3008,
+  code: 'ENOTFOUND',
+  syscall: 'getaddrinfo',
+  hostname: 'cdn.playwright.dev'
+}

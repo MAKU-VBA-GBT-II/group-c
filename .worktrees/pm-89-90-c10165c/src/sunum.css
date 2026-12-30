@@ -1,0 +1,63 @@
+body{background:#f3f6fb;font-family:"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.shell{display:block}.sidebar{background:#102343;padding:0 4%}.side-inner,.sidebar nav,.steps,.steps a,.choices{display:flex;align-items:center}
+.side-inner{max-width:1210px;margin:auto;justify-content:space-between;min-height:68px;position:static}
+.brand br,.side-label,.side-foot{display:none}.brand span:last-child{font-size:0}.brand span:last-child:after{content:"VBA Bankacılık";font-size:18px}
+.brand-mark{background:#315fe1;color:white;width:38px;height:38px}
+.sidebar nav{gap:13px;margin:0}.sidebar nav a{font-weight:500;font-size:14px;color:#e1eafa}
+main{max-width:1210px;width:92%;padding:25px 0 60px}.page-top{align-items:center;margin-bottom:20px}
+h1{font-size:clamp(29px,3.2vw,42px);letter-spacing:-.045em}.lede{margin-top:6px;font-size:15px}
+.steps{gap:12px;margin-bottom:18px}.steps a{gap:13px;flex:1;min-width:0;text-decoration:none;color:#193353;padding:15px;background:#fff;border:1px solid #dae3ef;border-radius:13px;font-weight:650}
+.steps a:hover{border-color:#5a85ee}.steps b{flex:none;display:grid;place-items:center;border-radius:50%;width:38px;height:38px;font-size:14px;background:#eef3fb;color:#385477}
+.steps small{display:block;color:#526882;font-weight:400;font-size:13px}
+.steps [data-phase=active]{background:#eaf1ff;border-color:#93b0f4}
+.steps [data-phase=active] b{background:#2155d5;color:white}
+.steps [data-phase=done] b{background:#d6f6ed;color:#00684d}
+.steps [data-phase=error] b{background:#ffe3d2;color:#992e0e}
+.panel{padding:22px 26px;border:1px solid #dce5f0;box-shadow:0 4px 15px #172e5106}
+.command{border-top:1px solid #dce5f0}.command .section-head{align-items:center;margin-bottom:12px}
+#ayarlar{grid-template-columns:repeat(3,minmax(0,1fr)) 1.2fr;gap:14px 18px;margin:10px 0 16px}
+#ayarlar label:has(#gorev){grid-column:1/4;grid-row:2}
+#ayarlar label:last-child{grid-column:4;grid-row:2/4;display:flex;flex-direction:column}
+#ayarlar textarea{flex:1;line-height:1.45;min-height:90px}
+#ayarlar input,#ayarlar textarea{background:#fafcff;font-size:15px}
+.choices{grid-column:1/-1;gap:8px;flex-wrap:wrap}
+.choices button{min-height:36px;padding:6px 13px;font-size:14px;border-color:#d6e1f0;background:white;color:#224177}
+.choices button[aria-pressed=true],.choices button:hover:not(:disabled){background:#e9f0ff;border-color:#8baaf4;color:#1644bc}
+#adet{font-size:14px;color:#4c627e;margin-left:6px}
+.actions{border-top:1px solid #e1e8f1;padding-top:16px;gap:12px}.actions .field{display:flex;align-items:center;gap:12px}
+#normal{background:#2155d5;padding-inline:25px}#normal:hover{background:#123eae}#aracNotu{margin:9px 0 0}
+#red{margin-left:auto}#izin{border:2px solid #dd9a35}#izin pre{background:white}
+.grid{grid-template-columns:1fr 1fr}.stage-label{color:#2353b8}.stage h3{font-size:19px}
+.audit{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.audit div{background:#f2f6fd;border-radius:12px;padding:16px}.audit p{font-size:14px}
+#karar,.timeline li{overflow-wrap:anywhere}#nihaiBolum select{max-width:100%}
+@media(max-width:960px){.steps{display:grid;grid-template-columns:1fr 1fr}.sidebar nav{gap:0}
+#ayarlar{grid-template-columns:repeat(3,minmax(0,1fr))}#ayarlar label:last-child{grid-column:1/-1;grid-row:auto}
+#red{margin-left:0}.audit,.grid{grid-template-columns:1fr}.sidebar nav a{font-size:13px}}
+@media(max-width:720px){.side-inner{display:block;padding:10px 0}.sidebar nav{display:none}.panel{padding:16px}
+.page-top{align-items:start}.page-top button{display:none}.steps{gap:7px}.steps a{padding:9px;gap:7px;font-size:13px}.steps b{width:26px;height:26px;font-size:11px}.steps small{font-size:11px}
+#ayarlar{grid-template-columns:1fr 1fr;gap:11px}#ayarlar label:has(#gorev),#ayarlar label:has(#oran){grid-column:1/-1}
+#ayarlar label{font-size:13px}.choices button{font-size:13px}.actions>*{width:100%}.actions select{flex:1}
+main{padding-top:16px}.section-head{gap:6px}.lede{font-size:14px}.panel select{max-width:100%}#adet{margin:0}}
+#piyasa + .grid{grid-template-columns:minmax(0,1fr);gap:0}
+.command .field{display:flex;align-items:center;gap:9px;margin-left:auto}
+.command .field select{min-height:38px;padding:6px 12px}
+.advanced{grid-column:1/4;margin:0;align-self:start;border:1px solid #dce5ef;padding:11px 14px;border-radius:9px}
+.advanced summary{font-size:15px}#limits{display:inline-block;margin-left:10px;font-weight:400;color:#536989}
+.parameters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+#ayarlar .parameters label{display:grid;grid-column:auto;grid-row:auto}
+#ayarlar textarea{min-height:126px}
+#hint{margin:14px 0 0}#aracNotu{margin:3px 0}
+#ayarlar label:has(#gorev){align-self:start}
+#ayarlar{grid-template-rows:auto auto 1fr}
+#ayarlar .choices{align-self:start}
+@media(max-width:960px){.advanced{grid-column:1/-1}}
+@media(max-width:720px){.command .field{margin:0}.parameters{grid-template-columns:1fr}#limits{margin:4px 0 0;display:block}.advanced{padding:10px}}
+
+.comparison{margin-top:18px;border:1px solid #dbe4f2;border-radius:14px;padding:16px 20px}
+.comparison>div{display:grid;grid-template-columns:140px 1fr 145px;gap:14px;align-items:center;margin-top:10px;font-size:14px}
+.comparison>div>div{background:#eef3fa;border-radius:8px;overflow:hidden}
+.comparison>div>div>div{height:13px;border-radius:8px}
+.comparison b{text-align:right}.comparison .normal{background:#078673}.comparison .risk{background:#e9941b}.comparison .limit{background:#355ac9}
+#ilerleme{font-weight:600;background:#eef4ff;color:#21469b;padding:12px;border-radius:9px;margin-top:12px}
+@media(max-width:600px){.comparison>div{grid-template-columns:1fr 1fr;gap:6px}.comparison>div>div{grid-column:1/-1;grid-row:2}.comparison{padding:10px}}

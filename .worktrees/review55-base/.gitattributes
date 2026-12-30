@@ -1,0 +1,3 @@
+
+runs/** -text
+logs/*.jsonl -text

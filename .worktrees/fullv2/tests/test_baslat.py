@@ -1,0 +1,65 @@
+import io
+import subprocess
+import unittest
+from unittest.mock import patch
+
+import baslat
+
+
+class ChromiumKurulumTest(unittest.TestCase):
+    def sonuc(self, kod=0, stderr=b""):
+        return subprocess.CompletedProcess([], kod, b"", stderr)
+
+    def test_linux_eksik_paketleri_acik_onay_ve_sudo_ile_kurar(self):
+        with (
+            patch.object(baslat.sys, "platform", "linux"),
+            patch.object(baslat.os, "geteuid", return_value=1000, create=True),
+            patch.object(baslat.shutil, "which", return_value="/usr/bin/sudo"),
+            patch.object(baslat.sys, "stdin", io.StringIO()) as stdin,
+            patch.object(stdin, "isatty", return_value=True),
+            patch("builtins.input", return_value="e") as onay,
+            patch.object(baslat.subprocess, "run", return_value=self.sonuc()) as sudo,
+            patch.object(baslat, "python_calistir", side_effect=[
+                self.sonuc(1), self.sonuc(1), self.sonuc(), self.sonuc(),
+            ]) as python,
+        ):
+            baslat.chromium_dogrula({})
+        onay.assert_called_once()
+        sudo.assert_called_once_with(["/usr/bin/sudo", "-v"], env={})
+        self.assertIn("--dry-run", python.call_args_list[1].args)
+        self.assertEqual(python.call_args_list[2].args[3:], ("playwright", "install-deps", "chromium"))
+        self.assertEqual(python.call_args_list[-1].args[-1], baslat.TARAYICI_KONTROLU)
+
+    def test_linux_otomatik_izin_yoksa_paketleri_degistirmez(self):
+        with (
+            patch.object(baslat.sys, "platform", "linux"),
+            patch.object(baslat.sys, "stdin", io.StringIO()),
+            patch.object(baslat, "python_calistir", side_effect=[
+                self.sonuc(1, b"Missing libraries:"), self.sonuc(),
+            ]) as python,
+        ):
+            with self.assertRaisesRegex(ValueError, "onaylanmadı"):
+                baslat.chromium_dogrula({})
+        python.assert_called_once()
+
+    def test_ci_linux_sudo_parola_istemeden_dogrulanir(self):
+        ortam = {"GRUP_C_LINUX_DEPS_ONAY": "1"}
+        with (
+            patch.object(baslat.sys, "platform", "linux"),
+            patch.object(baslat.os, "geteuid", return_value=1000, create=True),
+            patch.object(baslat.shutil, "which", return_value="/usr/bin/sudo"),
+            patch.object(baslat.subprocess, "run", return_value=self.sonuc(1)) as sudo,
+            patch.object(baslat, "python_calistir",
+                         return_value=self.sonuc(1, b"Missing libraries:")) as python,
+        ):
+            with self.assertRaisesRegex(ValueError, "sudo yetkisi"):
+                baslat.chromium_dogrula(ortam)
+        sudo.assert_called_once_with(["/usr/bin/sudo", "-n", "-v"], env=ortam)
+        python.assert_called_once()
+
+    def test_linux_disinda_sistem_paketi_kontrolu_yapilmaz(self):
+        for platform in ("win32", "darwin"):
+            with self.subTest(platform=platform), patch.object(baslat.sys, "platform", platform):
+                with patch.object(baslat, "python_calistir") as python:
+                    baslat.chromium_dogrula({})
+                python.assert_called_once_with({}, "-I", "-c", baslat.TARAYICI_KONTROLU, check=True)

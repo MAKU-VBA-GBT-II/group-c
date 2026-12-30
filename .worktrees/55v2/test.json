@@ -1,0 +1,1 @@
+{"veri_turu": "ornek", "islemler": [{"islem_id": "1", "islem_zamani": "2026-10-16T10:00:00+03:00", "doviz_cinsi": "TRY", "tutar_try": {"deger": 600000.0, "kaynak": "single.csv", "uretim_zamani": "2026-10-16T10:00:00+03:00"}, "referans_kur": null, "eslesen_olaylar": [], "analiz_sonucu": "piyasa_ile_uyumlu", "gerekce": "Esik alti"}]}

@@ -1,0 +1,23 @@
+{"zaman": "2026-12-23T17:53:45.829705+00:00", "olay": "zincir_basladi"}
+{"zaman": "2026-12-23T17:53:45.833846+00:00", "olay": "ajan_basladi", "ajan": "ajan1", "tur": 0}
+{"zaman": "2026-12-23T17:53:46.506885+00:00", "olay": "initialize", "ajan": "ajan1", "tur": 0, "adaptor": "@agentclientprotocol/codex-acp"}
+{"zaman": "2026-12-23T17:53:48.180913+00:00", "olay": "session/new", "ajan": "ajan1", "tur": 0}
+{"zaman": "2026-12-23T17:53:48.182675+00:00", "olay": "session/prompt", "ajan": "ajan1", "tur": 0}
+{"zaman": "2026-12-23T17:53:57.062751+00:00", "olay": "izin_istegi", "ajan": "ajan1", "tur": 0, "saniye": 591.1218732000016}
+{"zaman": "2026-12-23T17:54:48.534302+00:00", "olay": "izin_karari", "ajan": "ajan1", "tur": 0, "karar": "izin", "bekleme_sn": 51.471}
+{"zaman": "2026-12-23T17:55:26.402524+00:00", "olay": "adaptor_kapandi", "ajan": "ajan1", "tur": 0, "surec_cikis_kodu": 0, "zaman_asimi": false}
+{"zaman": "2026-12-23T17:55:26.539170+00:00", "olay": "ajan_basladi", "ajan": "ajan2", "tur": 0}
+{"zaman": "2026-12-23T17:55:27.063576+00:00", "olay": "initialize", "ajan": "ajan2", "tur": 0, "adaptor": "@agentclientprotocol/codex-acp"}
+{"zaman": "2026-12-23T17:55:28.472482+00:00", "olay": "session/new", "ajan": "ajan2", "tur": 0}
+{"zaman": "2026-12-23T17:55:28.473018+00:00", "olay": "session/prompt", "ajan": "ajan2", "tur": 0}
+{"zaman": "2026-12-23T17:55:41.476948+00:00", "olay": "izin_istegi", "ajan": "ajan2", "tur": 0, "saniye": 586.9967588}
+{"zaman": "2026-12-23T17:56:38.872059+00:00", "olay": "izin_karari", "ajan": "ajan2", "tur": 0, "karar": "izin", "bekleme_sn": 57.395}
+{"zaman": "2026-12-23T17:56:48.031307+00:00", "olay": "adaptor_kapandi", "ajan": "ajan2", "tur": 0, "surec_cikis_kodu": 0, "zaman_asimi": false}
+{"zaman": "2026-12-23T17:56:48.051906+00:00", "olay": "ajan_basladi", "ajan": "ajan3", "tur": 0}
+{"zaman": "2026-12-23T17:56:48.502085+00:00", "olay": "initialize", "ajan": "ajan3", "tur": 0, "adaptor": "@agentclientprotocol/codex-acp"}
+{"zaman": "2026-12-23T17:57:05.258262+00:00", "olay": "session/new", "ajan": "ajan3", "tur": 0}
+{"zaman": "2026-12-23T17:57:05.258749+00:00", "olay": "session/prompt", "ajan": "ajan3", "tur": 0}
+{"zaman": "2026-12-23T17:57:15.633090+00:00", "olay": "izin_istegi", "ajan": "ajan3", "tur": 0, "saniye": 589.6262172000024}
+{"zaman": "2026-12-23T17:58:10.007610+00:00", "olay": "izin_karari", "ajan": "ajan3", "tur": 0, "karar": "izin", "bekleme_sn": 54.374}
+{"zaman": "2026-12-23T17:58:21.064633+00:00", "olay": "adaptor_kapandi", "ajan": "ajan3", "tur": 0, "surec_cikis_kodu": 0, "zaman_asimi": false}
+{"zaman": "2026-12-23T17:58:21.085238+00:00", "olay": "zincir_bitti", "durum": "onay", "ajan": "ajan3", "tur": 0}

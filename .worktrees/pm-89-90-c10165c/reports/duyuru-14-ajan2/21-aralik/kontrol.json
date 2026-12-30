@@ -1,0 +1,115 @@
+{
+  "calisma": "Python ile doğrudan ön kontrol, ACP oturumu değildir",
+  "piyasa": {
+    "veri_turu": "canli",
+    "kurlar": [
+      {
+        "tarih": "2026-12-21",
+        "doviz_cinsi": "USD",
+        "alis_kuru_try": {
+          "deger": 51.3481,
+          "kaynak": "https://www.tcmb.gov.tr/kurlar/202612/21122026.xml",
+          "uretim_zamani": "2026-12-21T15:30:00+03:00"
+        }
+      },
+      {
+        "tarih": "2026-12-21",
+        "doviz_cinsi": "EUR",
+        "alis_kuru_try": {
+          "deger": 54.901,
+          "kaynak": "https://www.tcmb.gov.tr/kurlar/202612/21122026.xml",
+          "uretim_zamani": "2026-12-21T15:30:00+03:00"
+        }
+      }
+    ],
+    "piyasa_olaylari": []
+  },
+  "sonuclar": {
+    "piyasa_ile_uyumlu": 433,
+    "inceleme_gerekli": 67
+  },
+  "denetlenen_satir": 500,
+  "hesaplama_sinirlari": [],
+  "ornekler": [
+    {
+      "islem_id": "SAML-276",
+      "islem_zamani": "2026-12-21T15:30:00+03:00",
+      "doviz_cinsi": "EUR",
+      "tutar_try": {
+        "deger": 253597.05,
+        "kaynak": "runs/ajan2-onkontrol-2112/banka.csv",
+        "uretim_zamani": "2026-12-21T15:30:00+03:00"
+      },
+      "referans_kur": {
+        "deger": 54.901,
+        "kaynak": "https://www.tcmb.gov.tr/kurlar/202612/21122026.xml",
+        "uretim_zamani": "2026-12-21T15:30:00+03:00"
+      },
+      "eslesen_olaylar": [],
+      "analiz_sonucu": "piyasa_ile_uyumlu",
+      "denetim_etiketi": "piyasa_ile_uyumlu",
+      "denetim_gerekcesi": "Banka kaydı doğrulandı ve varsa referans kur işlem anında yayımlanmıştı.",
+      "gerekce": "İşlem tutarı sabit eşiğe ulaşmadı.",
+      "hesaplama_denetimi": {
+        "onceki_kur": null,
+        "mutlak_kur_degisim_orani": null,
+        "kur_degisim_durumu": "Referans kur veya işlem anında yayımlanmış önceki kur yok.",
+        "onceki_islem_sayisi": 0,
+        "gecmis_medyan_try": null,
+        "islem_esigi_try": "500000"
+      }
+    },
+    {
+      "islem_id": "SAML-341",
+      "islem_zamani": "2026-12-21T15:30:01+03:00",
+      "doviz_cinsi": "EUR",
+      "tutar_try": {
+        "deger": 1216513.38,
+        "kaynak": "runs/ajan2-onkontrol-2112/banka.csv",
+        "uretim_zamani": "2026-12-21T15:30:01+03:00"
+      },
+      "referans_kur": {
+        "deger": 54.901,
+        "kaynak": "https://www.tcmb.gov.tr/kurlar/202612/21122026.xml",
+        "uretim_zamani": "2026-12-21T15:30:00+03:00"
+      },
+      "eslesen_olaylar": [],
+      "analiz_sonucu": "inceleme_gerekli",
+      "denetim_etiketi": "aciklanamayan_islem",
+      "denetim_gerekcesi": "Banka kaydı doğrulandı. Ajan 2'nin inceleme bulgusu için işlemle bağı doğrulanmış bir piyasa açıklaması sunulmadı.",
+      "gerekce": "Tutar sabit eşiğe ulaştı. Eşleşen piyasa sinyali bulunamadı.",
+      "hesaplama_denetimi": {
+        "onceki_kur": null,
+        "mutlak_kur_degisim_orani": null,
+        "kur_degisim_durumu": "Referans kur veya işlem anında yayımlanmış önceki kur yok.",
+        "onceki_islem_sayisi": 1,
+        "gecmis_medyan_try": null,
+        "islem_esigi_try": "500000"
+      }
+    }
+  ],
+  "ajan3": {
+    "durum": "onay",
+    "hedef_ajan": "ajan2",
+    "gerekce": "Girdi denetlendi ve nihai rapor üretildi.",
+    "sorunlu_alanlar": []
+  },
+  "eksik_zaman_testi": {
+    "durum": "red",
+    "hedef_ajan": "ajan1",
+    "gerekce": "Zorunlu alan eksik.",
+    "sorunlu_alanlar": [
+      "$.kurlar[0].alis_kuru_try.uretim_zamani"
+    ]
+  },
+  "sha256": {
+    "ajan1.json": "1a574006a3c33c390850ec698c8411d5604e789fa4ca97a651e7ebeb0f90a0d2",
+    "ajan2.json": "4a1e4df2f49791dd2041ee684e8487a79546f52ec67ff25332dce6bbfb257e60",
+    "ajan3.json": "df958113a6c3ff5297540da706de03221d2b885fe05c680bdf8b190c06b168d7",
+    "banka.csv": "ac86ef900cb699b811fa430d55b0a3846e0c892e4fd4ab80f96eda634f80c38f",
+    "bozuk.json": "b066182543a448d97f565f01b109871c6357d95a8d053495f9f839868ea93161",
+    "onay.json": "ace882b08e50df91b6acb3acf7b96684156f8283ea1cbd11efc2f42ec64e2675",
+    "rapor.json": "937f240753c378b6c3a9985c76aeeef0ce1a27ebb441c7d83f29d821945c8a89",
+    "red.json": "6fd1335acac329c0b699c74211b751a9819892669df5d2b0b860e57097ab1f91"
+  }
+}

@@ -1,0 +1,5 @@
+{"zaman": "2026-12-23T17:53:38.100585+00:00", "olay": "zincir_basladi"}
+{"zaman": "2026-12-23T17:53:38.101638+00:00", "olay": "ajan_basladi", "ajan": "ajan1", "tur": 0}
+{"zaman": "2026-12-23T17:53:42.344770+00:00", "olay": "initialize", "ajan": "ajan1", "tur": 0, "adaptor": "@agentclientprotocol/codex-acp"}
+{"zaman": "2026-12-23T17:53:44.321866+00:00", "olay": "session/new", "ajan": "ajan1", "tur": 0}
+{"zaman": "2026-12-23T17:53:44.322505+00:00", "olay": "session/prompt", "ajan": "ajan1", "tur": 0}

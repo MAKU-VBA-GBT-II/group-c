@@ -1,0 +1,459 @@
+﻿2026-12-15T21:01:38.9407048Z Current runner version: '2.338.2'
+2026-12-15T21:01:38.9434560Z ##[group]Runner Image Provisioner
+2026-12-15T21:01:38.9435482Z Hosted Compute Agent
+2026-12-15T21:01:38.9436585Z Version: 20261207.648
+2026-12-15T21:01:38.9437216Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-15T21:01:38.9437992Z Build Date: 2026-12-07T12:11:09Z
+2026-12-15T21:01:38.9438657Z Worker ID: {aff88c0c-d123-4cd5-b27c-15909312bed3}
+2026-12-15T21:01:38.9439316Z Region: eastus2
+2026-12-15T21:01:38.9439818Z Cloud: Azure
+2026-12-15T21:01:38.9440285Z ##[endgroup]
+2026-12-15T21:01:38.9441807Z ##[group]Operating System
+2026-12-15T21:01:38.9442468Z Microsoft Windows Server 2025
+2026-12-15T21:01:38.9443064Z 10.0.26100
+2026-12-15T21:01:38.9443619Z Datacenter
+2026-12-15T21:01:38.9444180Z ##[endgroup]
+2026-12-15T21:01:38.9444660Z ##[group]Runner Image
+2026-12-15T21:01:38.9445232Z Image: windows-2025-vs2026
+2026-12-15T21:01:38.9445769Z Version: 20261213.340.1
+2026-12-15T21:01:38.9447442Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261213.340/images/windows/Windows2025-VS2026-Readme.md
+2026-12-15T21:01:38.9449125Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261213.340
+2026-12-15T21:01:38.9450099Z ##[endgroup]
+2026-12-15T21:01:38.9451139Z ##[group]GITHUB_TOKEN Permissions
+2026-12-15T21:01:38.9452994Z Contents: read
+2026-12-15T21:01:38.9453637Z Metadata: read
+2026-12-15T21:01:38.9454217Z ##[endgroup]
+2026-12-15T21:01:38.9456870Z Secret source: Actions
+2026-12-15T21:01:38.9457793Z Cache mode: write
+2026-12-15T21:01:38.9458536Z Prepare workflow directory
+2026-12-15T21:01:38.9924093Z Prepare all required actions
+2026-12-15T21:01:38.9997689Z Getting action download info
+2026-12-15T21:01:39.2960957Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-15T21:01:39.4247610Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-15T21:01:39.6876265Z Complete job name: test (windows-latest)
+2026-12-15T21:01:39.8563290Z ##[group]Run actions/checkout@v4
+2026-12-15T21:01:39.8564282Z with:
+2026-12-15T21:01:39.8564719Z   repository: MAKU-VBA-GBT-II/group-c
+2026-12-15T21:01:39.8569572Z   token: ***
+2026-12-15T21:01:39.8570076Z   ssh-strict: true
+2026-12-15T21:01:39.8570620Z   ssh-user: git
+2026-12-15T21:01:39.8571131Z   persist-credentials: true
+2026-12-15T21:01:39.8571686Z   clean: true
+2026-12-15T21:01:39.8572184Z   sparse-checkout-cone-mode: true
+2026-12-15T21:01:39.8572786Z   fetch-depth: 1
+2026-12-15T21:01:39.8573283Z   fetch-tags: false
+2026-12-15T21:01:39.8573785Z   show-progress: true
+2026-12-15T21:01:39.8574282Z   lfs: false
+2026-12-15T21:01:39.8574734Z   submodules: false
+2026-12-15T21:01:39.8575242Z   set-safe-directory: true
+2026-12-15T21:01:39.8575801Z   allow-unsafe-pr-checkout: false
+2026-12-15T21:01:39.8576547Z env:
+2026-12-15T21:01:39.8576931Z   PYTHONUTF8: 1
+2026-12-15T21:01:39.8577350Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-15T21:01:39.8577827Z ##[endgroup]
+2026-12-15T21:01:40.0250476Z Syncing repository: MAKU-VBA-GBT-II/group-c
+2026-12-15T21:01:40.0255456Z ##[group]Getting Git version info
+2026-12-15T21:01:40.0256989Z Working directory is 'D:\a\group-c\group-c'
+2026-12-15T21:01:40.1251300Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-15T21:01:40.4723962Z git version 2.56.1.windows.2
+2026-12-15T21:01:40.4786718Z ##[endgroup]
+2026-12-15T21:01:40.4811967Z Temporarily overriding HOME='D:\a\_temp\a564f0b9-a3f7-49e5-ad20-e7975fb96dab' before making global git config changes
+2026-12-15T21:01:40.4814686Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-15T21:01:40.4826963Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\group-c\group-c
+2026-12-15T21:01:40.5533836Z Deleting the contents of 'D:\a\group-c\group-c'
+2026-12-15T21:01:40.5539706Z ##[group]Initializing the repository
+2026-12-15T21:01:40.5548430Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\group-c\group-c
+2026-12-15T21:01:40.6409900Z Initialized empty Git repository in D:/a/group-c/group-c/.git/
+2026-12-15T21:01:40.6456028Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/MAKU-VBA-GBT-II/group-c
+2026-12-15T21:01:40.7141361Z ##[endgroup]
+2026-12-15T21:01:40.7142518Z ##[group]Disabling automatic garbage collection
+2026-12-15T21:01:40.7149948Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-15T21:01:40.7507310Z ##[endgroup]
+2026-12-15T21:01:40.7508886Z ##[group]Setting up auth
+2026-12-15T21:01:40.7519861Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T21:01:40.7879050Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-15T21:01:42.2123701Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T21:01:42.2495720Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-15T21:01:42.7889960Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-15T21:01:42.8261213Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-15T21:01:43.3548962Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-15T21:01:43.3918454Z ##[endgroup]
+2026-12-15T21:01:43.3919172Z ##[group]Fetching the repository
+2026-12-15T21:01:43.3940482Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +8def180987feafeb7d2b9a29721b09e325a6b6e7:refs/remotes/pull/63/merge
+2026-12-15T21:01:44.6880169Z From https://github.com/MAKU-VBA-GBT-II/group-c
+2026-12-15T21:01:44.6881072Z  * [new ref]         8def180987feafeb7d2b9a29721b09e325a6b6e7 -> pull/63/merge
+2026-12-15T21:01:44.6923564Z ##[endgroup]
+2026-12-15T21:01:44.6924011Z ##[group]Determining the checkout info
+2026-12-15T21:01:44.6927592Z ##[endgroup]
+2026-12-15T21:01:44.6941803Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-15T21:01:44.7456329Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-15T21:01:44.7814138Z ##[group]Checking out the ref
+2026-12-15T21:01:44.7814666Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force refs/remotes/pull/63/merge
+2026-12-15T21:01:44.9006735Z Note: switching to 'refs/remotes/pull/63/merge'.
+2026-12-15T21:01:44.9007723Z 
+2026-12-15T21:01:44.9008081Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-15T21:01:44.9008596Z changes and commit them, and you can discard any commits you make in this
+2026-12-15T21:01:44.9009351Z state without impacting any branches by switching back to a branch.
+2026-12-15T21:01:44.9009630Z 
+2026-12-15T21:01:44.9009816Z If you want to create a new branch to retain commits you create, you may
+2026-12-15T21:01:44.9010572Z do so (now or later) by using -c with the switch command. Example:
+2026-12-15T21:01:44.9011446Z 
+2026-12-15T21:01:44.9011728Z   git switch -c <new-branch-name>
+2026-12-15T21:01:44.9012475Z 
+2026-12-15T21:01:44.9012676Z Or undo this operation with:
+2026-12-15T21:01:44.9012979Z 
+2026-12-15T21:01:44.9013115Z   git switch -
+2026-12-15T21:01:44.9013317Z 
+2026-12-15T21:01:44.9013688Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-15T21:01:44.9014236Z 
+2026-12-15T21:01:44.9014931Z HEAD is now at 8def180 Merge b68810f9e68db3493a2f7b5069daba51af1a6843 into e821544d739d2c391ae9a74ad9da3cd458bb2fa2
+2026-12-15T21:01:44.9119484Z ##[endgroup]
+2026-12-15T21:01:44.9587321Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-15T21:01:44.9910546Z 8def180987feafeb7d2b9a29721b09e325a6b6e7
+2026-12-15T21:01:45.0372604Z ##[group]Run actions/setup-python@v5
+2026-12-15T21:01:45.0372957Z with:
+2026-12-15T21:01:45.0373148Z   python-version: 3.10
+2026-12-15T21:01:45.0373362Z   check-latest: false
+2026-12-15T21:01:45.0375719Z   token: ***
+2026-12-15T21:01:45.0375949Z   update-environment: true
+2026-12-15T21:01:45.0376185Z   allow-prereleases: false
+2026-12-15T21:01:45.0376395Z   freethreaded: false
+2026-12-15T21:01:45.0376585Z env:
+2026-12-15T21:01:45.0436715Z   PYTHONUTF8: 1
+2026-12-15T21:01:45.0437006Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-15T21:01:45.0437247Z ##[endgroup]
+2026-12-15T21:01:45.2044010Z ##[group]Installed versions
+2026-12-15T21:01:45.2116849Z Version 3.10 was not found in the local cache
+2026-12-15T21:01:45.2304559Z (node:6880) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-15T21:01:45.2305706Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-15T21:01:45.8486402Z Version 3.10 is available for downloading
+2026-12-15T21:01:45.8487397Z Download from "https://github.com/actions/python-versions/releases/download/3.10.11-11114431484/python-3.10.11-win32-x64.zip"
+2026-12-15T21:01:46.2741448Z Extract downloaded archive
+2026-12-15T21:01:46.3851278Z [command]"C:\Program Files\PowerShell\7\pwsh.exe" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Unrestricted -Command "$ErrorActionPreference = 'Stop' ; try { Add-Type -AssemblyName System.IO.Compression.ZipFile } catch { } ; try { [System.IO.Compression.ZipFile]::ExtractToDirectory('D:\a\_temp\python-3.10.11-win32-x64.zip', 'D:\a\_temp\7370e9b7-7dd9-4fb3-8512-6642c2ea22a8', $true) } catch { if (($_.Exception.GetType().FullName -eq 'System.Management.Automation.MethodException') -or ($_.Exception.GetType().FullName -eq 'System.Management.Automation.RuntimeException') ){ Expand-Archive -LiteralPath 'D:\a\_temp\python-3.10.11-win32-x64.zip' -DestinationPath 'D:\a\_temp\7370e9b7-7dd9-4fb3-8512-6642c2ea22a8' -Force } else { throw $_ } } ;"
+2026-12-15T21:01:46.8747721Z Execute installation script
+2026-12-15T21:01:49.6019009Z Check if Python hostedtoolcache folder exist...
+2026-12-15T21:01:49.6020863Z 
+2026-12-15T21:01:49.6143699Z Check if current Python version is installed...
+2026-12-15T21:01:49.6145194Z 
+2026-12-15T21:01:49.6285259Z No Python3.10.* found
+2026-12-15T21:01:49.6287210Z 
+2026-12-15T21:01:49.6295051Z Remove registry entries for Python 3.10(x64)...
+2026-12-15T21:01:49.6297082Z 
+2026-12-15T21:01:50.3188523Z Create Python 3.10.11 folder in C:\hostedtoolcache\windows\Python
+2026-12-15T21:01:50.3189343Z 
+2026-12-15T21:01:50.3252571Z Copy Python binaries to C:\hostedtoolcache\windows\Python\3.10.11\x64
+2026-12-15T21:01:50.3254417Z 
+2026-12-15T21:01:50.3378392Z Install Python 3.10.11 in C:\hostedtoolcache\windows\Python...
+2026-12-15T21:01:50.3379067Z 
+2026-12-15T21:02:26.2165146Z Create python3 symlink
+2026-12-15T21:02:26.2166668Z 
+2026-12-15T21:02:26.2831231Z 
+2026-12-15T21:02:26.2833811Z 
+2026-12-15T21:02:26.2839847Z Directory: C:\hostedtoolcache\windows\Python\3.10.11\x64
+2026-12-15T21:02:26.2840385Z 
+2026-12-15T21:02:26.2840391Z 
+2026-12-15T21:02:26.2852695Z Mode                 LastWriteTime         Length Name
+2026-12-15T21:02:26.2857648Z ----                 -------------         ------ ----
+2026-12-15T21:02:26.2870356Z -a---l        12/15/2026   9:02 PM              0 python3.exe
+2026-12-15T21:02:26.2878394Z Install and upgrade Pip
+2026-12-15T21:02:26.2879997Z 
+2026-12-15T21:02:28.5184360Z Looking in links: c:\Users\RUNNER~1\AppData\Local\Temp\tmpdfd9jp46
+2026-12-15T21:02:28.5189707Z Requirement already satisfied: setuptools in c:\hostedtoolcache\windows\python\3.10.11\x64\lib\site-packages (65.5.0)
+2026-12-15T21:02:28.5194755Z Requirement already satisfied: pip in c:\hostedtoolcache\windows\python\3.10.11\x64\lib\site-packages (23.0.1)
+2026-12-15T21:02:29.7200006Z Collecting pip
+2026-12-15T21:02:29.7655462Z Downloading pip-26.3.1-py3-none-any.whl (2.0 MB)
+2026-12-15T21:02:29.8668509Z 
+2026-12-15T21:02:29.8673560Z ---------------------------------------- 2.0/2.0 MB 20.9 MB/s eta
+2026-12-15T21:02:29.8674010Z 0:00:00
+2026-12-15T21:02:29.8674110Z 
+2026-12-15T21:02:29.9147672Z Installing collected packages: pip
+2026-12-15T21:02:29.9150024Z Attempting uninstall: pip
+2026-12-15T21:02:29.9158580Z Found existing installation: pip 23.0.1
+2026-12-15T21:02:30.4308139Z Uninstalling pip-23.0.1:
+2026-12-15T21:02:30.4598268Z Successfully uninstalled pip-23.0.1
+2026-12-15T21:02:33.3540980Z Successfully installed pip-26.3.1
+2026-12-15T21:02:34.0410317Z Create complete file
+2026-12-15T21:02:34.0410733Z 
+2026-12-15T21:02:34.0425160Z 
+2026-12-15T21:02:34.0426258Z 
+2026-12-15T21:02:34.1001711Z Successfully set up CPython (3.10.11)
+2026-12-15T21:02:34.1002815Z ##[endgroup]
+2026-12-15T21:02:34.1314683Z ##[group]Run python baslat.py --sadece-kur
+2026-12-15T21:02:34.1315090Z [36;1mpython baslat.py --sadece-kur[0m
+2026-12-15T21:02:34.1344032Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-15T21:02:34.1344433Z env:
+2026-12-15T21:02:34.1344601Z   PYTHONUTF8: 1
+2026-12-15T21:02:34.1344801Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-15T21:02:34.1345112Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.10.11\x64
+2026-12-15T21:02:34.1345591Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.10.11\x64/lib/pkgconfig
+2026-12-15T21:02:34.1346057Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.10.11\x64
+2026-12-15T21:02:34.1346470Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.10.11\x64
+2026-12-15T21:02:34.1346868Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.10.11\x64
+2026-12-15T21:02:34.1347189Z   GRUP_C_LINUX_DEPS_ONAY: 1
+2026-12-15T21:02:34.1347413Z ##[endgroup]
+2026-12-15T21:02:34.3790786Z İzole Python ortamı oluşturuluyor…
+2026-12-15T21:02:38.9910949Z Python bağımlılıkları kuruluyor…
+2026-12-15T21:02:40.4718079Z Collecting playwright<2,>=1.51
+2026-12-15T21:02:40.5166847Z   Downloading playwright-1.66.0-py3-none-win_amd64.whl (42.7 MB)
+2026-12-15T21:02:41.5083424Z      --------------------------------------- 42.7/42.7 MB 18.7 MB/s eta 0:00:00
+2026-12-15T21:02:41.5925451Z Collecting tzdata>=2025.2
+2026-12-15T21:02:41.6012339Z   Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+2026-12-15T21:02:41.6210048Z      ------------------------------------- 348.2/348.2 kB 10.9 MB/s eta 0:00:00
+2026-12-15T21:02:41.8315530Z Collecting pandas<3,>=2.2
+2026-12-15T21:02:41.8451572Z   Downloading pandas-2.3.3-cp310-cp310-win_amd64.whl (11.3 MB)
+2026-12-15T21:02:41.9714125Z      --------------------------------------- 11.3/11.3 MB 81.8 MB/s eta 0:00:00
+2026-12-15T21:02:42.2061907Z Collecting matplotlib<4,>=3.9
+2026-12-15T21:02:42.3629001Z   Downloading matplotlib-3.10.9-cp310-cp310-win_amd64.whl (8.2 MB)
+2026-12-15T21:02:42.4555843Z      ---------------------------------------- 8.2/8.2 MB 87.1 MB/s eta 0:00:00
+2026-12-15T21:02:42.7233612Z Collecting greenlet<4.0.0,>=3.1.1
+2026-12-15T21:02:42.7340853Z   Downloading greenlet-3.5.6-cp310-cp310-win_amd64.whl (322 kB)
+2026-12-15T21:02:42.7576821Z      ------------------------------------- 322.9/322.9 kB 19.5 MB/s eta 0:00:00
+2026-12-15T21:02:42.8657070Z Collecting python-dateutil>=2.8.2
+2026-12-15T21:02:42.8754578Z   Downloading python_dateutil-3.0.0-py2.py3-none-any.whl (94 kB)
+2026-12-15T21:02:42.8884828Z      ---------------------------------------- 94.7/94.7 kB 5.3 MB/s eta 0:00:00
+2026-12-15T21:02:42.9541811Z Collecting pytz>=2020.1
+2026-12-15T21:02:42.9625542Z   Downloading pytz-2026.6-py2.py3-none-any.whl (506 kB)
+2026-12-15T21:02:42.9875909Z      ------------------------------------- 506.3/506.3 kB 33.1 MB/s eta 0:00:00
+2026-12-15T21:02:43.3254569Z Collecting numpy>=1.22.4
+2026-12-15T21:02:43.3379122Z   Downloading numpy-2.2.6-cp310-cp310-win_amd64.whl (12.9 MB)
+2026-12-15T21:02:43.5040533Z      --------------------------------------- 12.9/12.9 MB 81.8 MB/s eta 0:00:00
+2026-12-15T21:02:43.8737440Z Collecting fonttools>=4.22.0
+2026-12-15T21:02:43.8908475Z   Downloading fonttools-4.65.0-cp310-cp310-win_amd64.whl (1.6 MB)
+2026-12-15T21:02:43.9246717Z      ---------------------------------------- 1.6/1.6 MB 52.4 MB/s eta 0:00:00
+2026-12-15T21:02:43.9790353Z Collecting pyparsing>=3
+2026-12-15T21:02:43.9880708Z   Downloading pyparsing-3.3.3-py3-none-any.whl (126 kB)
+2026-12-15T21:02:44.0032385Z      -------------------------------------- 126.4/126.4 kB 7.3 MB/s eta 0:00:00
+2026-12-15T21:02:44.2692313Z Collecting pillow>=8
+2026-12-15T21:02:44.2853784Z   Downloading pillow-12.3.0-cp310-cp310-win_amd64.whl (7.2 MB)
+2026-12-15T21:02:44.4008243Z      ---------------------------------------- 7.2/7.2 MB 65.6 MB/s eta 0:00:00
+2026-12-15T21:02:44.4484778Z Collecting packaging>=20.0
+2026-12-15T21:02:44.4580641Z   Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-15T21:02:44.4733324Z      -------------------------------------- 140.0/140.0 kB 8.1 MB/s eta 0:00:00
+2026-12-15T21:02:44.4953762Z Collecting cycler>=0.10
+2026-12-15T21:02:44.5052165Z   Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+2026-12-15T21:02:44.6221825Z Collecting kiwisolver>=1.3.1
+2026-12-15T21:02:44.6345558Z   Downloading kiwisolver-1.5.1-cp310-cp310-win_amd64.whl (70 kB)
+2026-12-15T21:02:44.6473962Z      ---------------------------------------- 70.6/70.6 kB ? eta 0:00:00
+2026-12-15T21:02:44.7796277Z Collecting contourpy>=1.0.1
+2026-12-15T21:02:44.7909744Z   Downloading contourpy-1.3.2-cp310-cp310-win_amd64.whl (221 kB)
+2026-12-15T21:02:44.8094525Z      ------------------------------------- 221.2/221.2 kB 13.2 MB/s eta 0:00:00
+2026-12-15T21:02:44.9215678Z Collecting six>=1.6
+2026-12-15T21:02:44.9298314Z   Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
+2026-12-15T21:02:45.1616896Z Installing collected packages: pytz, tzdata, six, pyparsing, pillow, packaging, numpy, kiwisolver, greenlet, fonttools, cycler, python-dateutil, playwright, contourpy, pandas, matplotlib
+2026-12-15T21:02:58.1273323Z Successfully installed contourpy-1.3.2 cycler-0.12.1 fonttools-4.65.0 greenlet-3.5.6 kiwisolver-1.5.1 matplotlib-3.10.9 numpy-2.2.6 packaging-26.4 pandas-2.3.3 pillow-12.3.0 playwright-1.66.0 pyparsing-3.3.3 python-dateutil-3.0.0 pytz-2026.6 six-1.17.0 tzdata-2026.6
+2026-12-15T21:02:58.7573084Z 
+2026-12-15T21:02:58.7575404Z [notice] A new release of pip is available: 23.0.1 -> 26.3.1
+2026-12-15T21:02:58.7576551Z [notice] To update, run: D:\a\group-c\group-c\.venv\Scripts\python.exe -m pip install --upgrade pip
+2026-12-15T21:02:59.5781407Z No broken requirements found.
+2026-12-15T21:03:00.7779554Z Playwright Chromium kuruluyor…
+2026-12-15T21:03:01.1405328Z Downloading Chrome for Testing 160.0.8195.19 (playwright chromium v1259)[2m from https://cdn.playwright.dev/builds/cft/160.0.8195.19/win64/chrome-win64.zip[22m
+2026-12-15T21:03:01.5345758Z |                                                                                |   0% of 314 MiB
+2026-12-15T21:03:04.0523553Z |■■■■■■■■                                                                        |  10% of 314 MiB
+2026-12-15T21:03:04.8625536Z |■■■■■■■■■■■■■■■■                                                                |  20% of 314 MiB
+2026-12-15T21:03:05.6595285Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 314 MiB
+2026-12-15T21:03:06.5235734Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 314 MiB
+2026-12-15T21:03:07.3031440Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 314 MiB
+2026-12-15T21:03:07.9669830Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 314 MiB
+2026-12-15T21:03:08.3044264Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 314 MiB
+2026-12-15T21:03:08.6127199Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 314 MiB
+2026-12-15T21:03:08.8915122Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 314 MiB
+2026-12-15T21:03:09.1915770Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 314 MiB
+2026-12-15T21:03:17.6874281Z Chrome for Testing 160.0.8195.19 (playwright chromium v1259) downloaded to D:\a\group-c\group-c\.venv\playwright-browsers\chromium-1259
+2026-12-15T21:03:17.6881806Z Downloading FFmpeg (playwright ffmpeg v1013)[2m from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1013/ffmpeg-win64.zip[22m
+2026-12-15T21:03:18.1618089Z |                                                                                |   0% of 1.6 MiB
+2026-12-15T21:03:18.1720376Z |■■■■■■■■                                                                        |  10% of 1.6 MiB
+2026-12-15T21:03:18.1775525Z |■■■■■■■■■■■■■■■■                                                                |  20% of 1.6 MiB
+2026-12-15T21:03:18.1813175Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 1.6 MiB
+2026-12-15T21:03:18.1831600Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 1.6 MiB
+2026-12-15T21:03:18.1852643Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 1.6 MiB
+2026-12-15T21:03:18.1870495Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 1.6 MiB
+2026-12-15T21:03:18.1896519Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 1.6 MiB
+2026-12-15T21:03:18.1913365Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 1.6 MiB
+2026-12-15T21:03:18.1931273Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 1.6 MiB
+2026-12-15T21:03:18.1945014Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 1.6 MiB
+2026-12-15T21:03:18.2595939Z FFmpeg (playwright ffmpeg v1013) downloaded to D:\a\group-c\group-c\.venv\playwright-browsers\ffmpeg-1013
+2026-12-15T21:03:18.2602860Z Downloading Chrome Headless Shell 160.0.8195.19 (playwright chromium-headless-shell v1259)[2m from https://cdn.playwright.dev/builds/cft/160.0.8195.19/win64/chrome-headless-shell-win64.zip[22m
+2026-12-15T21:03:18.6393002Z |                                                                                |   0% of 126.1 MiB
+2026-12-15T21:03:28.4697236Z |■■■■■■■■                                                                        |  10% of 126.1 MiB
+2026-12-15T21:03:31.0249386Z |■■■■■■■■■■■■■■■■                                                                |  20% of 126.1 MiB
+2026-12-15T21:03:33.4495598Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 126.1 MiB
+2026-12-15T21:03:34.8576594Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 126.1 MiB
+2026-12-15T21:03:36.0552356Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 126.1 MiB
+2026-12-15T21:03:37.8757991Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 126.1 MiB
+2026-12-15T21:03:39.1154016Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 126.1 MiB
+2026-12-15T21:03:40.2698897Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 126.1 MiB
+2026-12-15T21:03:41.6784243Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 126.1 MiB
+2026-12-15T21:03:42.1844192Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 126.1 MiB
+2026-12-15T21:03:45.7539401Z Chrome Headless Shell 160.0.8195.19 (playwright chromium-headless-shell v1259) downloaded to D:\a\group-c\group-c\.venv\playwright-browsers\chromium_headless_shell-1259
+2026-12-15T21:03:45.7545574Z Downloading Winldd (playwright winldd v1007)[2m from https://cdn.playwright.dev/dbazure/download/playwright/builds/winldd/1007/winldd-win64.zip[22m
+2026-12-15T21:03:46.1019317Z |                                                                                |   7% of 0.1 MiB
+2026-12-15T21:03:46.1020410Z |■■■■■■■■                                                                        |  12% of 0.1 MiB
+2026-12-15T21:03:46.1031899Z |■■■■■■■■■■■■■■■■                                                                |  24% of 0.1 MiB
+2026-12-15T21:03:46.1057917Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  37% of 0.1 MiB
+2026-12-15T21:03:46.1068055Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 0.1 MiB
+2026-12-15T21:03:46.1081529Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  62% of 0.1 MiB
+2026-12-15T21:03:46.1084647Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  74% of 0.1 MiB
+2026-12-15T21:03:46.1108540Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  86% of 0.1 MiB
+2026-12-15T21:03:46.1114077Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  99% of 0.1 MiB
+2026-12-15T21:03:46.1116626Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 0.1 MiB
+2026-12-15T21:03:46.1349631Z Winldd (playwright winldd v1007) downloaded to D:\a\group-c\group-c\.venv\playwright-browsers\winldd-1007
+2026-12-15T21:03:47.2657059Z Kurulum hazır.
+2026-12-15T21:03:47.2928853Z ##[group]Run if [[ "$RUNNER_OS" == "Windows" ]]; then
+2026-12-15T21:03:47.2929300Z [36;1mif [[ "$RUNNER_OS" == "Windows" ]]; then[0m
+2026-12-15T21:03:47.2929634Z [36;1m  venv_python=.venv/Scripts/python.exe[0m
+2026-12-15T21:03:47.2929916Z [36;1melse[0m
+2026-12-15T21:03:47.2930358Z [36;1m  venv_python=.venv/bin/python[0m
+2026-12-15T21:03:47.2930605Z [36;1mfi[0m
+2026-12-15T21:03:47.2930850Z [36;1m"$venv_python" -B -m unittest discover -s tests -v[0m
+2026-12-15T21:03:47.2948340Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-15T21:03:47.2948737Z env:
+2026-12-15T21:03:47.2948907Z   PYTHONUTF8: 1
+2026-12-15T21:03:47.2949111Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-15T21:03:47.2949434Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.10.11\x64
+2026-12-15T21:03:47.2949913Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.10.11\x64/lib/pkgconfig
+2026-12-15T21:03:47.2950403Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.10.11\x64
+2026-12-15T21:03:47.2950810Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.10.11\x64
+2026-12-15T21:03:47.2951208Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.10.11\x64
+2026-12-15T21:03:47.2951518Z ##[endgroup]
+2026-12-15T21:03:47.8937068Z test_izin_reddi (test_acp_uctan_uca.AcpUctanUcaTest) ... ok
+2026-12-15T21:03:48.9595859Z test_kontrollu_geri_gonderme (test_acp_uctan_uca.AcpUctanUcaTest) ... ok
+2026-12-15T21:03:49.7063203Z test_normal_zincir (test_acp_uctan_uca.AcpUctanUcaTest) ... ok
+2026-12-15T21:03:50.9620011Z test_ust_sinir (test_acp_uctan_uca.AcpUctanUcaTest) ... ok
+2026-12-15T21:03:51.0253799Z test_iki_ajan_ayni_esik_kararini_verir (test_ajan2_esik.RateBoundaryTests) ... ok
+2026-12-15T21:03:51.1055061Z test_canli_analiz_ornek_girdiyi_ajan1e_iade_eder (test_ajan2_guncellik.Ajan2GuncellikTesti) ... ok
+2026-12-15T21:03:51.4306021Z test_karisik_canli_girdi_bayat_kaydin_yoluyla_reddedilir (test_ajan2_guncellik.Ajan2GuncellikTesti) ... ok
+2026-12-15T21:03:51.4331511Z test_medyan_carpani_kurus_siniri (test_ajan2_medyan.MedianTests) ... ok
+2026-12-15T21:03:51.5655373Z test_tam_csv_medyan_denetimi (test_ajan2_medyan.MedianTests) ... test_ajan2_tam_analiz_ciktisi (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.7000742Z test_bagimsiz_tam_analiz (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.7020545Z test_banka_dosyasi_hatasi_red_zarfi_uretmez (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.7086703Z test_bayat_canli_kur (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.7145150Z test_bos_analizi_reddeder (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.7186176Z test_bos_musteri_yanlis_onayi_engeller (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.7260710Z test_bosluk_musteri_tam_csv_ve_esik_denetiminde_gecersiz (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.7388951Z test_eksik_islem_ve_yanlis_esik_karari_red (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.7432045Z test_gecerli_musteri_gecmissiz_sabit_esik (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.7495783Z test_gecersiz_piyasa_verisi_yerel_hata (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.7633352Z test_gercek_kur_gerekcesi_uyusmazligi_red (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.7698564Z test_islemden_sonra_yayimlanan_kur (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.7762567Z test_islemle_ayni_anda_yayimlanan_olayi_reddeder (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.7805767Z test_kismi_denetim_bos_musteri_sinirini_bildirir (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.7875755Z test_kur_degisim_esiginin_hemen_alti (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.7946616Z test_kur_degisim_esiginin_hemen_ustu (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.8030474Z test_kur_degisim_orani_sinirlari_ve_gerekce (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.8168943Z test_kur_yayin_ani_siniri (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.8178664Z test_medyan_gecmisi_ve_esik_sinirlari (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.8202038Z test_mevcut_raporu_korur (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.8301836Z test_onay_ve_kaynakli_rapor (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.8498962Z test_ozgun_kur_degeri_ve_kaynagi_red (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.8653245Z test_ozgun_kur_gunu_ve_dovizi_red (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.8721737Z test_ozgun_olay_kaynagi_red (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.8790398Z test_red_kaniti (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.8845073Z test_sonlu_olmayan_json_sayisini_reddeder (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.8916532Z test_tam_yuzde_iki_artis (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.8985947Z test_tam_yuzde_iki_dusus (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.9047228Z test_uyumsuz_banka_tutari (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.9108866Z test_uyumsuz_doviz_birimi (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.9174553Z test_yanit_yazilamazsa_raporu_geri_alir (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.9240216Z test_yetersiz_veri_etiketi_kurla_celisirse_reddeder (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.9295341Z test_yinelenen_json_anahtarini_reddeder (test_ajan3_denetim.AuditTests) ... ok
+2026-12-15T21:03:51.9306686Z Playwright, Chromium için Linux sistem paketlerini paket yöneticisiyle kuracak. Bu işlem yönetici izni gerektirebilir.
+2026-12-15T21:03:51.9309230Z test_ci_linux_sudo_parola_istemeden_dogrulanir (test_baslat.ChromiumKurulumTest) ... ok
+2026-12-15T21:03:51.9317545Z test_linux_disinda_sistem_paketi_kontrolu_yapilmaz (test_baslat.ChromiumKurulumTest) ... ok
+2026-12-15T21:03:51.9328300Z Playwright, Chromium için Linux sistem paketlerini paket yöneticisiyle kuracak. Bu işlem yönetici izni gerektirebilir.
+2026-12-15T21:03:51.9329621Z test_linux_eksik_paketleri_acik_onay_ve_sudo_ile_kurar (test_baslat.ChromiumKurulumTest) ... ok
+2026-12-15T21:03:51.9333687Z Playwright, Chromium için Linux sistem paketlerini paket yöneticisiyle kuracak. Bu işlem yönetici izni gerektirebilir.
+2026-12-15T21:03:51.9335484Z test_linux_otomatik_izin_yoksa_paketleri_degistirmez (test_baslat.ChromiumKurulumTest) ... ok
+2026-12-15T21:03:51.9385878Z test_acp_ortami_venv_pythonunu_once_cozumler (test_cekirdek.CekirdekTest) ... ok
+2026-12-15T21:03:51.9404494Z test_ayar_araci_degistirir (test_cekirdek.CekirdekTest) ... ok
+2026-12-15T21:03:51.9435244Z test_hazir_profiller_iki_ayar_dosyasinda_da_secilebilir (test_cekirdek.CekirdekTest) ... ok
+2026-12-15T21:03:51.9436615Z test_izin_demosu_platforma_ve_araca_uyar (test_cekirdek.CekirdekTest) ... ok
+2026-12-15T21:03:51.9437337Z test_kalici_izin_secilmez (test_cekirdek.CekirdekTest) ... ok
+2026-12-15T21:03:51.9444863Z test_kayit_maskeleme_yollari_sirlari_ve_url_parametrelerini_kapsar (test_cekirdek.CekirdekTest) ... ok
+2026-12-15T21:03:51.9451093Z test_npx_platforma_gore_cozumlenir (test_cekirdek.CekirdekTest) ... ok
+2026-12-15T21:03:51.9561749Z test_oturum_akisi_ve_izin_kararlari (test_cekirdek.CekirdekTest) ... ok
+2026-12-15T21:03:51.9573785Z test_terminal_menusunden_profil_secimi (test_cekirdek.CekirdekTest) ... ok
+2026-12-15T21:03:51.9600163Z test_acp_arac_izi_ve_red_karari_baglamla_kaydedilir (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:51.9623066Z test_arac_cikis_kodu_yalnizca_sayisal_bildirimden_kaydedilir (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:51.9689925Z test_ayni_zamandaki_olay_ve_yanlis_hedef_reddedilir (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:51.9853637Z test_banka_csv_degistiginde_zincir_durur (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:52.0091032Z test_basarili_aktarim_ve_rapor (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:52.0100837Z test_belirsiz_veya_farkli_dosya_yolu_eslestirilmez (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:52.0167160Z test_eksik_dosya_kontrollu_hata (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:52.0608500Z 
+2026-12-15T21:03:52.0608878Z Oturum sonucu: end_turn
+2026-12-15T21:03:52.0669407Z test_end_turn_sonrasi_sifir_disi_cikis_hata_sayilir (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:52.1099689Z 
+2026-12-15T21:03:52.1100043Z Oturum sonucu: end_turn
+2026-12-15T21:03:52.1170510Z test_end_turn_sonrasi_stderr_kapanis_kaydinda_kalir (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:52.1179122Z test_farkli_dovizin_kuru_reddedilir (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:52.1259765Z test_gecersiz_cikti_aktarilmaz (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:52.1636964Z test_iki_hedefe_red_ve_yeniden_calisma (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:52.1644147Z test_istanbul_gunu_ve_dovizi_eslesen_kur_kabul_edilir (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:52.1710164Z test_izin_almayan_adim_durur (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:52.1844120Z test_izin_reddi_sonraki_ajani_baslatmaz (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:52.5515920Z test_kontrollu_red_gercek_analiz_ve_denetim_betikleriyle (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:52.5827934Z test_kontrollu_red_tek_sefer_ve_asil_analiz_korunur (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:52.5835114Z test_onceki_gunun_kuru_reddedilir (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:52.6184240Z test_oturum_yaniti_oncesi_surec_hatasi_kaybolmaz (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:52.6340123Z test_sifir_eslesmeli_demo_durur (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:52.6533373Z test_tam_denetim_izinli_komuttaki_farkli_esigi_reddeder (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:52.6758375Z test_tam_denetim_ozgun_piyasa_ve_ayni_esikleri_kullanir (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:52.6948448Z test_tam_denetim_piyasa_dosyasi_degistiginde_durur (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:52.7176453Z test_tam_denetim_tam_csv_secenegi_eksikse_durur (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:52.7515962Z test_ucuncu_redde_durur (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:52.7545662Z test_yalnizca_onaylanan_betigin_komutu_kabul_edilir (test_cekirdek_zincir.ZincirTest) ... ok
+2026-12-15T21:03:52.8210687Z test_generator_writes_bom_free_csv (test_csv_validation.CsvValidationTests) ... ok
+2026-12-15T21:03:54.4917215Z test_invalid_values_preserve_report (test_csv_validation.CsvValidationTests) ... ok
+2026-12-15T21:03:54.5824891Z test_real_csv_succeeds (test_csv_validation.CsvValidationTests) ... ok
+2026-12-15T21:03:54.5825490Z 
+2026-12-15T21:03:54.5825669Z ======================================================================
+2026-12-15T21:03:54.5826442Z ERROR: test_tam_csv_medyan_denetimi (test_ajan2_medyan.MedianTests) (amount='510000.29')
+2026-12-15T21:03:54.5827202Z ----------------------------------------------------------------------
+2026-12-15T21:03:54.5828021Z Traceback (most recent call last):
+2026-12-15T21:03:54.5834689Z   File "D:\a\group-c\group-c\tests\test_ajan2_medyan.py", line 43, in test_tam_csv_medyan_denetimi
+2026-12-15T21:03:54.5836324Z     report = audit.audit(payload, bank, path, 7, limits=limits, complete=True)
+2026-12-15T21:03:54.5836928Z   File "D:\a\group-c\group-c\src\ajan3_denetim.py", line 189, in audit
+2026-12-15T21:03:54.5837763Z     raise InvalidInput(f"{total_path}.kaynak", "Tutar kaynağı denetlenen banka CSV'si olmalı.")
+2026-12-15T21:03:54.5838410Z ajan2_analiz.InvalidInput: Tutar kaynağı denetlenen banka CSV'si olmalı.
+2026-12-15T21:03:54.5838906Z 
+2026-12-15T21:03:54.5839082Z ======================================================================
+2026-12-15T21:03:54.5840429Z ERROR: test_tam_csv_medyan_denetimi (test_ajan2_medyan.MedianTests) (amount='510000.30')
+2026-12-15T21:03:54.5841182Z ----------------------------------------------------------------------
+2026-12-15T21:03:54.5841987Z Traceback (most recent call last):
+2026-12-15T21:03:54.5843157Z   File "D:\a\group-c\group-c\tests\test_ajan2_medyan.py", line 43, in test_tam_csv_medyan_denetimi
+2026-12-15T21:03:54.5844083Z     report = audit.audit(payload, bank, path, 7, limits=limits, complete=True)
+2026-12-15T21:03:54.5844841Z   File "D:\a\group-c\group-c\src\ajan3_denetim.py", line 189, in audit
+2026-12-15T21:03:54.5845902Z     raise InvalidInput(f"{total_path}.kaynak", "Tutar kaynağı denetlenen banka CSV'si olmalı.")
+2026-12-15T21:03:54.5846955Z ajan2_analiz.InvalidInput: Tutar kaynağı denetlenen banka CSV'si olmalı.
+2026-12-15T21:03:54.5847418Z 
+2026-12-15T21:03:54.5847587Z ======================================================================
+2026-12-15T21:03:54.5848258Z ERROR: test_tam_csv_medyan_denetimi (test_ajan2_medyan.MedianTests) (amount='510000.31')
+2026-12-15T21:03:54.5848998Z ----------------------------------------------------------------------
+2026-12-15T21:03:54.5849493Z Traceback (most recent call last):
+2026-12-15T21:03:54.5850270Z   File "D:\a\group-c\group-c\tests\test_ajan2_medyan.py", line 43, in test_tam_csv_medyan_denetimi
+2026-12-15T21:03:54.5851912Z     report = audit.audit(payload, bank, path, 7, limits=limits, complete=True)
+2026-12-15T21:03:54.5852797Z   File "D:\a\group-c\group-c\src\ajan3_denetim.py", line 189, in audit
+2026-12-15T21:03:54.5853847Z     raise InvalidInput(f"{total_path}.kaynak", "Tutar kaynağı denetlenen banka CSV'si olmalı.")
+2026-12-15T21:03:54.5854883Z ajan2_analiz.InvalidInput: Tutar kaynağı denetlenen banka CSV'si olmalı.
+2026-12-15T21:03:54.5855397Z 
+2026-12-15T21:03:54.5855617Z ----------------------------------------------------------------------
+2026-12-15T21:03:54.5856144Z Ran 84 tests in 6.973s
+2026-12-15T21:03:54.5856353Z 
+2026-12-15T21:03:54.5856467Z FAILED (errors=3)
+2026-12-15T21:03:54.6071743Z ##[error]Process completed with exit code 1.
+2026-12-15T21:03:54.6340107Z Post job cleanup.
+2026-12-15T21:03:54.8388556Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-15T21:03:54.8741076Z git version 2.56.1.windows.2
+2026-12-15T21:03:54.8818330Z Temporarily overriding HOME='D:\a\_temp\37521ecc-093f-414b-8016-4b97b4029bb8' before making global git config changes
+2026-12-15T21:03:54.8819638Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-15T21:03:54.8831145Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\group-c\group-c
+2026-12-15T21:03:54.9233538Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T21:03:54.9746539Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-15T21:03:55.4974111Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T21:03:55.5293313Z http.https://github.com/.extraheader
+2026-12-15T21:03:55.5332620Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+2026-12-15T21:03:55.5682968Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-15T21:03:56.1059430Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-15T21:03:56.1412915Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-15T21:03:56.6820149Z Cleaning up orphan processes
+2026-12-15T21:03:56.7109402Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

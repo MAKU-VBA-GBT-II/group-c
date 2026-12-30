@@ -1,0 +1,12 @@
+{
+  "veri_turu": "canli",
+  "kurlar": [],
+  "piyasa_olaylari": [
+    {
+      "olay_turu": "faiz_karari",
+      "yayin_zamani": "2026-10-29T14:15:00+01:00",
+      "aciklama": "Avrupa Merkez Bankası para politikası kararlarını yayımladı.",
+      "kaynak": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261029~9a493adf17.en.html"
+    }
+  ]
+}

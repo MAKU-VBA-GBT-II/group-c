@@ -1,0 +1,117 @@
+diff --git a/skills/ajan3-alma/SKILL.md b/skills/ajan3-alma/SKILL.md
+index 08a8bb0..36a0684 100644
+--- a/skills/ajan3-alma/SKILL.md
++++ b/skills/ajan3-alma/SKILL.md
+@@ -16,6 +16,7 @@ Ajan 2 analizini denetim için kabul et veya ilk sorunlu alanı gerekçesiyle Aj
+ 3. Kur bülteni işlem anına kadar, aday olaylar ise işlemden önce yayımlanmış olmalıdır. Canlı piyasa kaynakları için İstanbul takviminde varsayılan azami yaş yedi gündür. Tarihsel örnekler bu takvim sınırından muaftır.
+ 4. Çıkış kodu 2 ve red zarfı varsa zarfı Ajan 2'ye iletilecek çıktı olarak sakla. Çıkış kodu 1 ise yerel dosya veya yazma hatasını incele. Onay ile tamamlanan çalıştırmada betik işleme adımını da yürütür.
+ 5. Tam hesaplama denetimi için aynı koşunun banka CSV'sini ve Ajan 2'nin kullandığı özgün piyasa JSON'unu ver. Ajan 2 komutundan etkin tutar eşiğini, medyan çarpanını ve kur değişim eşiğini doğrula. Ajan 2 tüm CSV'yi işlediyse `--tam-csv` kullan.
++6. Tam CSV denetiminde veya tutar eşiği ve medyan çarpanı birlikte verildiğinde her banka kaydında `musteri_id` bulunmalıdır. Boş ya da yalnızca boşluk içeren kimlik yerel girdi hatasıdır. Çıkış kodu 1 olur, yanıt ve rapor üretilmez.
+ 
+ Eski ACP ve Çekirdek çağrıları ek argüman gerektirmez. Piyasa dosyası veya koşu parametreleri sağlanmadığında denetim eldeki kontrolleri uygular ve kapsamadığı hesaplamaları raporda belirtir. Piyasa dosyası açıkça verilmiş ancak okunamıyor veya geçersizse çıkış kodu 1 döner. Bu yerel girdi hatasında Ajan 2'ye red gönderilmez.
+ 
+diff --git a/src/ajan3_denetim.py b/src/ajan3_denetim.py
+index 272f096..1ebf689 100644
+--- a/src/ajan3_denetim.py
++++ b/src/ajan3_denetim.py
+@@ -164,7 +164,11 @@ def audit(payload, bank, bank_path, max_age, *, market=None, limits=(None, None,
+             raise InvalidInput("$.veri_turu", "Analiz veri türü özgün piyasa girdisiyle uyuşmuyor.")
+     histories = defaultdict(list)
+     for bank_time, _, bank_row in bank.values():
+-        if customer := bank_row.get("musteri_id"):
++        customer = bank_row.get("musteri_id")
++        if not customer or not customer.strip():
++            if complete or (fixed_limit is not None and multiplier is not None):
++                raise ValueError("Banka CSV'si geçersiz: musteri_id boş olamaz.")
++        else:
+             histories[customer].append((bank_time, Decimal(bank_row["islem_tutari_try"])))
+     seen = set()
+     decisions = []
+@@ -239,7 +243,7 @@ def audit(payload, bank, bank_path, max_age, *, market=None, limits=(None, None,
+                         f"{path}.gerekce", "Kur değişimi sinyali özgün kurlarla yeniden hesaplanan Ajan 2 sonucuyla uyuşmuyor.",
+                     )
+         customer = bank_row.get("musteri_id")
+-        history = [value for time, value in histories[customer] if time < bank_time] if customer else None
++        history = [value for time, value in histories[customer] if time < bank_time] if customer in histories else None
+         verify_threshold(row, path, bank_row, history, fixed_limit, multiplier, checks)
+         label = LABELS[outcome]
+         decisions.append({
+diff --git a/tests/test_ajan3_denetim.py b/tests/test_ajan3_denetim.py
+index 1066d72..33cc60f 100644
+--- a/tests/test_ajan3_denetim.py
++++ b/tests/test_ajan3_denetim.py
+@@ -9,12 +9,14 @@ from contextlib import redirect_stderr
+ from datetime import timedelta
+ from decimal import Decimal
+ from pathlib import Path
++from tempfile import TemporaryDirectory
+ from types import SimpleNamespace
+ from unittest.mock import patch
+ 
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ sys.path.insert(0, str(ROOT / "src"))
++from ajan2_analiz import analyse
+ import ajan3_denetim as denetim
+ 
+ 
+@@ -245,6 +247,59 @@ class AuditTests(unittest.TestCase):
+         self.calculation_args = ("--tutar-esigi", "500000", "--medyan-carpani", "3")
+         self.assert_red("$.islemler[0].analiz_sonucu")
+ 
++    def customer_audit(self, customer, *, complete=True, thresholds=True, tamper=False):
++        with TemporaryDirectory() as directory:
++            bank = Path(directory) / "banka.csv"
++            bank.write_text(
++                "islem_id,tarih,islem_saati,doviz_cinsi,musteri_id,islem_tutari_try\n"
++                f"T1,2026-10-16,12:00:00,TRY,{customer},600000\n", encoding="utf-8",
++            )
++            data = analyse(bank, ("ornek", {}, []), 500000, 3, 0.02)
++            row = data["islemler"][0]
++            self.assertEqual(row["analiz_sonucu"], "inceleme_gerekli")
++            if tamper:
++                row.update(analiz_sonucu="piyasa_ile_uyumlu", gerekce="Esik alti")
++            source = self.directory / "analiz.json"
++            market = self.directory / "piyasa.json"
++            self.files[source] = json.dumps(data)
++            self.files[market] = json.dumps({"veri_turu": "ornek", "kurlar": [], "piyasa_olaylari": []})
++            args = ["--banka", str(bank), "--piyasa", str(market)]
++            if complete:
++                args.append("--tam-csv")
++            if thresholds:
++                args.extend(["--tutar-esigi", "500000", "--medyan-carpani", "3", "--kur-degisim-orani", "0.02"])
++            return self.run_audit(source, *args)
++
++    def test_bos_musteri_yanlis_onayi_engeller(self):
++        result = self.customer_audit("", tamper=True)
++        self.assertEqual(result.returncode, 1, result.stderr)
++        self.assertIn("musteri_id", result.stderr)
++        self.assertNotIn(self.response, self.files)
++        self.assertNotIn(self.report, self.files)
++
++    def test_bosluk_musteri_tam_csv_ve_esik_denetiminde_gecersiz(self):
++        for complete, thresholds in ((True, False), (False, True)):
++            with self.subTest(complete=complete):
++                self.files.clear()
++                result = self.customer_audit("   ", complete=complete, thresholds=thresholds)
++                self.assertEqual(result.returncode, 1, result.stderr)
++                self.assertIn("musteri_id", result.stderr)
++                self.assertNotIn(self.response, self.files)
++                self.assertNotIn(self.report, self.files)
++
++    def test_gecerli_musteri_gecmissiz_sabit_esik(self):
++        result = self.customer_audit("M1")
++        self.assertEqual(result.returncode, 0, result.stderr)
++        checks = self.output(self.report)["islemler"][0]["hesaplama_denetimi"]
++        self.assertEqual(checks["islem_esigi_try"], "500000")
++        self.assertEqual(checks["onceki_islem_sayisi"], 0)
++
++    def test_kismi_denetim_bos_musteri_sinirini_bildirir(self):
++        result = self.customer_audit("", complete=False, thresholds=False)
++        self.assertEqual(result.returncode, 0, result.stderr)
++        checks = self.output(self.report)["islemler"][0]["hesaplama_denetimi"]
++        self.assertIn("islem_esigi_durumu", checks)
++
+     def test_medyan_gecmisi_ve_esik_sinirlari(self):
+         path = (ROOT / "data/banka-islemleri.csv").resolve()
+         sample = copy.deepcopy(self.sample)

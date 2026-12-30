@@ -1,0 +1,29 @@
+{
+  "veri_turu": "ornek",
+  "yorum": "İnceleme etiketi takip gerektirir. Piyasa olayının zamansal yakınlığı nedensellik kanıtı oluşturmaz.",
+  "islemler": [
+    {
+      "islem_id": "1",
+      "islem_zamani": "2026-10-16T10:00:00+03:00",
+      "doviz_cinsi": "TRY",
+      "tutar_try": {
+        "deger": 600000.0,
+        "kaynak": "single.csv",
+        "uretim_zamani": "2026-10-16T10:00:00+03:00"
+      },
+      "referans_kur": null,
+      "eslesen_olaylar": [],
+      "analiz_sonucu": "piyasa_ile_uyumlu",
+      "denetim_etiketi": "piyasa_ile_uyumlu",
+      "denetim_gerekcesi": "Banka kaydı doğrulandı ve varsa referans kur işlem anında yayımlanmıştı.",
+      "gerekce": "Esik alti",
+      "hesaplama_denetimi": {
+        "onceki_kur": null,
+        "mutlak_kur_degisim_orani": null,
+        "kur_degisim_durumu": "Referans kur veya işlem anında yayımlanmış önceki kur yok.",
+        "islem_esigi_durumu": "Banka kaydında müşteri kimliği yok. Geçmiş ve işlem eşiği doğrulanamadı."
+      }
+    }
+  ],
+  "hesaplama_sinirlari": []
+}
