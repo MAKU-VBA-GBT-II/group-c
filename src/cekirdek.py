@@ -390,7 +390,7 @@ def acp_calistir(program, argumanlar, ortam, kayit, gorev, baglam=None, beklenen
                 pass
             zaman_asimi = oturum.zaman_asimi
             try:
-                surec.wait(timeout=5)
+                surec.wait(timeout=60)
             except subprocess.TimeoutExpired:
                 zaman_asimi = True
                 surec.kill()
