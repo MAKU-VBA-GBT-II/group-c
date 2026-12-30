@@ -4,17 +4,26 @@
     "vibe": {
       "ad": "Mistral Vibe",
       "komut": "vibe-acp",
-      "argumanlar": []
+      "argumanlar": [],
+      "ortam": {
+        "GRUP_C_ACP_TIMEOUT": "1200"
+      }
     },
     "claude": {
       "ad": "Claude Code",
       "komut": "npx",
-      "argumanlar": ["-y", "@agentclientprotocol/claude-agent-acp"]
+      "argumanlar": [
+        "-y",
+        "@agentclientprotocol/claude-agent-acp"
+      ]
     },
     "codex": {
       "ad": "Codex",
       "komut": "npx",
-      "argumanlar": ["-y", "@agentclientprotocol/codex-acp"],
+      "argumanlar": [
+        "-y",
+        "@agentclientprotocol/codex-acp"
+      ],
       "ortam": {
         "INITIAL_AGENT_MODE": "workspace-write"
       }

@@ -68,10 +68,15 @@ class SenaryoTest(unittest.TestCase):
 
     def test_panel_girissiz_acilir(self):
         with (patch.object(sys, "argv", ["baslat.py"]), patch.object(baslat, "hazirla"),
-              patch("src.web_demo.sun") as sun, patch("src.acp_kurulum.codex_girisi") as giris):
+              patch.object(baslat, "python_calistir", return_value=subprocess.CompletedProcess([], 0)) as run,
+              patch("src.acp_kurulum.codex_girisi") as giris):
+            self.assertEqual(baslat.main(), 0)
+            self.assertEqual(Path(run.call_args.args[2]).name, "server.py")
+            giris.assert_not_called()
+        with (patch.object(sys, "argv", ["baslat.py", "--eski-panel"]), patch.object(baslat, "hazirla"),
+              patch("src.web_demo.sun") as sun):
             self.assertEqual(baslat.main(), 0)
             sun.assert_called_once()
-            giris.assert_not_called()
 
     def test_durdur(self):
         with tempfile.TemporaryDirectory() as dizin:

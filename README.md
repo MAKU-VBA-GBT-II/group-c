@@ -1,5 +1,12 @@
 # GROUP C | AI COMPANY
 
+## Yeni VBA Bankacılık sunum paneli
+
+`python baslat.py` artık koyu yeşil **Multi-Agent Banking Intelligence** panelini açar. Operasyon, İşlemler, Sonuç raporu, Geçmiş ve Teknik detaylar sekmeleri; filtre, sıralama, sayfalama, PDF/Excel indirme ve ACP izin kontrolleri bulunur.
+
+Başlangıçta 30 Aralık sunum örneği gösterilir; gerçek ACP kanıtı değildir. Verilen USD/EUR kurları ve tarihsel TL eşik kuralı ile 500 SAML-D satırı yeniden hesaplanır. Yeni canlı koşular güncel döviz bazlı çekirdek kurallarını kullanır. Eski arayüz arşiv amacıyla `python baslat.py --eski-panel` üzerinden erişilebilir. Sunum örneği çevrimdışı olarak `python soft-fintech/server.py` ile de açılabilir; gerçek ACP çalıştırmak için normal başlatıcıyı kullanın.
+
+
 **Çok Ajanlı Şirket Yönetim Merkezi · VBA Bankacılık**
 
 [Ders demosu rehberi](docs/demo-rehberi.md) · [Ortak mesaj sözleşmesi](docs/mesaj-bicimi.md) · [Test günlüğü](tests/test-log.md)

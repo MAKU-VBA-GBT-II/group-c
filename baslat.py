@@ -166,13 +166,14 @@ def main():
     parser.add_argument("--sadece-kur", "--setup-only", action="store_true", help="Kurulumu doğrula ve çık")
     arayuz_secimi = parser.add_mutually_exclusive_group()
     arayuz_secimi.add_argument("--web", action="store_true", help="Canlı ders demosunu tarayıcıda aç")
+    arayuz_secimi.add_argument("--eski-panel", action="store_true", help="Arşivlenmiş eski paneli aç")
     arayuz_secimi.add_argument("--terminal", action="store_true", help="Terminal arayüzünü aç")
     parser.add_argument("--port", type=int, default=8766, help="Web demosunun yerel portu")
     parser.add_argument("--tarayici-acma", action="store_true", help="Web adresini otomatik açma")
     args, cekirdek_argumanlari = parser.parse_known_args()
-    if args.sadece_kur and (args.web or args.terminal or cekirdek_argumanlari):
+    if args.sadece_kur and (args.web or args.eski_panel or args.terminal or cekirdek_argumanlari):
         parser.error("--sadece-kur ile Çekirdek seçenekleri kullanılamaz.")
-    if args.web and cekirdek_argumanlari:
+    if (args.web or args.eski_panel) and cekirdek_argumanlari:
         parser.error("--web kullanırken ACP aracını sayfada seçin.")
     if sys.version_info < (3, 10):
         print("Python 3.10 veya üzeri gerekli.", file=sys.stderr)
@@ -185,11 +186,15 @@ def main():
             print("Kurulum hazır.")
             return 0
         ortam["GRUP_C_ACP_KURULUM"] = "1"
-        if args.web or (not args.terminal and not cekirdek_argumanlari):
+        if args.eski_panel:
             from src.web_demo import sun
-
             sun(KOK, PYTHON, ortam, args.port, tarayici=not args.tarayici_acma)
             return 0
+        if args.web or (not args.terminal and not cekirdek_argumanlari):
+            secenekler = ["--port", str(args.port)]
+            if args.tarayici_acma:
+                secenekler.append("--no-browser")
+            return python_calistir(ortam, "-B", str(KOK / "soft-fintech" / "server.py"), *secenekler).returncode
         arayuz = cekirdek_argumanlari or ["--arac-sec", "--zincir"]
         return python_calistir(ortam, str(KOK / "src" / "cekirdek.py"), *arayuz).returncode
     except subprocess.TimeoutExpired as hata:
