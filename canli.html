@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grup C · Canlı banka denetimi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#142951;font:15px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#10254c;color:white}header>div,main{width:min(1320px,94%);margin:auto}header>div,.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header>div{padding:16px 0}header b{letter-spacing:.09em}header span{color:#c8dcff;font-size:14px}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,3vw,36px);letter-spacing:-.04em}h2{font-size:18px}main{padding:26px 0}
+button,select{border-radius:9px;cursor:pointer;background:white;font:inherit;font-weight:600;padding:10px 14px;color:#17418a;border:1px solid #bacce2}
+button.primary{background:#1955cb;color:white;border-color:#1955cb}button:hover{filter:brightness(.94)}button:disabled{opacity:.45;cursor:default}
+small,.muted,summary{color:#586d89;font-size:13px}summary{cursor:pointer;color:#144caa;font-weight:600}details{margin-top:12px}
+section,article{background:white;border:1px solid #dbe4f0;border-radius:15px;padding:19px;min-width:0;box-shadow:0 3px 7px #19335405}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}
+.grid.two{grid-template-columns:1fr 1fr}#config .row{justify-content:flex-start;margin:12px 0}
+select{padding:6px;margin-left:6px}#agents article{border-top:4px solid #c6d3e6}
+#agents .active{border-color:#2562ce}#agents .ok{border-color:#0b9279}#agents .bad{border-color:#ca6929}
+.bad .badge,#err{color:#9b3419;background:#fff0e7}.ok .badge{background:#dcf6ed;color:#08664c}.active .badge{background:#e6efff;color:#124bab}
+.badge{display:inline-block;font-size:13px;padding:4px 10px;border-radius:22px;background:#edf2f8;font-weight:600}
+.tag{color:#2051a1;font-weight:700;font-size:12px;letter-spacing:.08em}.stat{margin:13px 0 4px;font-size:19px;font-weight:650}
+#permit{position:sticky;top:8px;z-index:3;background:#fff8e1;border-color:#efb743;margin:13px 0}
+pre,.stream{white-space:pre-wrap;overflow-wrap:anywhere;max-height:295px;overflow:auto;font:13px/1.6 Consolas,monospace}
+#terminal{background:#0f2243;color:#e0efff;padding:16px;border-radius:9px;height:290px;margin-bottom:0}
+#events{margin-top:12px;height:290px;font:14px/1.5 "Segoe UI",sans-serif}
+#events div{padding:8px 0;border-bottom:1px solid #edf1f6}
+#events time{color:#617493;font-size:12px;margin-right:10px}
+#files button{padding:5px 9px;font-size:13px}
+#err:not(:empty){margin:12px 0;padding:10px;border-radius:8px}
+#result{border-left:4px solid #2056bd}#result p{margin-top:5px}p,span,small,summary{overflow-wrap:anywhere}a{color:#164cb3}
+@media(max-width:860px){.grid,.grid.two{grid-template-columns:1fr}main{padding:15px 0}section,article{padding:14px}#permit pre{max-height:145px}#config label{width:100%;display:flex;justify-content:space-between}}
+</style></head>
+<body><header><div><b>GRUP C　 /　 BANKACILIK</b><span id="connection">Yerel gözlemciye bağlanılıyor…</span></div></header>
+<main>
+<div class="row"><div><h1>Canlı banka denetimi</h1><p class="muted">TCMB alış kurları · Kaggle SAML-D sentetik işlemleri · Bağımsız denetim</p></div>
+<div class="row"><button class="primary" id="start" disabled>▶　Canlı demoyu başlat</button><button id="stop" disabled>Durdur</button></div></div>
+<details id="config"><summary>ACP profilleri ve bağlantı ayarları</summary><div class="row" id="selectors"></div>
+<p class="muted">Her rol ayrı ACP oturumu açar. Araç izinleri tek tek sorulur. Yedek, işlem veya izin isteği başlamadan önceki bağlantı hatalarında kullanılır.</p></details>
+<div id="err" role="alert"></div>
+<section id="permit" hidden><h2 id="permTitle"></h2><pre id="command"></pre><div class="row"><button id="yes" class="primary">Bir kez izin ver</button><button id="no">Reddet</button></div></section>
+<div id="agents" class="grid"></div>
+<section id="result"><div class="row"><h2 id="status">Başlatılmayı bekliyor</h2><b id="elapsed"></b></div><p id="note"></p><small id="session"></small></section>
+<div class="grid two"><section><div class="row"><h2>Çekirdek akışı</h2><small>TSİ · En yeni üstte</small></div><div class="stream" id="events"></div></section>
+<section><h2>ACP terminali ve ajan yanıtları</h2><pre id="terminal"></pre></section></div>
+<section><h2>Doğrulanmış dosyalar</h2><div id="files"></div></section>
+<p class="muted" style="margin-top:16px">Görevler ve dosyalar çekirdek üzerinden aktarılır. Süreler izin beklemeyi içerir. <a href="https://www.kaggle.com/datasets/berkanoztas/synthetic-transaction-monitoring-dataset-aml" target="_blank" rel="noopener">SAML-D kaynağı</a> · <a href="https://www.tcmb.gov.tr/kurlar/today.xml" target="_blank" rel="noopener">TCMB</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id), headers={'X-Demo':'__TOKEN__','Content-Type':'application/json'}
+const roles=['ajan1','ajan2','ajan3'], titles=['Piyasa verisi','İşlem analizi','Hesaplama denetimi']
+const names={codex:'Codex',vibe:'Mistral Vibe',claude:'Claude Code'}
+function add(parent,tag,text,cls=''){const e=document.createElement(tag);e.className=cls;e.textContent=text;parent.append(e);return e}
+for(const [i,id] of [...roles,'fallback'].entries()){
+ const label=add($('selectors'),'label',i===3?'Yedek':'Ajan '+(i+1))
+ const select=add(label,'select','');select.id=id
+ if(i===3)select.add(new Option('Kapalı',''))
+ for(const [key,name] of Object.entries(names))select.add(new Option(name,key))
+ select.value='codex'
+}
+for(const [i,role] of roles.entries()){
+ const box=add($('agents'),'article','');box.id=role+'Box'
+ const row=add(box,'div','','row');add(row,'span','AJAN 0'+(i+1),'tag');add(row,'small','').id=role+'Time'
+ add(box,'h2',titles[i]);add(box,'div','','stat').id=role+'Value'
+ add(box,'span','','badge').id=role+'State';add(box,'p','','muted').id=role+'Info'
+ const details=add(box,'details','');details.hidden=true;add(details,'summary','Çekirdeğin görev metni');add(details,'pre','').id=role+'Task'
+}
+const labels={zincir_basladi:'Koşu açıldı',ajan_basladi:'Görev atandı',baglanti:'Bağlanıyor',initialize:'ACP bağlantısı kuruldu','session/new':'Oturum açıldı','session/prompt':'Görev isteği',izin_istegi:'İzin bekleniyor',izin_karari:'İzin kararı',tool_call:'Araç çağrısı',tool_call_update:'Araç güncellemesi',oturum_bitti:'Oturum sonu',adaptor_kapandi:'Adaptör kapandı',ara_dosya:'Çıktı kaydedildi',piyasa_kaynagi:'Piyasa kaynağı',sentetik_demo_banka:'SAML-D → TRY',red_zarfi:'Geri gönderme',referans_kur_eslesmeleri:'Kur eşleşmeleri',zincir_bitti:'Zincir sonu',baglanti_hatasi:'Bağlantı hatası',acp_zaman_asimi:'Zaman aşımı'}
+const fmt=n=>Number(n).toLocaleString('tr-TR',{minimumFractionDigits:4,maximumFractionDigits:4})
+const seconds=n=>Math.max(0,n).toLocaleString('tr-TR',{maximumFractionDigits:1})+' sn'
+const stamp=e=>Date.parse(e.zaman)/1000
+const base=p=>p?.split('/').pop()
+const distribution=d=>Object.entries(d||{}).map(([k,v])=>v+' '+k.replaceAll('_',' ')).join(' · ')
+let busy=false, current, signature='', version=0, loading=false
+async function request(path,data){
+ const r=await fetch(path,{headers,cache:'no-store',...(data?{method:'POST',body:JSON.stringify(data)}:{})})
+ if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||'İstek başarısız: '+r.status)
+ return r.json()
+}
+function draw(s){
+ current=s
+ const ev=s.events, last=ev.at(-1), end=ev.findLast(e=>e.olay==='zincir_bitti'), permit=s.permission
+ const now=s.running?s.now:last?stamp(last):s.start
+ $('connection').textContent='Gözlemci bağlı · '+(s.running?'Koşu etkin':'Yerel sunucu')
+ $('start').disabled=busy||s.running;$('stop').disabled=busy||!s.running
+ document.querySelectorAll('select').forEach(e=>e.disabled=busy||s.running)
+ $('permit').hidden=!permit
+ if(permit){
+  $('permTitle').textContent=permit.ajan.toUpperCase()+' · Araç izni gerekiyor'
+  $('command').textContent=permit.komut||permit.baslik||'Komut bilgisi sağlanmadı'
+ }
+ const cancelled=!s.running&&s.code!==null&&s.code!==0&&!end
+ const ok=end?.durum==='onay'&&s.code===0
+ $('status').textContent=s.running?(permit?'Komut onayı bekleniyor':'Canlı görev sürüyor'):ok?'Denetim onaylandı':end?'Koşu sonu · '+end.durum:cancelled?'Koşu durdu · kod '+s.code:'Başlatılmayı bekliyor'
+ $('elapsed').textContent=s.start?seconds(now-s.start):''
+ $('session').textContent=s.session?'runs/'+s.session+'/oturum.jsonl · '+(ev[0]?.tam_hesaplama_denetimi?'Tam hesaplama denetimi':'Denetim modu doğrulanmadı'):''
+ const failed=ev.filter(e=>e.olay==='baglanti_hatasi')
+ $('note').textContent=[end?.gerekce,...failed.map(e=>e.ajan+' / '+names[e.acp_araci]+': '+e.gerekce),cancelled?s.lines.at(-1):''].filter(Boolean).join(' · ')
+ for(const [i,r] of roles.entries()){
+  const start=ev.findLastIndex(e=>e.olay==='ajan_basladi'&&e.ajan===r)
+  const steps=start<0?[]:ev.slice(start).filter(e=>e.ajan===r)
+  const first=steps[0], task=steps.findLast(e=>e.olay==='baglanti'), output=steps.find(e=>e.olay==='ara_dosya')
+  const data=output&&s.files[base(output.yol)], active=s.running&&first&&!output&&end==null
+  const rejected=data?.durum==='red'||ev.slice(start+1).some(e=>e.olay==='red_zarfi'&&e.hedef_ajan===r)
+  const fail=first&&(data?.hata||end?.ajan===r&&end.durum!=='onay'||!output&&!s.running)
+  const state=fail?'bad':rejected?'bad':output?'ok':active?'active':''
+  $(r+'Box').className=state
+  $(r+'Time').textContent=first?seconds((output?stamp(output):now)-stamp(first)):'—'
+  $(r+'State').textContent=fail?'Durduruldu / hata':rejected?'Geri gönderildi':output?'Çıktı alındı':permit?.ajan===r?'İzin bekliyor':active?(labels[steps.at(-1).olay]||'Çalışıyor'):s.code!==null?'Çalıştırılmadı':s.running&&i?'Girdi bekliyor':'Bekliyor'
+  const lines=[]
+  if(task)lines.push(names[task.acp_araci]+' · Tur '+task.tur)
+  if(first?.girdi)lines.push('Girdi: '+base(first.girdi))
+  if(first?.banka)lines.push(base(first.banka)+' · '+(s.files[base(first.banka)]?.adet??'—')+' kayıt')
+  if(output)lines.push('Çıktı: '+base(output.yol))
+  if(data?.dagilim)lines.push(distribution(data.dagilim))
+  if(data?.kurlar?.length)lines.push(data.kurlar[0].tarih+' · TCMB')
+  if(data?.gerekce)lines.push(data.gerekce)
+  $(r+'Info').textContent=lines.join(' · ')
+  $(r+'Value').textContent=data?.hata||data?.kurlar?.map(k=>k.doviz_cinsi+' '+fmt(k.alis_kuru_try.deger)+' ₺').join(' · ')||data?.durum|| (data?.adet!=null?data.adet+' işlem':'—')
+  $(r+'Task').parentElement.hidden=!task;$(r+'Task').textContent=task?.istem||''
+ }
+ const id=JSON.stringify([s.session,ev.length,Object.keys(s.files),Object.values(s.files).map(f=>f.hata)])
+ if(signature!==id){
+  signature=id
+  $('events').replaceChildren()
+  for(const e of ev.slice().reverse()){
+   const row=add($('events'),'div','')
+   add(row,'time',new Date(e.zaman).toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul'}))
+   add(row,'b',(e.ajan?.toUpperCase()||'Çekirdek')+' · '+(labels[e.olay]||e.olay))
+   add(row,'p',[names[e.acp_araci],e.adaptor,e.acp_oturum,e.karar,e.durum,e.baslik,e.gerekce,e.neden,e.kaynak,e.adet,e.girdi,e.yol,e.orneklem,e.orneklem_sha256].filter(v=>v!=null).join(' · '),'muted')
+  }
+  if(!ev.length)add($('events'),'p','Koşu başladığında gerçek oturum olayları burada görünür.','muted')
+  const opened=new Set([...$('files').querySelectorAll('details[open]')].map(d=>d.dataset.name))
+  $('files').replaceChildren()
+  for(const [name,data] of Object.entries(s.files)){
+   const d=add($('files'),'details','');d.dataset.name=name;d.open=opened.has(name)
+   add(d,'summary',name+(data.adet!=null?' · '+data.adet+' kayıt':'')+(data.hata?' · Doğrulama hatası':''))
+   if(!data.hata&&name.endsWith('.json'))add(d,'button','Tam JSON’u indir').onclick=async()=>{
+    try{const result=await request('/file/'+name),a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+    catch(e){$('err').textContent=e.message}
+   }
+   add(d,'pre',JSON.stringify(data,null,2))
+  }
+  if(!Object.keys(s.files).length)add($('files'),'p','Bu koşuda henüz doğrulanmış dosya yok.','muted')
+ }
+ const term=$('terminal'),text=s.lines.join('\n')||'Henüz terminal çıktısı yok.'
+ if(term.textContent!==text){term.textContent=text;term.scrollTop=term.scrollHeight}
+}
+async function refresh(){
+ if(busy||loading)return
+ loading=true;const v=version
+ try{const s=await request('/state');if(v===version)draw(s)}
+ catch(e){$('connection').textContent='Bağlantı yok · son görüntü';$('start').disabled=true;$('permit').hidden=true}
+ finally{loading=false}
+}
+async function send(path,data){
+ if(busy)return
+ busy=true;version++;$('err').textContent=''
+ document.querySelectorAll('button').forEach(b=>b.disabled=true)
+ try{await request(path,data)}catch(e){$('err').textContent=e.message}
+ finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);await refresh()}
+}
+$('start').onclick=()=>send('/start',{profiles:roles.map(r=>$(r).value),fallback:$('fallback').value})
+$('stop').onclick=()=>send('/stop',{})
+for(const key of ['yes','no'])$(key).onclick=()=>send('/allow',{session:current.session,seq:current.permission.sira,allow:key==='yes'})
+refresh();setInterval(refresh,850)
+</script></body></html>

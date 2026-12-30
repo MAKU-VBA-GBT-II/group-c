@@ -4,7 +4,11 @@
     "vibe": {
       "ad": "Mistral Vibe",
       "komut": "vibe-acp",
-      "argumanlar": []
+      "argumanlar": [],
+      "ortam": {
+        "VIBE_DEFAULT_APPROVAL_POLICY": "ask",
+        "VIBE_TOOLS": "{\"bash\":{\"permission\":\"ask\",\"allowlist\":[],\"allowlist_extra\":[]},\"windows_shell\":{\"permission\":\"ask\",\"allowlist\":[],\"allowlist_extra\":[]}}"
+      }
     },
     "claude": {
       "ad": "Claude Code",
