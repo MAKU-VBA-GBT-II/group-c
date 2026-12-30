@@ -78,7 +78,9 @@ def denetle(kok):
 
 def baglanti(olaylar, mesajlar, calisiyor, cikis):
     hata = " ".join([str(o.get("gerekce","")) for o in olaylar[-5:]]+mesajlar[-6:]).lower()
-    if re.search(r"missing api key|unauthenticated|authentication required|not logged in|giriş için|invalid api key|unauthorized|not authenticated|please run /login|hesabına giriş",hata):
+    if re.search(r"missing api key|invalid api key|unauthenticated|unauthorized|not authenticated|"
+                 r"authentication (?:required|failed)|login required|not logged in|please run /login|"
+                 r"giriş için|hesabına giriş|kimlik doğrulama gerekli", hata):
         return "Kimlik doğrulama gerekli"
     if "programı bulunamadı" in hata or "çalıştırılabilir dosyası bulunamadı" in hata:
         return "Araç bulunamadı"

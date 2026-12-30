@@ -101,22 +101,18 @@ def analyze(s,rows,source,events,folder,root):
         own=[e for e in events if e.get("ajan")==a["role"]]
         def recent(kind):
             return next((e for e in reversed(own) if e["olay"]==kind),{})
-        conn=recent("initialize")
-        attempt=recent("baglanti")
-        if conn and attempt and timestamp(conn)<timestamp(attempt):
-            conn={}
         def profile(value):
             v = str(value or "")
             return next((p for p in ("codex", "vibe", "claude") if p in v.lower()), None)
         a["chosen"]=profile(selected[i]) if len(selected)==3 else profile(next((e.get("acp_araci") for e in own if e["olay"] in ("baglanti","initialize")),None))
+        a["turn"]=recent("ajan_basladi").get("tur")
+        own=own[max((j for j,e in enumerate(own) if e["olay"] in ("ajan_basladi","baglanti")),default=0):]
+        conn=recent("initialize")
         a["used"]=profile(conn.get("acp_araci"))
         a["adapter"]=conn.get("adaptor")
         a["calls"]=a["calls"] or None
         a["connected"]=bool(a["connected"] and conn)
-        a["error"]=next((e.get("gerekce") or "Zaman aşımı" for e in reversed(own) if
-                        e["olay"] in ("baglanti_hatasi","acp_zaman_asimi") or
-                        e["olay"]=="zincir_bitti" and e.get("durum")=="hata"),None)
-        a["turn"]=recent("ajan_basladi").get("tur")
+        a.setdefault("error",None)
         if not a["start"] and finished:
             a["status"]="Çalıştırılmadı"
         if a["status"]=="Kesildi" and stop:

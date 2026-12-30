@@ -26,6 +26,7 @@ SAMPLE = SOURCE / "data/saml-d-500.csv"
 sys.path.append(str(SOURCE))
 from src.kayit_gizlilik import kayit_verisini_temizle as clean, guvenli_ortam
 from src.web_demo import windows_is_grubu
+from src.panel_durum import baglanti
 from demo_data import DEMO_ID, BEGIN, demo
 demo_begin = BEGIN.timestamp
 from bank import project
@@ -212,6 +213,27 @@ def ts(e):
     return datetime.fromisoformat(e["zaman"]).timestamp()
 
 
+LOGIN_STEPS = {
+    "codex": "Terminalde codex login komutunu çalıştırıp tarayıcıda oturum açın.",
+    "claude": "Claude Code içinde /login komutunu çalıştırıp oturum açın.",
+    "vibe": "Terminalde vibe komutunu çalıştırıp Mistral hesabınızla oturum açın.",
+}
+
+
+def login_step(stage, profile, failure):
+    if not failure or profile not in LOGIN_STEPS or failure.get("durum")=="iptal":
+        return None
+    if any(e["olay"] in ("izin_zaman_asimi","acp_zaman_asimi","oturum_bitti") or
+           e["olay"]=="izin_karari" and e.get("karar")!="izin" or
+           e["olay"]=="adaptor_kapandi" and e.get("zaman_asimi") for e in stage):
+        return None
+    errors=[e for e in stage if e["olay"] in ("baglanti_hatasi","zincir_bitti")]
+    diagnostics=[e.get("metin","") for e in stage if e["olay"]=="adaptor_stderr"
+                 and e.get("asama")=="calisma"]
+    if baglanti(errors,diagnostics,False,1)=="Kimlik doğrulama gerekli":
+        return LOGIN_STEPS[profile]
+
+
 def measures(events, running):
     result=[]
     for role in ROLES:
@@ -221,13 +243,14 @@ def measures(events, running):
         def last(kind):
             return next((e for e in reversed(stage) if e["olay"]==kind),None)
         start=last("ajan_basladi")
+        # Yedek profil başladığında önceki denemenin hatasını ve oturumunu taşıma.
+        stage=stage[max((i for i,e in enumerate(stage) if e["olay"]=="baglanti"),default=0):]
         call=last("baglanti")
+        profile=(call or last("initialize") or {}).get("acp_araci")
         prompt=last("session/prompt")
         reply=last("oturum_bitti")
         output=last("ara_dosya")
         error=last("baglanti_hatasi")
-        if error and call and ts(error)<ts(call):
-            error=None
         failed=last("zincir_bitti")
         failed=failed if failed and failed.get("durum") not in ("onay","tekil") else error
         active=bool(running and start and not output and not failed and stage[-1]["olay"]!="bekletildi")
@@ -239,7 +262,9 @@ def measures(events, running):
                 "Kesildi" if start else "Bekliyor")
         stop=output or failed or (None if active else stage[-1] if stage else None)
         result.append(dict(role=role,status=status,connected=connected,active=active,
-            profile=(call or {}).get("acp_araci"),task=(call or {}).get("istem",""),
+            profile=profile,task=(call or {}).get("istem",""),
+            login=login_step(stage,profile,error or failed),
+            error=(failed or {}).get("gerekce") or ("Zaman aşımı" if last("acp_zaman_asimi") else None),
             start=ts(start) if start else None,finish=ts(stop) if stop else None,
             reply=ts(reply) if reply else None,
             latency=round(ts(reply)-ts(prompt),2) if reply and prompt and ts(reply)>=ts(prompt) else None,

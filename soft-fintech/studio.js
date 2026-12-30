@@ -25,8 +25,15 @@ async function api(path,body){
  if(!res.ok)throw Error((await res.json().catch(()=>({}))).error||'Sunucuya erişilemiyor')
  return res
 }
+function permissionText(p,now){
+ const remaining=Date.parse(p.zaman)/1000+p.saniye-now
+ const valid=Number.isFinite(p.saniye)&&Number.isFinite(remaining)&&remaining<=p.saniye
+ return role(p.ajan)+' · '+(profile[p.acp_araci]||'ACP')+' · İzin #'+p.seq+
+  (valid?' · Yaklaşık '+Math.max(0,Math.ceil(remaining))+' sn kaldı':'')
+}
 function elapsed(){
  $('clock').textContent=clock(Date.now()/1000)+' TSİ'
+ if(connected&&s?.pending)$('ask').textContent=permissionText(s.pending,s.now+(performance.now()-s.receivedAt)/1000)
  if(!s?.summary.start){$('elapsed').textContent='';return}
  const z=s.summary
  const t=Math.max(0,Math.floor((z.stop??(connected?Date.now()/1000:s.now))-z.start))
@@ -66,7 +73,8 @@ function agent(a,i){
  else if(a.active)text=state==='wait'?'Komut izni gerekli':a.connected?['TCMB verisi alınıyor','İşlemler analiz ediliyor','Sonuçlar denetleniyor'][i]:'ACP oturumu açılıyor'
  else if(a.status==='Çalıştırılmadı')text='Görev atanmadı'
  else if(a.start)text=a.error||a.status
- const p='Seçim: '+pick+' · '+(used?(a.connected?'Bağlı: ':'Kullanılan: ')+used:'Bağlantı bekleniyor')
+ const p='Seçim: '+pick+' · '+(used?(a.connected?'Bağlı: ':'Kullanılan: ')+used:
+  profile[a.profile]?'Denenen: '+profile[a.profile]:'Bağlantı bekleniyor')
  return '<article tabindex="0" role="button" data-do="agent'+i+'" class="node c'+i+' '+state+'"><div class="row"><div class="rank"><span class="symbol"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round">'+glyph[i]+'</svg></span>AJAN '+(i+1)+'</div><span class="status">'+safe(a.status)+'</span></div><h2>'+titles[i]+'</h2><small title="'+safe(p)+'">'+safe(p)+'</small><p title="'+safe(text)+'">'+safe(text)+'</p><div class="row bottom"><span>'+sec(seconds(s,a))+'</span><b>Detaylar ›</b></div></article>'
 }
 function home(){
@@ -122,6 +130,10 @@ function draw(){
  const a=s.agents.find(a=>a.active),p=s.pending,z=s.summary
  $('mode').textContent=s.selectedLive?'Canlı':s.session?'Oturum kaydı':'Hazır'
  $('demoNotice').hidden=!s.demo
+ const login=s.agents.filter(a=>a.login).map(a=>role(a.role)+' · '+profile[a.profile]+
+  ' için kimlik doğrulama gerekli. '+a.login+' Ardından görevi yeniden başlatın.').join(' ')
+ if($('loginNotice').textContent!==login)$('loginNotice').textContent=login
+ $('loginNotice').hidden=!login
  document.body.classList.toggle('demo-view',!!s.demo)
  $('mode').className=s.selectedLive?'good':''
  $('headline').textContent=s.paused?'Sonraki görev bekletiliyor':a?titles[roles.indexOf(a.role)]+' · '+a.status:s.running&&!sid?'Görev hazırlanıyor':z.complete?'Bağımsız denetim onaylandı':mark(z.status)
@@ -132,7 +144,7 @@ function draw(){
  $('permit').hidden=!p&&!s.externalPending
  document.body.classList.toggle('asking',!$('permit').hidden)
  if(p||s.externalPending){
-  $('ask').textContent=p?role(p.ajan)+' · İzin gerekli':'Dış oturum · İzin gerekli'
+  if(!p)$('ask').textContent='Dış oturum · İzin gerekli'
   $('why').textContent=p?titles[roles.indexOf(p.ajan)]+' komutunu kontrol edin.':'İzni kaynak panelde verin.'
   $('cmd').textContent=p?.komut||p?.baslik||''
   $('cmd').parentElement.hidden=!p;$('deny').hidden=!p
@@ -181,6 +193,7 @@ async function poll(){
  const v=++epoch
  try{
   const next=await (await api('state?id='+encodeURIComponent(sid))).json()
+  next.receivedAt=performance.now()
   if(v!==epoch)return
     const key=next.summary.amounts?next.session+JSON.stringify(next.events.filter(e=>e.olay==='ara_dosya'))+next.summary.audit.count:''
   if(batchKey!==key){

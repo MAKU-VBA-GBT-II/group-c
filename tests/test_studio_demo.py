@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 import re
+import shutil
+import subprocess
 import sys
 import threading
 import unittest
@@ -21,6 +23,60 @@ class StudioDemoTest(unittest.TestCase):
     def setUp(self):
         mock = patch.object(server, 'sessions', return_value={})
         mock.start();self.addCleanup(mock.stop)
+
+    def test_login_per_attempt_and_role(self):
+        def event(kind, **fields):
+            return dict(olay=kind, ajan="ajan2", zaman="2026-12-30T19:16:00+00:00", **fields)
+
+        start=[event("ajan_basladi"), event("baglanti", acp_araci="codex"),
+               event("baglanti_hatasi", gerekce="Login required")]
+        agents=server.measures(start, False)
+        self.assertIn("codex login", agents[1]["login"])
+        self.assertIsNone(agents[0]["login"])
+        fallback=start+[event("baglanti", acp_araci="claude")]
+        self.assertIsNone(server.measures(fallback, True)[1]["error"])
+        failed=fallback+[event("baglanti_hatasi", gerekce="Authentication failed")]
+        self.assertIn("/login", server.measures(failed, False)[1]["login"])
+        success=fallback+[event("initialize", acp_araci="claude"),event("ara_dosya")]
+        self.assertIsNone(server.measures(success, False)[1]["login"])
+        vibe=start+[event("baglanti", acp_araci="vibe"),
+                    event("adaptor_stderr", asama="calisma", metin="Missing API key for mistral provider")]
+        error=event("baglanti_hatasi", gerekce="ACP bağlantısı kesildi")
+        self.assertIn("Mistral", server.measures(vibe+[error], False)[1]["login"])
+        self.assertIsNone(server.measures(fallback+[error], False)[1]["login"])
+        for cause in (event("izin_zaman_asimi"),event("acp_zaman_asimi"),
+                      event("izin_karari", karar="red"),event("adaptor_kapandi", zaman_asimi=True)):
+            with self.subTest(cause=cause):
+                self.assertIsNone(server.measures(vibe+[cause,error], False)[1]["login"])
+
+    def test_vibe_guidance_preserves_role_command(self):
+        with patch.object(sys,"argv",["worker.py","codex","vibe","claude","all","",""]), patch.object(sys,"path",sys.path.copy()):
+            import worker
+        for script in worker.chain.BETIKLER.values():
+            command=f'python {script} --cikti runs/test/out.json'
+            prompt=worker.role_prompt("vibe",command,["Rol belgesi"])
+            self.assertIn(str(worker.ROOT),prompt)
+            self.assertIn("ls, find veya pwd",prompt)
+            self.assertIn("tek seferlik izin",prompt)
+            self.assertTrue(prompt.endswith(command))
+            self.assertEqual(prompt.count(command),1)
+            self.assertNotIn("ls, find",worker.role_prompt("codex",command,[]))
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js gerekli")
+    def test_permission_label(self):
+        studio=(ROOT/"soft-fintech/studio.js").read_text(encoding="utf-8")
+        visuals=(ROOT/"soft-fintech/visuals.js").read_text(encoding="utf-8")
+        code=visuals+studio[studio.index("function permissionText"):studio.index("function elapsed")]
+        code+="""
+        const assert=require('node:assert/strict')
+        const p={ajan:'ajan2',acp_araci:'vibe',seq:9,zaman:'2026-12-30T19:16:00Z',saniye:11.79}
+        const now=Date.parse(p.zaman)/1000
+        assert.equal(permissionText(p,now+2),'Ajan 2 · Mistral Vibe · İzin #9 · Yaklaşık 10 sn kaldı')
+        assert.ok(permissionText(p,now+15).endsWith('0 sn kaldı'))
+        assert.ok(!permissionText({...p,zaman:'?'},now).includes('sn kaldı'))
+        assert.ok(!permissionText({...p,saniye:null},now).includes('sn kaldı'))
+        """
+        subprocess.run(["node","-"],input=code,encoding="utf-8",check=True)
 
     def test_default_demo_is_recomputed_from_real_sample(self):
         s = server.snapshot(full=True)

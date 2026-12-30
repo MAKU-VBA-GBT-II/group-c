@@ -27,6 +27,20 @@ def record(log, event, **fields):
     core.olay_yaz(log, event, **fields)
 
 
+def role_prompt(name, prompt, docs):
+    guidance = ""
+    if name == "vibe":
+        guidance = (
+            f"ACP çalışma dizinin hazır: {ROOT}\n"
+            "Güncel rol komutundaki göreli betik, girdi ve çıktı yolları bu dizine göredir. "
+            "Mutlak yolları aynen kullan. Dizin değiştirme, ls, find veya pwd ile keşif yapma. "
+            "Yalnızca aşağıdaki güncel rol komutunu bir kez, tek seferlik izin isteyerek çalıştır. "
+            "Çıktı denetimini çekirdek yapacak. Ek doğrulama komutu çalıştırma.\n"
+        )
+    return ("Aşağıdaki rol belgelerini oku. Tarihsel komutlar örnektir; yalnızca güncel komutu çalıştır.\n"
+            + "\n".join(docs) + "\nGÜNCEL GÖREV\n" + guidance + prompt)
+
+
 def dispatch(prompt, log, role, turn):
     # Pause at a safe boundary, never interrupt an in-flight financial operation.
     pause = ROOT / "pause"
@@ -60,8 +74,7 @@ def dispatch(prompt, log, role, turn):
                 raw = (ROOT / path).read_bytes()
                 docs.append(path + "\n" + raw.decode("utf-8-sig").strip())
                 record(log, "beceri_okundu", ajan=role, tur=turn, beceri=path, sha256=sha256(raw).hexdigest())
-            full_prompt = ("Aşağıdaki rol belgelerini oku. Tarihsel komutlar örnektir; yalnızca güncel komutu çalıştır.\n"
-                           + "\n".join(docs) + "\nGÜNCEL GÖREV\n" + prompt)
+            full_prompt = role_prompt(name, prompt, docs)
             program = core.acp_programini_bul(cmd[0], env.get("PATH"), os.name == "nt")
             return core.acp_calistir(program, cmd[1:], env, log, full_prompt, ctx,
                                      beklenen_betik=chain.BETIKLER[role])
