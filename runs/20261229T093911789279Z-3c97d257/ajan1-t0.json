@@ -1,0 +1,96 @@
+{
+  "veri_turu": "canli",
+  "kurlar": [
+    {
+      "tarih": "2026-12-28",
+      "doviz_cinsi": "USD",
+      "alis_kuru_try": {
+        "deger": 51.5575,
+        "kaynak": "https://www.tcmb.gov.tr/kurlar/202612/28122026.xml",
+        "uretim_zamani": "2026-12-28T15:30:00+03:00"
+      }
+    },
+    {
+      "tarih": "2026-12-28",
+      "doviz_cinsi": "EUR",
+      "alis_kuru_try": {
+        "deger": 55.0729,
+        "kaynak": "https://www.tcmb.gov.tr/kurlar/202612/28122026.xml",
+        "uretim_zamani": "2026-12-28T15:30:00+03:00"
+      }
+    },
+    {
+      "tarih": "2026-12-25",
+      "doviz_cinsi": "USD",
+      "alis_kuru_try": {
+        "deger": 51.4565,
+        "kaynak": "https://www.tcmb.gov.tr/kurlar/202612/25122026.xml",
+        "uretim_zamani": "2026-12-25T15:30:00+03:00"
+      }
+    },
+    {
+      "tarih": "2026-12-25",
+      "doviz_cinsi": "EUR",
+      "alis_kuru_try": {
+        "deger": 55.073,
+        "kaynak": "https://www.tcmb.gov.tr/kurlar/202612/25122026.xml",
+        "uretim_zamani": "2026-12-25T15:30:00+03:00"
+      }
+    },
+    {
+      "tarih": "2026-12-24",
+      "doviz_cinsi": "USD",
+      "alis_kuru_try": {
+        "deger": 51.4146,
+        "kaynak": "https://www.tcmb.gov.tr/kurlar/202612/24122026.xml",
+        "uretim_zamani": "2026-12-24T15:30:00+03:00"
+      }
+    },
+    {
+      "tarih": "2026-12-24",
+      "doviz_cinsi": "EUR",
+      "alis_kuru_try": {
+        "deger": 54.9335,
+        "kaynak": "https://www.tcmb.gov.tr/kurlar/202612/24122026.xml",
+        "uretim_zamani": "2026-12-24T15:30:00+03:00"
+      }
+    },
+    {
+      "tarih": "2026-12-23",
+      "doviz_cinsi": "USD",
+      "alis_kuru_try": {
+        "deger": 51.3992,
+        "kaynak": "https://www.tcmb.gov.tr/kurlar/202612/23122026.xml",
+        "uretim_zamani": "2026-12-23T15:30:00+03:00"
+      }
+    },
+    {
+      "tarih": "2026-12-23",
+      "doviz_cinsi": "EUR",
+      "alis_kuru_try": {
+        "deger": 54.9107,
+        "kaynak": "https://www.tcmb.gov.tr/kurlar/202612/23122026.xml",
+        "uretim_zamani": "2026-12-23T15:30:00+03:00"
+      }
+    },
+    {
+      "tarih": "2026-12-22",
+      "doviz_cinsi": "USD",
+      "alis_kuru_try": {
+        "deger": 51.3744,
+        "kaynak": "https://www.tcmb.gov.tr/kurlar/202612/22122026.xml",
+        "uretim_zamani": "2026-12-22T15:30:00+03:00"
+      }
+    },
+    {
+      "tarih": "2026-12-22",
+      "doviz_cinsi": "EUR",
+      "alis_kuru_try": {
+        "deger": 54.9634,
+        "kaynak": "https://www.tcmb.gov.tr/kurlar/202612/22122026.xml",
+        "uretim_zamani": "2026-12-22T15:30:00+03:00"
+      }
+    }
+  ],
+  "piyasa_olaylari": []
+}
