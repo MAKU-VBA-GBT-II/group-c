@@ -84,13 +84,30 @@ def kontrol(page):
     assert json.loads(download.value.path().read_text(encoding="utf8")) == durum["dosyalar"]["rapor-t0.json"]
     item = durum["dosyalar"]["rapor-t0.json"]["islemler"][0]
     checks = item["hesaplama_denetimi"]
-    for obj, key in [(item, "gerekce"), (item, "denetim_etiketi"),
-                     (checks, "gecmis_medyan"), (checks, "onceki_kur"),
-                     (checks, "mutlak_kur_degisim_orani")]:
-        original = obj.pop(key)
+    cevap = durum["dosyalar"]["ajan3-t0.json"]
+
+    def engellendi(key):
         goster()
         assert page.is_hidden("#nihaiBolum"), key
+        assert "Eksik" in page.inner_text("#ajan3Durum"), key
         assert not page.locator("#raporIndir").get_attribute("href"), key
+
+    for obj, key in [(item, "gerekce"), (item, "denetim_etiketi"),
+                     (checks, "gecmis_medyan"), (checks, "onceki_kur"),
+                     (checks, "mutlak_kur_degisim_orani"),
+                     (item, "islem_zamani"), (item, "eslesen_olaylar"),
+                     (item["doviz_tutari"], "kaynak"), (cevap, "hedef_ajan"),
+                     (cevap, "gerekce"), (cevap, "sorunlu_alanlar")]:
+        original = obj.pop(key)
+        engellendi(key)
+        obj[key] = original
+
+    for obj, key, bad in [(item["referans_kur"], "deger", 1),
+                          (checks, "mutlak_kur_degisim_orani", "9"),
+                          (checks, "islem_esigi", "1" if item["analiz_sonucu"] == "piyasa_ile_uyumlu" else "999999999")]:
+        original = obj[key]
+        obj[key] = bad
+        engellendi(key)
         obj[key] = original
     goster()
     assert page.is_visible("#nihaiBolum")

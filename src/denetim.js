@@ -44,6 +44,15 @@ function hesaplamaTam(r, kaynak) {
   if(!kaynak || !d || !dolu(r.denetim_gerekcesi) || !dolu(r.gerekce) ||
      r.gerekce!==kaynak.gerekce || r.analiz_sonucu!==kaynak.analiz_sonucu ||
      r.doviz_cinsi!==kaynak.doviz_cinsi || !r.doviz_tutari || r.doviz_tutari.deger!==kaynak.doviz_tutari?.deger) return false;
+  const sourced=v=>Number.isFinite(v?.deger) && v.deger>0 && dolu(v.kaynak) && dolu(v.uretim_zamani);
+  const same=(a,b)=>a===b || (a && b && typeof a==="object" && typeof b==="object" &&
+    Array.isArray(a)===Array.isArray(b) && Object.keys(a).length===Object.keys(b).length &&
+    Object.keys(a).every(k=>Object.hasOwn(b,k) && same(a[k],b[k])));
+  if(!dolu(r.islem_zamani) || !Array.isArray(r.eslesen_olaylar) ||
+     !sourced(r.doviz_tutari) || !["USD","EUR"].includes(r.doviz_cinsi) ||
+     !["inceleme_gerekli","piyasa_ile_uyumlu"].includes(r.analiz_sonucu) ||
+     !["islem_zamani","eslesen_olaylar","doviz_tutari","referans_kur"].every(k=>same(r[k],kaynak[k])) ||
+     (r.doviz_tutari.deger>=Number(d.islem_esigi))!==(r.analiz_sonucu==="inceleme_gerekli")) return false;
   const etiket=r.analiz_sonucu==="inceleme_gerekli" ? "aciklanamayan_islem" : r.analiz_sonucu;
   if(!dolu(etiket) || r.denetim_etiketi!==etiket ||
      !sayi(d.islem_esigi) || Number(d.islem_esigi)<=0 ||
@@ -54,7 +63,10 @@ function hesaplamaTam(r, kaynak) {
   if(d.onceki_kur===undefined || r.referans_kur===undefined) return false;
   if(d.onceki_kur===null || r.referans_kur===null)
     return d.mutlak_kur_degisim_orani===null && dolu(d.kur_degisim_durumu);
-  return Number(d.onceki_kur.deger)>0 && sayi(d.mutlak_kur_degisim_orani) &&
+  if(!sourced(d.onceki_kur) || !sourced(r.referans_kur)) return false;
+  const ratio=Math.abs(r.referans_kur.deger/d.onceki_kur.deger-1);
+  return sayi(d.mutlak_kur_degisim_orani) &&
+    Math.abs(Number(d.mutlak_kur_degisim_orani)-ratio)<=8*Number.EPSILON*Math.max(1,ratio) &&
     typeof d.kur_degisimi_esige_ulasti==="boolean";
 }
 
@@ -75,6 +87,12 @@ function denetimGoster(s, aktif, analiz, son) {
       metin(karar,"Sorunlu alanlar: "+cevap.sorunlu_alanlar.join(", ")).className="error";
   }
   if(son?.durum!=="onay" || son.tur!==tur || s.cikis!==0 || s.calisiyor || cevap?.durum!=="onay") return;
+  if(cevap.hedef_ajan!=="ajan2" || typeof cevap.gerekce!=="string" || !cevap.gerekce.trim() ||
+     !Array.isArray(cevap.sorunlu_alanlar) || cevap.sorunlu_alanlar.length) {
+    rozet("durum","Geçersiz onay zarfı","warn");
+    rozet("ajan3Durum","Eksik denetim","warn");
+    return;
+  }
   const rows=rapor?.islemler;
   const map=new Map((Array.isArray(analiz?.islemler)?analiz.islemler:[]).map(i=>[i?.islem_id,i]));
   const sinir=rapor?.hesaplama_sinirlari;
