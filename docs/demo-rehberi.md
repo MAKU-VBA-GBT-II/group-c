@@ -1,5 +1,12 @@
 # GROUP C | AI COMPANY
 
+## 30 Aralık sunum paneli
+
+Normal başlatıcı (`python baslat.py`) yeni VBA Bankacılık panelini açar. İlk görüntü, iletilen 30 Aralık kurları ve eski TL eşikleriyle tekrar hesaplanan **sunum örneğidir**; gerçek ACP oturum kaydı olarak sunulmaz. Yeni canlı koşular için Profiller ve Demoyu başlat düğmelerini kullanın. İzinleri ekrandan tek seferlik verin veya reddedin. Sonuç raporunda PDF ve Excel, Geçmişte önceki oturumlar, Teknik detaylarda gerçek koşunun kayıtları bulunur. Kur eksikse TL istatistiğine dahil edilmez. Güncel ACP çekirdeği döviz cinsine özgü eşikleri uygular; demo örneği tarihsel TL kuralını gösterir.
+
+Aşağıdaki önceki arayüz adımları, arşiv paneli (`python baslat.py --eski-panel`) için geçerlidir.
+
+
 ## Dersten önce
 
 [Final paketinin](https://github.com/MAKU-VBA-GBT-II/group-c/releases/tag/final) commit kimliğini [teslim kaydı](https://github.com/MAKU-VBA-GBT-II/group-c/issues/65) ve üç işletim sisteminin CI sonucu ile karşılaştırın. Yerel aday çalışma, yayımlanmış finalden farklı olabilir. Etikete girmeyen bir değişikliği teslim edilmiş saymayın.

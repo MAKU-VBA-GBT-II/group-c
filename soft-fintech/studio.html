@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="token" content="__TOKEN__"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/vba.svg"><title>VBA Bankacılık - Multi-Agent Banking Intelligence</title><link rel="stylesheet" href="/studio.css"><script defer src="/visuals.js"></script><script defer src="/studio.js"></script></head>
+<body>
+<header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 42" width="56"><rect width="68" height="42" rx="12" fill="#42C993"/><path fill="none" stroke="#102D24" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.6" d="M7 12l8 18 8-18m5 0v18h8a4.6 4.6 0 000-9h-8 7a4.5 4.5 0 000-9zM45 30l8-18 8 18"/><path stroke="#102D24" stroke-width="3" d="M48 25h10"/></svg><div>VBA Bankacılık<small>Multi-Agent Banking Intelligence</small></div></div><nav><button data-tab="home" class="selected">Operasyon</button><button data-tab="bank">İşlemler</button><button data-tab="report">Sonuç raporu</button><button data-tab="history">Geçmiş</button><button data-tab="tech">Teknik detaylar</button></nav>
+<div class="actions"><span id="link">Bağlanıyor</span><time id="clock"></time><button id="fullscreen" title="Tam ekran sunum"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg><span>Sunum</span></button></div></header>
+<main>
+<div class="toolbar"><div><div class="over">CANLI OPERASYON <span id="mode"></span></div><strong id="headline">Veri bekleniyor</strong></div>
+<div class="actions"><b id="elapsed"></b><button id="settings">Profiller</button><button id="reset" title="Geçmişi ve profilleri koruyarak ekranı temizle" disabled>↺ Sıfırla</button><button id="pause" disabled>Duraklat</button><button id="stop" disabled>Durdur</button><button id="restart" disabled>Yeniden başlat</button><button id="start" class="primary" disabled>▶　Demoyu başlat</button></div></div>
+<div id="notice" role="alert" hidden></div>
+<div id="demoNotice" hidden><strong>İzin artık geçerli değil.</strong><small>30 Aralık · Örnek oturum — iletilen kurlar ve eski TL eşikleriyle yeniden hesaplanan sunum verisi. Gerçek ACP kaydı değildir.</small></div>
+<section id="permit" hidden><b id="ask"></b><span id="why"></span><details><summary>Komutu incele</summary><pre id="cmd"></pre></details><button id="allow" class="primary">Bir kez izin ver</button><button id="deny">Reddet</button></section>
+<div id="home" class="stage">
+<section class="panel net"><div class="row"><h3>Ajan ağı</h3><span id="progress"></span></div>
+<div id="map">
+<div class="origin fx"><svg viewBox="0 0 24 24"><path d="M2 9l10-6 10 6H2zm3 3v6m5-6v6m4-6v6m5-6v6M2 21h20"/></svg><div>TCMB<small id="fxLabel"></small></div></div>
+<div class="origin dataset"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/></svg><div>Kaggle · SAML-D<small id="csvLabel"></small></div></div><svg id="routes" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"><path id="route0" d="M300 0V20Q300 44 270 44H130Q100 44 100 70V100"/><path id="route1" d="M300 0V100"/><path id="route2" d="M300 0V20Q300 44 330 44H470Q500 44 500 70V100"/></svg>
+<div id="core"><svg width="27" height="27" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3 30 10 16 17 2 10Z M2 16 16 23 30 16 M2 22 16 29 30 22"/></svg><div><b>Çekirdek</b><small id="coreState"></small></div></div>
+<div id="nodes"></div></div></section>
+<section class="panel stream"><div class="row"><h3>Canlı işlem akışı</h3><small>TSİ</small></div><div id="events"></div><div id="batch"></div></section>
+<section class="panel performance"><div class="row"><h3>Ajan performansı</h3><small>● Çalışma　<span>● Yanıt</span></small></div><div id="times"></div></section>
+<section class="panel pulse"><div class="row"><h3>İşlem kararları</h3><small id="runId"></small></div><div id="decisions"></div></section>
+<section class="panel finance"><div class="row"><h3>Finansal veriler</h3><button id="sources" class="text">Kaynaklar ›</button></div><div id="rates"></div><div id="sample"></div></section>
+</div>
+<div id="other" hidden></div>
+</main>
+<dialog id="drawer"><div class="row"><h2 id="modalTitle"></h2><button id="close" aria-label="Kapat">×</button></div><div id="body"></div></dialog>
+</body></html>
