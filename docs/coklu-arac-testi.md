@@ -113,3 +113,21 @@ Vibe koşusunu 29 Aralık 2026’da `main` dalının `9a75929` sürümünde çal
 Süreler zincirin başlangıcından bitişine kadar geçen zamanı ve izin beklemelerini içerir. Vibe üç rol komutuna ek olarak dosya ve hesap kontrolleri için dokuz yardımcı komuta izin istedi.
 
 Beş TCMB bülteninden alınan 10 kuru içeren JSON ve 500 işlemli sentetik banka CSV’si iki koşuda da bayt düzeyinde aynıydı. Dosya yollarındaki oturum kimliklerini eşitlediğimizde üç ajan çıktısı ve nihai rapor birebir eşleşti. İki araç da 485 işlemi piyasa ile uyumlu, 15 işlemi açıklanamayan işlem olarak etiketledi. Tam CSV denetiminde atlanan hesaplama yoktu.
+
+### 30 Aralık 2026 · Mistral Vibe ACP koşusu
+
+Aynı USD/EUR görev zinciri `test/95-vibe` dalındaki `493604d` kod tabanında Vibe ACP ile çalıştırıldı. Ajan 1 Edge üzerinden canlı TCMB’den beş bülten ve on kur aldı. Ajan 2, 500 sentetik SAML-D işlemini analiz etti ve 500 referans kur eşleşmesi bildirdi. Ajan 3 tam CSV’yi denetleyip tur 0’da onay zarfı ve nihai rapor üretti. Üç rol komutunun çıkış kodu da 0’dı.
+
+Koşu 19:28:22–19:34:21 UTC arasında sürdü (358,76 saniye, izin beklemeleri dahil). JSONL kaydında 14 tek seferlik izin kararı `izin` olarak kaydedildi. Nihai raporda 485 işlem `piyasa_ile_uyumlu`, 15 işlem `aciklanamayan_islem` etiketli; `hesaplama_sinirlari` boş. Açıklanamayan 15 işlem insan incelemesi gerektirir.
+
+| Kanıt | Dosya |
+|---|---|
+| Oturum kaydı (makineye özgü yolları maskelenmiş) | [oturum.jsonl](../runs/20261230T192822444082Z-62fd7a35/oturum.jsonl) |
+| Ajan 1 canlı piyasa JSON’u | [ajan1-t0.json](../runs/20261230T192822444082Z-62fd7a35/ajan1-t0.json) |
+| Ajan 2 analizi | [ajan2-t0.json](../runs/20261230T192822444082Z-62fd7a35/ajan2-t0.json) |
+| Ajan 3 onay zarfı | [ajan3-t0.json](../runs/20261230T192822444082Z-62fd7a35/ajan3-t0.json) |
+| 500 satırlı sentetik banka girdisi | [sentetik-demo-banka-t0.csv](../runs/20261230T192822444082Z-62fd7a35/sentetik-demo-banka-t0.csv) |
+| Nihai denetim raporu | [rapor-t0.json](../runs/20261230T192822444082Z-62fd7a35/rapor-t0.json) |
+| Dosya SHA-256 envanteri | [sha256.json](../runs/20261230T192822444082Z-62fd7a35/sha256.json) |
+
+Kanıt: `skills/ajan1-alma/SKILL.md`, `skills/ajan1-isleme/SKILL.md`, `skills/ajan1-teslim/SKILL.md`, `skills/ajan2-alma/SKILL.md`, `skills/ajan2-isleme/SKILL.md`, `skills/ajan2-teslim/SKILL.md`, `skills/ajan3-alma/SKILL.md`, `skills/ajan3-isleme/SKILL.md` ve `skills/ajan3-teslim/SKILL.md` becerilerini kullanarak Vibe ACP ile çalıştırıp doğruladım.

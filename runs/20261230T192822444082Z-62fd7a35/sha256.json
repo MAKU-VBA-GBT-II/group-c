@@ -1,0 +1,11 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "ajan1-t0.json": "014a84553a2238084c1c5d7569745160ff295224b9fba27cafb17e6693461aa8",
+    "ajan2-t0.json": "3668ddf1c292ea24cc4ca0569b165a09dfecd31ab9eee1e6d275e99cb58d149b",
+    "ajan3-t0.json": "df958113a6c3ff5297540da706de03221d2b885fe05c680bdf8b190c06b168d7",
+    "oturum.jsonl": "a38ed722edab91f5a7be4c0249c634336b50fe820244fc5ca6661ddab672b886",
+    "rapor-t0.json": "b68f5f982f5f3e2aa7abef3aa1df0fb692a1e4b0229d3ff69a6f67e849b271a3",
+    "sentetik-demo-banka-t0.csv": "2f5a53fd188e8f032031e9d4853206640cc28a406bdec87f16e40a93b50cbbb8"
+  }
+}
